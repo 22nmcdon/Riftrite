@@ -8,6 +8,7 @@ Each phase's build plan, in the order they were built: what it built, step by st
 | --- | --- |
 | `cleanup-and-layout.md` | The clean-up and the new layout |
 | `easy-start.md` | The easy start (Act 1, days 1 and 2) |
+| `playtest-ready.md` | Ready to play: a playtest-ready pass (a draft for approval) |
 | `rebuild-phase1-arena-sim.md` | Rebuild phase 1: the arena sim (build plan) |
 | `rebuild-phase2-heroes-enemies.md` | Rebuild phase 2: base heroes and the Act 1 enemies (build plan) |
 | `rebuild-phase3-fight-sandbox.md` | Rebuild phase 3: the fight sandbox (build plan) |
