@@ -128,10 +128,14 @@ func set_team(heroes: Array[String]) -> String:
 ## The remembered formation, made legal for `encounter_id`: each hero of the
 ## team, in heroes.json's order, keeps its hex if it can (its role's hex if
 ## it has none yet), or takes the nearest one it can have (ties: the lower
-## hex index, which counts column by column).
+## hex index, which counts column by column). What the heroes place before a
+## fight stands aside meanwhile, so a snare left on a rock can't keep its
+## hero off the board; fit_snares then finds it a hex.
 func formation_for(encounter_id: String) -> Dictionary[String, Vector2i]:
 	var grid: HexGrid = content.tuning.make_grid()
 	var placed: Dictionary[String, Vector2i] = {}
+	var kept: Dictionary[String, Array] = snares
+	snares = {}
 	var by_role: Dictionary[String, Vector2i] = HeroTeam.place(content, team, HeroTeam.GUARDED)
 	for hero_id: String in HeroTeam.ordered(content, team):
 		var start: Vector2i = formation.get(hero_id, by_role.get(hero_id, Vector2i(0, 0)))
@@ -141,6 +145,7 @@ func formation_for(encounter_id: String) -> Dictionary[String, Vector2i]:
 			if errors(encounter_id, trial).is_empty():
 				placed = trial
 				break
+	snares = kept
 	return placed
 
 

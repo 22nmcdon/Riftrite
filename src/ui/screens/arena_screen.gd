@@ -298,6 +298,11 @@ func _place_rock(hex: Vector2i) -> void:
 		return
 	if not run_session.act(run_session.flow.place_rock.bind(hex)).is_empty():
 		view.flash_hex(hex)
+	else:
+		# Whoever stood there (or their snare) steps aside.
+		session.remember(formation)
+		formation = session.formation_for(encounter.id)
+		session.fit_snares(encounter.id, formation)
 	_show()
 
 

@@ -81,6 +81,19 @@ func test_a_tactic_the_new_kit_cant_take_is_dropped() -> void:
 	assert_eq(session.errors("the_pack", PracticeSession.DEFAULT_FORMATION), [] as Array[String])
 
 
+## The Tide Choir's rocks stand where snares start: that kept Maren off the
+## board, and the fight from starting (found by the soak).
+func test_snares_never_keep_their_hero_off_the_board() -> void:
+	for encounter_id: String in _content.encounter_ids:
+		var session: PracticeSession = PracticeSession.make(_content)
+		session.set_path("maren", "trapper", PathDef.Stage.TRANSFORMED)
+		var formation: Dictionary[String, Vector2i] = session.formation_for(encounter_id)
+		assert_eq(formation.size(), session.team.size(), encounter_id)
+		session.fit_snares(encounter_id, formation)
+		assert_eq(session.snares["maren"].size(), 2, encounter_id)
+		assert_not_null(session.setup(encounter_id, formation), encounter_id)
+
+
 func test_a_transformed_trapper_places_her_snares() -> void:
 	var session: PracticeSession = PracticeSession.make(_content)
 	session.set_path("maren", "trapper", PathDef.Stage.VOWED)
