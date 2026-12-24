@@ -78,7 +78,7 @@ static func start(run_content: RunContent, run_seed: int, vows: Dictionary[Strin
 	var state := RunState.new()
 	state.seed_value = run_seed
 	state.testing = testing
-	state.tier = clampi(tier, 0, maxi(run_content.tiers.size() - 1, 0))
+	state.tier = clampi(maxi(tier, run_content.test_tier), 0, maxi(run_content.tiers.size() - 1, 0))
 	state.act = run_content.acts[0].act
 	state.shards = run_content.acts[0].start_shards
 	for hero_id: String in team:
@@ -568,7 +568,8 @@ func place_rock(hex: Vector2i) -> String:
 	var grid: HexGrid = run.content.tuning.make_grid()
 	if not grid.has(hex.x, hex.y) or grid.zone(hex.y) != HexGrid.Zone.HEROES:
 		return "a rock goes on a hex in your zone"
-	if not state.chosen.is_empty() and rock_on_ground(state.chosen, hex) != "":
+	# At camp, `chosen` is still the fight just won, not the one the rock is for.
+	if state.phase == RunState.Phase.LOADOUT and rock_on_ground(state.chosen, hex) != "":
 		return "a rock can't go on %s" % rock_on_ground(state.chosen, hex)
 	state.rock.assign([hex.x, hex.y])
 	return ""

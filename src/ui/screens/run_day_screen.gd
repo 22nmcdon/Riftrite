@@ -547,6 +547,12 @@ static func grew_lines(run_session: RunSession) -> Array[String]:
 			var holder: RunState.Hero = state.hero(hero_id)
 			var holder_name: String = ArenaView.label_for(run_session.content.heroes[hero_id].kit, run_session.content)
 			lines.append("%s (%s): %s" % [apex.name, holder_name, ModInfo.growth_now(apex.grows, holder.growth.get(key.substr(hero_id.length() + 1), 0), run_session.run.hero_kit(holder), run_session.content)])
+		elif card_id == "path":
+			# A path's run snowball (phase 8 part 6): "hero:path:<id>".
+			var path: PathDef = run_session.content.paths[key.get_slice(":", 2)]
+			var walker: RunState.Hero = state.hero(hero_id)
+			lines.append("%s (%s): %s" % [path.name, ArenaView.label_for(run_session.content.heroes[hero_id].kit, run_session.content),
+				ModInfo.growth_now(path.transformed_grows, walker.growth.get(RunContent.path_growth_key(path), 0), run_session.run.hero_kit(walker), run_session.content)])
 		else:
 			var upgrade: UpgradeDef = run_session.run.upgrades[card_id]
 			var hero: RunState.Hero = state.hero(hero_id)

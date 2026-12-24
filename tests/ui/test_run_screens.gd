@@ -425,6 +425,20 @@ func test_what_grew_shows_after_a_fight_and_now_in_the_panel() -> void:
 	await wait_frames(1)
 
 
+## A path's own snowball (Hob's Fence) steps up on the day screen too (found
+## by the soak: it broke the screen).
+func test_what_a_path_grew() -> void:
+	var main: Main = _main()
+	main.start_run({"hob": "fence", "maren": "deadeye", "vell": "wardweaver"} as Dictionary[String, String], 7)
+	var hob: RunState.Hero = _flow(main).state.hero("hob")
+	hob.transformed = true
+	hob.growth["path:fence"] = 20
+	_flow(main).state.grew.assign(["hob:path:fence"])
+	(main.screen as RunDayScreen).refresh()
+	assert_string_contains(U.text_of(main.screen), "%s (Hob): Now: +" % main.run_content().content.paths["fence"].name)
+	await wait_frames(1)
+
+
 ## A Rift Tear's depths and the Shrine's offerings on screen (phase 5c
 ## step 8b).
 func test_a_rift_tear_and_the_shrine() -> void:

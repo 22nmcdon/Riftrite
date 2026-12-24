@@ -629,10 +629,11 @@ func _fill_result_heroes() -> void:
 		_result_heroes.remove_child(child)
 		child.queue_free()
 	var amounts: Array[FightResult.Deed] = player.sim.deed_amounts()
-	for i: int in player.sim.heroes.size():
-		var hero: UnitState = player.sim.heroes[i]
-		var placed: UnitSetup = player.sim.setup.heroes[i]
-		if not session.content.heroes.has(hero.def.id):
+	# The team as placed: thralls and copies join the heroes' side as they
+	# fight.
+	for placed: UnitSetup in player.sim.setup.heroes:
+		var hero: UnitState = player.sim.unit_by_id(placed.id)
+		if hero == null or not session.content.heroes.has(hero.def.id):
 			continue
 		var column := VBoxContainer.new()
 		column.custom_minimum_size = Vector2(200, 0)
@@ -963,9 +964,10 @@ static func result_text(sim: CombatSim, fight_names: FightNames) -> String:
 	var tactics: Array[String] = []
 	var deeds: Array[String] = []
 	var amounts: Array[FightResult.Deed] = sim.deed_amounts()
-	for i: int in sim.heroes.size():
-		var hero: UnitState = sim.heroes[i]
-		var placed: UnitSetup = sim.setup.heroes[i]
+	for placed: UnitSetup in sim.setup.heroes:
+		var hero: UnitState = sim.unit_by_id(placed.id)
+		if hero == null:
+			continue
 		var hero_name: String = fight_names.name_of(hero.id)
 		heroes.append("%s %s" % [hero_name, "%d/%d HP" % [hero.hp, hero.max_hp] if hero.alive else "fell"])
 		if placed.path != null:

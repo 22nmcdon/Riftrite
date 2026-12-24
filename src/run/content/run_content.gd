@@ -54,6 +54,9 @@ var errors: Array[String] = []
 ## does, and tests/run/draws/test_offers_lean.gd checks nothing in src/ writes it.
 ## Empty, every draw is as it always was.
 var test_lean: Dictionary[String, int] = {}
+## FOR TESTING ONLY, the same way: the difficulty every run a tool starts is
+## on (run_runner.gd's --tier).
+var test_tier: int = 0
 
 
 ## Loads the run's files from `dir`, over `content_db` (already loaded).

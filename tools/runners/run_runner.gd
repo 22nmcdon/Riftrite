@@ -3,7 +3,8 @@ extends SceneTree
 ## bots, docs/plans/phases/rebuild-phase6-bot-tuning.md): plays many runs with a
 ## bot and prints how they pace (tools/reports/run_report.gd does the work). A
 ## report, not a gate: it exits 0 unless a run hit an error.
-## Usage: godot --headless --path . -s tools/runners/run_runner.gd -- [--runs=54] [--first-seed=1] [--bot=simple-peek] [--jobs=1] [--engines] [--endless] [--team=a,b,c|draft] [--test-teams=all|plan|bad|name,name] [--no-lean]
+## Usage: godot --headless --path . -s tools/runners/run_runner.gd -- [--runs=54] [--first-seed=1] [--bot=simple-peek] [--jobs=1] [--engines] [--endless] [--team=a,b,c|draft] [--test-teams=all|plan|bad|name,name] [--no-lean] [--tier=0]
+## --tier: the difficulty (data/run/tiers.json; 0: the normal rift).
 ## --bot: one of run_report.gd's BOTS. --compare plays the random bot,
 ## the good bot, and the expert on the same seeds and prints them side by
 ## side before the --bot's report (phase 6 step 6d). --choices adds the
@@ -38,7 +39,7 @@ var _lost: Array[String] = []
 
 
 func _init() -> void:
-	var options: Dictionary[String, String] = {"runs": "54", "first-seed": "1", "bot": "simple-peek", "jobs": "1", "part": "", "out": "", "endless": "", "team": "", "test-teams": "", "progress-group": "", "claims": ""}
+	var options: Dictionary[String, String] = {"runs": "54", "first-seed": "1", "bot": "simple-peek", "jobs": "1", "part": "", "out": "", "endless": "", "team": "", "test-teams": "", "progress-group": "", "claims": "", "tier": "0"}
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--") and arg.contains("="):
 			var pair: PackedStringArray = arg.trim_prefix("--").split("=", true, 1)
@@ -51,6 +52,7 @@ func _init() -> void:
 		quit(1)
 		return
 	var run: RunContent = RunContent.load_dir("res://data", ContentDb.load_dir("res://data"))
+	run.test_tier = options["tier"].to_int()
 	if not run.is_valid():
 		printerr("\n".join(run.errors))
 		quit(1)
@@ -192,6 +194,8 @@ func _play_in_processes(seeds: Array[int], jobs: int, options: Dictionary[String
 			args.append("--test-teams=%s" % options["test-teams"])
 		if OS.get_cmdline_user_args().has("--no-lean"):
 			args.append("--no-lean")
+		if options["tier"] != "0":
+			args.append("--tier=%s" % options["tier"])
 		args.append("--progress-group=%s" % group)
 		if OS.get_cmdline_user_args().has("--no-progress"):
 			args.append("--no-progress")
