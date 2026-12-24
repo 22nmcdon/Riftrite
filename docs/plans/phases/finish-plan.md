@@ -57,7 +57,8 @@ The sim, thirteen heroes with 39 paths and 78 apexes, three acts with their boss
   | Twisted | 13% | 67% |
   | Hardened | 10% | 65% |
   | Long Oaths | 10% | 51% |
+  | It Learns, and Veiled | 11% | 48% |
 
-  Veiled hides words, not numbers, so a bot can't feel it.
+  Veiled hides words, not numbers, so a bot can't tell it from It Learns.
 - **The soak** (`tools/runners/soak.gd`) played whole runs through the real screens, in every difficulty, into endless. It found: a fight's result with thralls on the heroes' side, a path's own snowball on the day screen, Dig In's rock refused at camp, and a Trapper's snare on a rock (the Tide Choir) keeping Maren off the board and the fight from starting. All fixed, each with a test.
 - **A first run, walked through with the tips on** at the window's own size, found what the screenshots (which turn tips off) hadn't: a tip as tall as the window, tips over what they were about, the draft's roster wrapping onto a second row and pushing the way on off the screen, and headings lost over bright scenes. All fixed.
