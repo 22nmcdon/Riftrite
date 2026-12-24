@@ -141,7 +141,7 @@ def portrait(source, key, flip=False):
     h, w = alpha.shape
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     face = np.exp(-(((xx / w - 0.55) / 0.20) ** 2 + ((yy / h - 0.38) / 0.22) ** 2))
-    picture, alpha = knife.paint(grade(picture), alpha, sizes=(56, 29, 15, 10), fine=face)
+    picture, alpha = knife.paint(grade(picture), alpha, sizes=(62, 33, 18, 13), fine=face)
     crop = cv2.resize(np.dstack([picture * alpha[..., None], alpha]), (512, 512), interpolation=cv2.INTER_AREA).clip(0, 1)
     color = np.where(crop[..., 3:] > 0.004, crop[..., :3] / np.maximum(crop[..., 3:], 0.004), 0)
     to = PACK / "portraits" / (key + ".webp")

@@ -21,7 +21,7 @@ PACK = pathlib.Path(__file__).resolve().parents[3] / "art" / "packs" / "painted"
 SIZES = {"FIGURE": (640, 896), "CREATURE": (896, 704), "PORTRAIT": (576, 576), "SCENE": (1344, 768), "ICON": (512, 512), "PROP": (576, 576)}
 WIDE = {"enemies/heart_of_the_rift", "enemies/mournwater"}
 # A picture that came out wrong gets another try with its own number.
-SEEDS = {"ui/arena/backdrop": 5, "ui/backgrounds/title": 11}
+SEEDS = {"portraits/heroes/hob/base": 4, "ui/arena/backdrop": 5, "ui/backgrounds/title": 11}
 # Came out facing left.
 TURNED = set()
 # The scenes the others are painted after, and the title.
