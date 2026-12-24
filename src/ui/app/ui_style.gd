@@ -181,8 +181,10 @@ static func _framed(name: String, across: float, down: float, corner: Vector2) -
 			patch.expand_margin_top = spill.y
 			patch.expand_margin_bottom = spill.y
 		style = patch
-	style.content_margin_left = across
-	style.content_margin_right = across
+	# Clear of the ragged ends.
+	var clear: float = 5.0 if corner == FRAME_CORNER and across >= 10.0 else 0.0
+	style.content_margin_left = across + clear
+	style.content_margin_right = across + clear
 	style.content_margin_top = down
 	style.content_margin_bottom = down
 	return style

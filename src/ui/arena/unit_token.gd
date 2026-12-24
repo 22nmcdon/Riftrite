@@ -70,7 +70,7 @@ const COPY_ALPHA: float = 0.7
 ## (a flier's figure is drawn in the air already).
 const FLIGHT_LIFT: float = 0.35
 ## A figure's canvas height, in hexes.
-const FIGURE_HEXES: float = 1.72
+const FIGURE_HEXES: float = 2.3
 ## The ring under a figure's feet: how much flatter than wide it is.
 const RING_FLAT: float = 0.4
 ## The smallest circle drawn, the smallest half-width to hover or grab, and
@@ -450,6 +450,9 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, ring_radius, 0.0, TAU, 32, HERO_RING if is_hero() else ENEMY_RING, 2.5 / RING_FLAT, true)
 		draw_set_transform(feet, 0.0, Vector2(-figure_scale if facing_left else figure_scale, figure_scale))
 		var hit: float = 1.0 - clampf((clock - hurt_at) / FLASH, 0.0, 1.0) if in_fight else 0.0
+		# A painting is all lights and darks already: half the flash shows.
+		if sheet == null:
+			hit *= 0.5
 		var tint := Color(1.0 + hit * 1.6, 1.0 + hit * 1.4, 1.0 + hit * 1.2)
 		if sheet != null:
 			var shown: Array = shown_frame()

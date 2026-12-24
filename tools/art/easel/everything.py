@@ -18,7 +18,7 @@ import recipe
 import settings
 
 PACK = pathlib.Path(__file__).resolve().parents[3] / "art" / "packs" / "painted"
-SIZES = {"FIGURE": (640, 896), "CREATURE": (896, 704), "PORTRAIT": (576, 576), "SCENE": (1344, 768), "GROUND": (768, 768), "ICON": (512, 512), "PROP": (576, 576)}
+SIZES = {"FIGURE": (640, 896), "CREATURE": (896, 704), "PORTRAIT": (576, 576), "SCENE": (1344, 768), "ICON": (512, 512), "PROP": (576, 576)}
 WIDE = {"enemies/heart_of_the_rift", "enemies/mournwater"}
 # A picture that came out wrong gets another try with its own number.
 SEEDS = {"figures/enemies/rift_pup": 4, "ui/arena/backdrop": 5, "ui/backgrounds/title": 11}
@@ -43,8 +43,6 @@ def jobs():
         add("portraits/" + key, "PORTRAIT", recipe.prompt("PORTRAIT", look + light))
     for path, (act, words) in settings.SCENES.items():
         add("ui/" + path, "SCENE", recipe.prompt("SCENE", words + " " + recipe.ACTS[act]))
-    for path, (act, words) in settings.GROUNDS.items():
-        add("ui/" + path, "GROUND", recipe.prompt("GROUND", words))
     for path, words in settings.KEEPERS.items():
         add("ui/" + path, "FIGURE", recipe.prompt("FIGURE", words))
     for id_, words in settings.PROPS.items():
@@ -70,8 +68,6 @@ def finish(job, raw):
         cut.figure(source, name.removeprefix("figures/"), flip=turned)
     elif kind == "PORTRAIT":
         cut.portrait(source, name.removeprefix("portraits/"), flip=turned)
-    elif kind == "GROUND":
-        cut.ground(source, name.removeprefix("ui/"))
     elif kind in ("PROP", "FIGURE"):
         cut.thing(source, name.removeprefix("ui/"), flip=turned)
     else:

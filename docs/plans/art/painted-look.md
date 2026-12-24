@@ -46,7 +46,7 @@ The colors are `UiStyle`'s: UMBER (surfaces), BONE and ASH (words), CLAY, MOSS, 
 
 Three hands, in `tools/art/easel/`, all free and on our own machine:
 
-1. **The words.** `recipe.py` holds what every prompt shares: what's in the picture, then the light, then the hand it's painted in. `cast.py` has every figure in its own words and `settings.py` every place and thing. The shared half is what makes 396 pictures one painter's, so change the look there and not in one prompt.
+1. **The words.** `recipe.py` holds what every prompt shares: what's in the picture, then the light, then the hand it's painted in. `cast.py` has every figure in its own words and `settings.py` every place and thing. The shared half is what makes 392 pictures one painter's, so change the look there and not in one prompt.
 2. **The model.** `model.py` runs FLUX.2 [klein] 4B (Black Forest Labs, Apache 2.0) on the processor, no graphics card needed: about two minutes a picture.
 3. **Our brush.** `cut.py` lifts a figure off its backdrop (BiRefNet, MIT), then goes over every picture with the same strokes (`brush.py`) and the same warm grade, so the model's smoother pictures and its rougher ones end up in one hand. It measures the figure and writes its numbers in the pack's `figures.json`.
 
@@ -59,7 +59,7 @@ python3 everything.py finish <raw folder> figures/heroes/maren
 tools/art/pack_imports.sh
 ```
 
-The UI's strokes come from `frames.py`, with the brush alone.
+The UI's strokes (`frames.py`), its signs (`icons.py`), and the grounds the fights stand on (`grounds.py`, `island.py`) come from the brush alone.
 
 What's painted goes in the pack `art/packs/painted/`, above `riftkit`: anything not painted yet still shows its old picture, and a picture painted by hand can replace any one of them (`asset-contract.md`, section 11).
 
@@ -67,7 +67,7 @@ What's painted goes in the pack `art/packs/painted/`, above `riftkit`: anything 
 
 Every one is the thing's own words in this frame (`recipe.py`):
 
-> **A figure:** Full body view of *a broad heavy old knight in dented iron plate and a closed iron helm, a torn wine-red surcoat and cloak, a big round iron-bound shield on the near arm, a short sword held low.* Whole figure visible from head to boots, centered, facing right, on a plain empty flat pale grey backdrop with nothing else in it, no cast shadow. Strong warm coral and ivory rim light from behind on the right, deep shadow toward the viewer. Loose expressive oil painting, a semi-realistic figure half dissolved into abstraction: huge confident bristle and palette-knife strokes, thick impasto lights, raw scraped darks, almost no small detail, face only suggested by a few planes of light, clothing breaking apart into streaks and drips of paint at the hem and edges. Like an unfinished gallery study by a figurative expressionist. Muted umber, bone and ash with one strong accent color.
+> **A figure:** Full body view of *a broad heavy old knight in dented iron plate and an open-faced iron helm, a short white beard, a torn wine-red surcoat and cloak, a big round iron-bound shield on the near arm, a short sword held low.* Whole figure visible from head to boots, centered, facing right, on a plain empty flat pale grey backdrop with nothing else in it, no cast shadow. Strong warm coral and ivory rim light from behind on the right, deep shadow toward the viewer. Loose expressive oil painting, a semi-realistic figure half dissolved into abstraction: huge confident bristle and palette-knife strokes, thick impasto lights, raw scraped darks, almost no small detail, face only suggested by a few planes of light, clothing breaking apart into streaks and drips of paint at the hem and edges. Like an unfinished gallery study by a figurative expressionist. Muted umber, bone and ash with one strong accent color.
 
 What we learned:
 

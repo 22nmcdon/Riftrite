@@ -1,4 +1,4 @@
-"""Where the pictures are: every screen's scene, the arena's, and the small
+"""Where the pictures are: every screen's scene, the arena's backdrops, and the small
 things, in their own words (recipe.py has the ones they share). Words sit on
 most of these, so each says which part stays dark and quiet."""
 
@@ -36,13 +36,6 @@ SCENES = {
     "arena/backdrop": (1, "Wide view of black broken floating cliffs around an empty dark hollow in the middle, a storm sky of rust and ash, far off at the upper right a jagged tear of molten ivory and coral light in the sky. " + MID),
     "arena/backdrop_act2": (2, "Wide view of a black drowned lake ringed by reeds, sunken arches and leaning bell towers in pale fog, a cold milky green tear of light low at the upper right. " + MID),
     "arena/backdrop_act3": (3, "Wide view of shattered violet-black islands floating over an endless pit, a white-hot tear with a rim of magenta at the upper right throwing hard light. " + MID),
-}
-
-GROUNDS = {
-    "arena/ground_tile": (1, "Bare trampled earth, dark umber and ash with a few dry ochre scrapes."),
-    "arena/ground_tile_act2": (2, "Wet black silt and flattened reeds, dark moss and verdigris with pale scrapes."),
-    "arena/ground_tile_act3": (3, "Cracked slate, charcoal and bruise violet with a few pale chalk scrapes."),
-    "arena/water_tile": (2, "Still black-green lake water with slow pale streaks."),
 }
 
 KEEPERS = {

@@ -6,6 +6,7 @@ puts it in an art pack with its numbers (`figures.json`).
   python3 cut.py figure <picture> <key> [height]   # figures/<key>
   python3 cut.py portrait <picture> <key>          # portraits/<key>, 512 across
   python3 cut.py scene <picture> <path>            # ui/<path>, 1920 by 1080
+  python3 cut.py rub <picture> <x0> <y0> <x1> <y1>  # paint a signature out
 
 Add --flip for a figure that faces left: every one of ours faces right.
 
@@ -35,12 +36,26 @@ def load(path):
     return cv2.cvtColor(cv2.imread(str(path)), cv2.COLOR_BGR2RGB).astype(np.float32) / 255
 
 
+def rub_out(path, box):
+    """Paints over what the model shouldn't have written (a signature), in
+    the raw picture itself: `box` is its left, top, right, and bottom."""
+    picture = cv2.imread(str(path))
+    x0, y0, x1, y1 = box
+    mask = np.zeros(picture.shape[:2], np.uint8)
+    mask[y0:y1, x0:x1] = 255
+    cv2.imwrite(str(path), cv2.inpaint(picture, mask, 9, cv2.INPAINT_TELEA))
+
+
 def matte(picture):
     """How much of each pixel is the figure's, 0 to 1."""
     global _matte
     import onnxruntime
     if _matte is None:
-        _matte = onnxruntime.InferenceSession(MATTE, providers=["CPUExecutionProvider"])
+        how = onnxruntime.SessionOptions()
+        # Give its memory back after each picture: it takes 5 GB for one.
+        how.enable_cpu_mem_arena = False
+        how.enable_mem_pattern = False
+        _matte = onnxruntime.InferenceSession(MATTE, how, providers=["CPUExecutionProvider"])
     small = cv2.resize(picture, (1024, 1024), interpolation=cv2.INTER_AREA)
     small = (small - (0.485, 0.456, 0.406)) / (0.229, 0.224, 0.225)
     out = _matte.run(None, {_matte.get_inputs()[0].name: small.transpose(2, 0, 1)[None].astype(np.float32)})[-1][0, 0]
@@ -115,7 +130,7 @@ def figure(source, key, height=None, much=0.55, flip=False):
     sheet = PACK / "figures" / "figures.json"
     numbers = json.loads(sheet.read_text()) if sheet.exists() else {}
     r = lambda v: round(v / UNIT, 1)
-    entry = {"canvas": [r(W), r(H)], "feet": [r(feet_x), r(H - pad - 4)], "bounds": [r(pad), r(pad), r(W - 2 * pad), r(H - 2 * pad)], "head": [r(head_x), r(pad) - 8]}
+    entry = {"canvas": [r(W), r(H)], "feet": [r(feet_x), r(H - pad - 4)], "bounds": [r(pad), r(pad), r(W - 2 * pad), r(H - 2 * pad)], "head": [r(head_x), r(pad) - 3]}
     if "muzzle" in was:
         off = [was["muzzle"][i] - was["feet"][i] for i in (0, 1)]
         entry["muzzle"] = [round(entry["feet"][i] + off[i], 1) for i in (0, 1)]
@@ -135,28 +150,6 @@ def portrait(source, key, flip=False, much=0.5):
     to.parent.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(to), (np.dstack([color[..., ::-1], crop[..., 3]]).clip(0, 1) * 255).round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 92])
     print("portrait", key)
-
-
-def ground(source, path, size=1024, much=0.6):
-    """Ground that repeats: its edges are blended into its far sides, and its
-    big lights and darks evened out, so the repeat doesn't show."""
-    picture = cv2.resize(load(source), (size, size), interpolation=cv2.INTER_CUBIC).clip(0, 1)
-    mean = picture.mean((0, 1))
-    picture = np.clip(picture - cv2.GaussianBlur(picture, (0, 0), size / 7) + mean, 0, 1)
-    picture = np.clip(mean + (picture - mean) * 0.75, 0, 1)
-    for axis in (0, 1):
-        other = np.roll(picture, size // 2, axis)
-        at = np.abs(np.linspace(-1, 1, size))
-        k = np.clip((at - 0.55) / 0.35, 0, 1)
-        k = (k * k * (3 - 2 * k)).reshape((-1, 1, 1) if axis == 0 else (1, -1, 1))
-        picture = picture * (1 - k) + other * k
-    over = np.tile(picture, (3, 3, 1))[size // 2: size // 2 + 2 * size, size // 2: size // 2 + 2 * size]
-    over, _ = finish(over, much=much, sizes=(60, 28, 14))
-    picture = over[size // 2: size // 2 + size, size // 2: size // 2 + size]
-    to = PACK / "ui" / (path + ".webp")
-    to.parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(to), (np.clip(picture, 0, 1)[..., ::-1] * 255).round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 90])
-    print("ground", path)
 
 
 def thing(source, path, flip=False, much=0.5):
@@ -207,6 +200,8 @@ if __name__ == "__main__":
     turned = "--flip" in sys.argv
     if args[0] == "figure":
         figure(args[1], args[2], float(args[3]) if len(args) > 3 else None, flip=turned)
+    elif args[0] == "rub":
+        rub_out(args[1], [int(a) for a in args[2:6]])
     elif args[0] == "portrait":
         portrait(args[1], args[2], flip=turned)
     else:

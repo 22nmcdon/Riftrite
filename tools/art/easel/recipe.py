@@ -4,7 +4,7 @@ then the hand it's painted in. The model reads the first words hardest."""
 
 HAND = ("Loose expressive oil painting, {form} half dissolved into abstraction: huge confident bristle and palette-knife strokes, "
         "thick impasto lights, raw scraped darks, almost no small detail, {edges}. "
-        "Like an unfinished gallery study by a figurative expressionist. Muted umber, bone and ash with one strong accent color.")
+        "Like an unfinished gallery study by a figurative expressionist. Muted umber, bone and ash with one strong accent color. Unsigned.")
 
 FIGURE = ("Full body view of {what} Whole figure visible from {ends}, centered, facing right, on a plain empty flat pale grey backdrop with nothing else in it, "
           "no cast shadow. Strong warm coral and ivory rim light from behind on the right, deep shadow toward the viewer. "
@@ -17,8 +17,6 @@ PORTRAIT = ("Head and shoulders portrait of {what} Three-quarter view facing rig
             + HAND.format(form="a semi-realistic portrait", edges="the shoulders breaking apart into streaks of paint"))
 SCENE = ("{what} "
          + HAND.format(form="a semi-realistic landscape", edges="rocks and figures only suggested, clouds breaking into streaks and drips of paint"))
-GROUND = ("{what} Seen straight from above, flat even light, the same all over, no objects, no border, low contrast. "
-          "Loose abstract oil painting, broad quiet palette-knife and bristle strokes in close dark tones.")
 ICON = ("A single {what} Centered, large, filling the picture, on a plain empty flat near-black umber backdrop with nothing else in it. "
         "Lit by warm ivory light from the upper right. "
         + HAND.format(form="a semi-realistic still life", edges="its edges breaking apart into a few strokes"))

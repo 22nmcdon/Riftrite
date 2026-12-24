@@ -68,7 +68,7 @@ enum Mode { PLACEMENT, FIGHT }
 
 const MARGIN: float = 12.0
 ## Extra room over the board, in hexes, for the top row's figures and bars.
-const TOP_ROOM_HEXES: float = 1.0
+const TOP_ROOM_HEXES: float = 1.35
 ## A flat-top hex's corner radius on the plane: rows are HEX apart, so the
 ## corners are HEX / sqrt(3) from the center.
 const HEX_CORNER: float = HexGrid.HEX / 1.7320508
