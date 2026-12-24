@@ -99,9 +99,7 @@ func _build() -> void:
 	add_child(center)
 	frame = PanelContainer.new()
 	frame.custom_minimum_size = SIZE
-	var rim: StyleBoxFlat = UiStyle.box(UiStyle.NAVY_800, UiStyle.LINE_500, 1, 14)
-	rim.set_content_margin_all(0)
-	frame.add_theme_stylebox_override("panel", rim)
+	frame.add_theme_stylebox_override("panel", UiStyle.frame("panel", 8, 8))
 	center.add_child(frame)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 0)
@@ -481,9 +479,7 @@ class TrackDot:
 func _vowed_card(path: PathDef, stage: PathDef.Stage) -> PanelContainer:
 	var transformed: bool = stage >= PathDef.Stage.TRANSFORMED
 	var card := PanelContainer.new()
-	var style: StyleBoxFlat = UiStyle.box(UiStyle.NAVY_700, UiStyle.TEAL_400, 2, 12)
-	style.set_content_margin_all(18)
-	card.add_theme_stylebox_override("panel", style)
+	card.add_theme_stylebox_override("panel", UiStyle.card_frame(UiStyle.TEAL_400, true, 20.0, 18.0))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	card.add_child(row)
@@ -560,7 +556,7 @@ func _deed_line(deed: DeedDef, key: String, font_size: int) -> HBoxContainer:
 		# Shards from Tithe (phase 8 part 5, Decision 3): only a run fills it.
 		said = "counted in a run"
 	if session is RunSession:
-		said = "%s / %s" % [UnitInfo.deed_amount_text(deed, maxi(amount, 0)), UnitInfo.deed_amount_text(deed, deed.threshold)]
+		said = "%s / %s" % [UnitInfo.deed_amount_text(deed, maxi(amount, 0)), UnitInfo.deed_amount_text(deed, (session as RunSession).deed_goal(deed))]
 	var last: Label = UiStyle.strong(said, font_size - 1, UiStyle.ACCENT_TEXT)
 	last.size_flags_vertical = Control.SIZE_SHRINK_END
 	row.add_child(last)
@@ -575,9 +571,7 @@ func _apex_card(apex: ApexDef, stage: PathDef.Stage) -> PanelContainer:
 	var mine: bool = current != null and current.id == apex.id
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var style: StyleBoxFlat = UiStyle.box(UiStyle.NAVY_700 if mine else UiStyle.NAVY_750, UiStyle.GOLD_300 if mine else UiStyle.LINE_500, 2 if mine else 1, 12)
-	style.set_content_margin_all(12)
-	card.add_theme_stylebox_override("panel", style)
+	card.add_theme_stylebox_override("panel", UiStyle.card_frame(UiStyle.GOLD_500 if mine else UiStyle.LINE_500, mine, 16.0, 14.0))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	card.add_child(row)
@@ -627,9 +621,7 @@ func _choice(text: String, path_id: String, stage: PathDef.Stage) -> Button:
 func _path_card(path: PathDef) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var style: StyleBoxFlat = UiStyle.box(UiStyle.NAVY_750, UiStyle.LINE_500, 1, 12)
-	style.set_content_margin_all(12)
-	card.add_theme_stylebox_override("panel", style)
+	card.add_theme_stylebox_override("panel", UiStyle.card_frame(UiStyle.LINE_500, false, 16.0, 14.0))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	card.add_child(row)
@@ -651,7 +643,7 @@ func _path_card(path: PathDef) -> PanelContainer:
 		var button: Button = _choice(pair[0], path.id, pair[1])
 		button.add_theme_font_size_override("font_size", 15)
 		for state: String in ["normal", "hover", "pressed", "disabled"]:
-			var small: StyleBoxFlat = (button.get_theme_stylebox(state) as StyleBoxFlat).duplicate()
+			var small: StyleBox = button.get_theme_stylebox(state).duplicate()
 			small.content_margin_top = 4
 			small.content_margin_bottom = 4
 			small.content_margin_left = 12

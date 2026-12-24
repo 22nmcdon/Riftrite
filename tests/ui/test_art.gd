@@ -43,6 +43,7 @@ func test_the_run_shows_the_icons() -> void:
 	var main: Main = MainScript.new()
 	main.old_save_path = "user://test_art_old.json"
 	main.run_save_path = "user://test_art.json"
+	main.codex_path = "user://test_art_codex.json"
 	add_child_autofree(main)
 	main.show_run_start(7)
 	(main.screen as RunStartScreen).run_started.emit((main.screen as RunStartScreen).vows, 7, false)

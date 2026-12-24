@@ -168,7 +168,7 @@ func test_banner_texts_for_the_big_moments() -> void:
 	ring.note = "crumbled"
 	ring.amount = 1
 	assert_eq(FightBanners.text_for(ring, names), "", "not the later rings")
-	assert_eq(FightBanners.text_for(_entry(LogEntry.Kind.FIGHT_END, "", "", 0, {"note": "Victory"}), names), "Victory")
+	assert_eq(FightBanners.text_for(_entry(LogEntry.Kind.FIGHT_END, "", "", 0, {"note": "Victory"}), names), "", "the result says how it ended")
 	assert_eq(FightBanners.text_for(_entry(LogEntry.Kind.DEATH, "", "maren", 0), names), "")
 
 
@@ -338,8 +338,8 @@ func test_skip_restart_and_place_again() -> void:
 	var log: Array[LogEntry] = screen.player.sim.combat_log.entries
 	assert_eq(screen.log_panel.entries, log, "a skip fills in the whole log")
 	assert_eq(screen.tally.bars[FightTally.Tab.DAMAGE][1].total(), FightTally.of_fight(screen.player.setup, screen.player.sim.combat_log).bars[FightTally.Tab.DAMAGE][1].total())
-	assert_true(screen.banners.visible)
-	assert_eq(screen.banners.label.text, "Victory", "only the end's banner after a skip")
+	assert_false(screen.banners.visible, "the result says it, over the board")
+	assert_true(screen.result_panel.visible)
 	assert_eq(screen.banners.queue, [] as Array[String])
 	screen.restart()
 	assert_false(screen.banners.visible)

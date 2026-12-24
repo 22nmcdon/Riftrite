@@ -116,7 +116,7 @@ func test_pick_place_fight_and_the_result() -> void:
 	assert_eq(arena.result_details.text, ArenaScreen.result_text(sim, arena.names))
 	assert_eq(arena.result_chart.tally, arena.tally, "the fight chart, in full")
 	assert_eq(U.find_all(arena.result_chart, FightChart.StackedBar).size(), 3)
-	assert_lte(arena.result_chart.get_combined_minimum_size().x, float(ArenaScreen.SIDE_WIDTH), "it fits the side column, so the board keeps its size")
+	assert_lte(arena.result_chart.get_combined_minimum_size().x, ArenaScreen.RESULT_WIDTH, "it fits the result's panel")
 	# Rematch: the same placement, the next seed.
 	assert_true(U.press(arena, "Rematch"))
 	assert_eq(arena.player.setup.seed_value, 2)

@@ -9,7 +9,8 @@ extends PanelContainer
 ##     transformed ("Hearthwall");
 ##   - the HP bar (live in a fight), "HP 270 / 270", and its wounds (none in
 ##     Practice);
-##   - its vowed deed: what the last fight put into it, or in a fight what
+##   - its vowed deed, a bar and a share in a run (the numbers with the
+##     testing tools on); in Practice, what the last fight put into it, or in a fight what
 ##     this one has so far (Practice has no thresholds, so no bar yet);
 ##   - its three slots as chips: Charm, Tactic, Sigil. A filled slot is
 ##     outlined in its kind's color (the tactic it took, by name on hover);
@@ -41,6 +42,7 @@ class Card:
 	var hp_text: Label
 	var wounds_text: Label
 	var deed_text: Label
+	var deed_bar: UiStyle.Meter
 	var chips: HBoxContainer
 	var selected: bool = false
 	var _hovered: bool = false
@@ -56,21 +58,13 @@ class Card:
 			restyle())
 
 	func restyle() -> void:
-		var rim: Color = UiStyle.GOLD_300 if selected else (UiStyle.LINE_400 if _hovered else UiStyle.LINE_500)
-		var style: StyleBoxFlat = UiStyle.box(Color("212d43"), rim, 2 if selected else 1, 12)
-		style.set_content_margin_all(10)
-		add_theme_stylebox_override("panel", style)
+		add_theme_stylebox_override("panel", UiStyle.card_frame(UiStyle.GOLD_500 if selected else UiStyle.LINE_500, selected or _hovered, 12.0, 11.0))
 
 
 static func make(practice: PracticeSession) -> HeroBar:
 	var bar := HeroBar.new()
 	bar.session = practice
-	var style: StyleBoxFlat = UiStyle.box(UiStyle.NAVY_800, UiStyle.NAVY_800, 0, 0)
-	style.border_color = Color("16212e")
-	style.border_width_top = 2
-	style.content_margin_top = 18
-	style.content_margin_bottom = 18
-	bar.add_theme_stylebox_override("panel", style)
+	bar.add_theme_stylebox_override("panel", UiStyle.frame("bar", 0, 14))
 	bar._row = HBoxContainer.new()
 	bar._row.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar._row.add_theme_constant_override("separation", 26)
@@ -120,8 +114,9 @@ func _build_card(card: Card) -> void:
 	card.wounds_text = UiStyle.label("No wounds", 15, UiStyle.TEXT_DIM)
 	hp_row.add_child(card.wounds_text)
 	card.deed_text = UiStyle.label("", 15, UiStyle.ACCENT_TEXT)
-	card.deed_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	card.deed_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	card.deed_bar = UiStyle.bar(0.0, UiStyle.TEAL_400, 8) as UiStyle.Meter
+	column.add_child(card.deed_bar)
 	column.add_child(card.deed_text)
 	card.chips = HBoxContainer.new()
 	card.chips.add_theme_constant_override("separation", 8)
@@ -198,7 +193,23 @@ func refresh(sim: CombatSim = null) -> void:
 		card.portrait_holder.modulate = Color(0.45, 0.45, 0.5) if hp <= 0 else Color.WHITE
 		card.hp_text.text = "HP %d / %d" % [hp, max_hp]
 		card.deed_text.text = _deed_text(hero_id, path, sim, amounts)
+		card.deed_bar.visible = run_session != null
+		if run_session != null:
+			card.deed_bar.set_share(_deed_share(run_session, hero_id, amounts))
 		_fill_chips(card, hero_id)
+
+
+## How full the deed being filled is, this fight's share so far with it.
+func _deed_share(run_session: RunSession, hero_id: String, amounts: Array[FightResult.Deed]) -> float:
+	var hero: RunState.Hero = run_session.state().hero(hero_id)
+	if hero.transformed and (hero.apex.is_empty() or hero.apex_earned):
+		return 1.0
+	var progress: Array = run_session.deed_progress(hero_id)
+	var amount: int = int(progress[0])
+	for deed: FightResult.Deed in amounts:
+		if deed.hero == hero_id and deed.path == run_session.deed_key(hero_id):
+			amount += deed.amount
+	return clampf(float(amount) / maxf(progress[1], 1), 0.0, 1.0)
 
 
 func _deed_text(hero_id: String, path: PathDef, sim: CombatSim, amounts: Array[FightResult.Deed]) -> String:
@@ -212,6 +223,14 @@ func _deed_text(hero_id: String, path: PathDef, sim: CombatSim, amounts: Array[F
 		var key: String = run_session.deed_key(hero_id)
 		var apex: ApexDef = run_session.apex_of(hero_id)
 		var named: String = apex.name if apex != null and key == apex.id else path.name
+		if not Settings.testing_tools():
+			# A bar and a share read faster than the numbers (playtest-ready.md,
+			# Question PE); the panel has them.
+			var hero: RunState.Hero = run_session.state().hero(hero_id)
+			var share: int = floori(_deed_share(run_session, hero_id, amounts) * 100.0)
+			if hero.transformed and (apex == null or hero.apex_earned):
+				return "Deed filled"
+			return "%s deed %d%%%s" % [named, share, " · filled!" if share >= 100 else ""]
 		var so_far: String = ""
 		if sim != null:
 			for deed: FightResult.Deed in amounts:

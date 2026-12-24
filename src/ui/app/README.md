@@ -8,6 +8,7 @@ The app's frame: `Main` (the main scene, `main.tscn`, moving between screens), t
 | --- | --- |
 | `art_file.gd` | Every art file the game loads: the file ArtPath names, loaded once and cached. |
 | `fight_names.gd` | Display names for a fight's units, and the log's lines with them. |
-| `main.gd` | The game's root: the title backdrop, the current screen in the middle, and the hover card and a toast floating over everything. |
+| `main.gd` | The game's root: the scene behind the screen (one fading into the next), the current screen, and the hover card, tips, a toast, and the Escape menu floating over everything. |
 | `main.tscn` | The main scene (project.godot's run/main_scene): a full-screen Control running main.gd. |
-| `ui_style.gd` | The look, from the playtester's mock: deep navy panels with thin blue-grey rims, a teal accent for what's done or chosen, gold for the primary action and what's current, and cream text. |
+| `settings.gd` | The player's settings (fullscreen, fight speed, damage numbers, calmer effects, tips, testing tools), kept in user://settings.json. |
+| `ui_style.gd` | The look: colors, fonts, the drawn frames for panels, cards, and buttons, and the pieces every screen shares. |

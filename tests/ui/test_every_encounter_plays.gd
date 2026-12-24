@@ -15,7 +15,7 @@ const FORMS: Dictionary[LogEntry.Kind, String] = {
 	LogEntry.Kind.SHIELD: "a frost number, and the Shield on the HP bar",
 	LogEntry.Kind.COLLAPSE: "an ember number",
 	LogEntry.Kind.DEATH: "a ghost where it fell, and its token gone",
-	LogEntry.Kind.FIGHT_END: "the end's banner, and the result",
+	LogEntry.Kind.FIGHT_END: "the result over the board",
 	LogEntry.Kind.STATUS_APPLIED: "a tag under the unit's bars",
 	LogEntry.Kind.STATUS_DAMAGE: "a number in the status's color",
 	LogEntry.Kind.STATUS_ENDED: "the tag goes",
@@ -93,7 +93,7 @@ const EVIDENCE: Dictionary[LogEntry.Kind, String] = {
 	LogEntry.Kind.AURA: "aura",
 	LogEntry.Kind.COLLAPSE_RING: "warned ring",
 	LogEntry.Kind.STATUS_APPLIED: "status tag",
-	LogEntry.Kind.FIGHT_END: "banner",
+	LogEntry.Kind.FIGHT_END: "result",
 }
 const FX_EVIDENCE: Dictionary[FightFx.Kind, String] = {
 	FightFx.Kind.SHOT: "shot", FightFx.Kind.NUMBER: "number", FightFx.Kind.POPUP: "popup", FightFx.Kind.AREA: "area",
@@ -173,6 +173,8 @@ func _look(screen: ArenaScreen, seen: Dictionary[String, bool]) -> void:
 	for token: UnitToken in screen.view.tokens:
 		if not token.status_tags.is_empty():
 			seen["status tag"] = true
+	if screen.result_panel.visible:
+		seen["result"] = true
 	if screen.banners.visible:
 		seen["banner"] = true
 		if screen.banners.label.text == FightBanners.COLLAPSE_TEXT:

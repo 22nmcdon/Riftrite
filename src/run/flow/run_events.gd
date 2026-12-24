@@ -144,7 +144,7 @@ static func _event_result(flow: RunFlow, result: EventDef.Result, target: String
 			flow.state.shards += result.shards
 		"deed":
 			var hero: RunState.Hero = flow.state.hero(target)
-			var threshold: int = flow.run.content.paths[hero.path].deed.threshold
+			var threshold: int = flow.run.deed_goal(flow.state.tier, flow.run.content.paths[hero.path].deed)
 			hero.deeds[hero.path] = mini(hero.deeds.get(hero.path, 0) + FixedMath.apply_bp(threshold, result.bp), maxi(threshold, hero.deeds.get(hero.path, 0)))
 		"next_fight":
 			for hero: RunState.Hero in flow.state.heroes:

@@ -1,0 +1,32 @@
+[
+  {
+    "name": "The Rift",
+    "text": "The rift as it is."
+  },
+  {
+    "name": "Twisted",
+    "text": "Specialized enemies come from the first act's third day on, and more of them.",
+    "specialized_from_day": 3,
+    "specialized_share_pct": 50
+  },
+  {
+    "name": "Hardened",
+    "text": "Elites carry an upgrade in every act, and always two in the last.",
+    "elite_upgrades_add": 1
+  },
+  {
+    "name": "Long Oaths",
+    "text": "Deeds take a quarter longer to fill, so heroes transform later.",
+    "deed_bp": 12500
+  },
+  {
+    "name": "It Learns",
+    "text": "In every act, the enemies beside each elite and boss answer what your team leans on.",
+    "learns": ["elite", "boss"]
+  },
+  {
+    "name": "Veiled",
+    "text": "What's specialized, upgraded, or learned stays hidden until the fight starts.",
+    "veiled": true
+  }
+]

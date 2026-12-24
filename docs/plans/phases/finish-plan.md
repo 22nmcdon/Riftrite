@@ -27,6 +27,21 @@ The sim, thirteen heroes with 39 paths and 78 apexes, three acts with their boss
 2. **Nothing in F-1 to F-5 changes a fight or a run.** The bench's fingerprints and the run report stay where they are. F-6 adds rules only through difficulty tiers; F-7 changes numbers, with the bots' runs to show why.
 3. **Art comes in packs** (`asset-contract.md`, section 11): the look can change file by file, or all at once.
 
+4. **The difficulty tiers** (F-6; `rebuild-enemies.md` section 8, its named modifiers in order of how hard they bite, and one of our own, Hardened). Each adds to the ones below it, and opens when the one before is won (the last act's boss beaten). They are data, `data/run/tiers.json`; the numbers are tuning values:
+
+   | Tier | What it adds |
+   | --- | --- |
+   | The Rift | nothing: the game as it's tuned |
+   | Twisted | specialized enemies from day 3 of every act, at least half of them |
+   | Hardened | one more upgrade on every elite (never more than two) |
+   | Long Oaths | deeds take a quarter longer |
+   | It Learns | the rift learns for every elite and boss, in every act |
+   | Veiled | what's specialized, upgraded, or learned isn't told before the fight |
+
+5. **Every hero, item, and relic is open from the start.** The thirteen heroes have always been, and hiding them now would only take something away. What a won run opens is the next difficulty; what every run fills is the Codex.
+6. **The pack draws the screens too:** each has its own scene (`asset-contract.md`, section 11). The uploaded shops, keepers, item icons, and map nodes stay as they are and sit over them.
+7. **The game doesn't try its data on opening.** `RunContent`'s checks (every card on every hero, about ten seconds) run in the tests and tools, not when a player starts a run.
+
 ## Questions
 
 - **FA. The look of the figures:** the riftkit pack (free 3D characters drawn with the style guide's ink line and gold light) or something else? Waiting on the playtester's eye.

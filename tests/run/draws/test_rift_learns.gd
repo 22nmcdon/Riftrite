@@ -239,7 +239,7 @@ func test_the_save_keeps_them() -> void:
 	var flow: RunFlow = _on_day(7, [{"rooted": 12}, {"bunched": 6}])
 	assert_false(_picks(flow).is_empty())
 	var data: Dictionary = JSON.parse_string(JSON.stringify(flow.state.to_dict()))
-	assert_eq(int(data["version"]), 10)
+	assert_eq(int(data["version"]), RunState.VERSION)
 	var loaded: RunState = RunState.from_dict(data)
 	assert_eq(loaded.today_learned, flow.state.today_learned)
 	assert_eq(loaded.fought.map(func(fought: RunState.Fought) -> Dictionary: return fought.habits), flow.state.fought.map(func(fought: RunState.Fought) -> Dictionary: return fought.habits))

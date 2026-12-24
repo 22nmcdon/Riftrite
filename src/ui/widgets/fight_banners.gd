@@ -3,7 +3,8 @@ extends PanelContainer
 ## A banner over the board for the fight's big moments
 ## (docs/plans/phases/rebuild-phase3-fight-sandbox.md, sections 5 and 6): a unit
 ## entering a phase, the rift starting to collapse (the first ring
-## crumbling, at 45s unless something starts it sooner), and the end. One at
+## crumbling, at 45s unless something starts it sooner). The end has the
+## result over the board (ArenaScreen). One at
 ## a time, queued; each stays about 1.5s of real time (less at 2x, so they
 ## keep up), and waits while the fight is paused. Time comes in only through
 ## advance(seconds), so tests drive it by hand.
@@ -21,9 +22,9 @@ var left: float = 0.0
 
 static func make() -> FightBanners:
 	var banners := FightBanners.new()
-	banners.add_theme_stylebox_override("panel", UiStyle.box(UiStyle.NAVY_700, UiStyle.GOLD_300, 3))
+	banners.add_theme_stylebox_override("panel", UiStyle.frame("panel", 44, 14))
 	banners.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	banners.label = UiStyle.label("", 26, UiStyle.GOLD_300)
+	banners.label = UiStyle.heading("", 30, UiStyle.GOLD_300)
 	banners.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banners.add_child(banners.label)
 	banners.visible = false
@@ -38,8 +39,6 @@ static func text_for(entry: LogEntry, names: FightNames) -> String:
 		LogEntry.Kind.COLLAPSE_RING:
 			if entry.amount == 0 and entry.note == "crumbled":
 				return COLLAPSE_TEXT
-		LogEntry.Kind.FIGHT_END:
-			return entry.note
 	return ""
 
 

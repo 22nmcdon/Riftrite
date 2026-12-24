@@ -14,8 +14,9 @@ extends RefCounted
 ## 8: today's specializations, phase 8 part 3, none in an older save; 9:
 ## today's upgrades, phase 8 part 3, none in an older save; 10: the rift
 ## learns, phase 8 part 3, with no fight's habits or learned picks in an
+## older save; 11: the difficulty tier, finish-plan.md F-6, normal in an
 ## older save).
-const VERSION: int = 10
+const VERSION: int = 11
 const OLDEST_VERSION: int = 4
 
 ## Where the day is (phase 5c step 8, docs/plans/design/days-and-nodes.md):
@@ -302,6 +303,8 @@ var endless: bool = false
 var endless_mods: Array[String] = []
 ## A testing run (phase 8 part 3, Decision 15): Act 1's endless is offered.
 var testing: bool = false
+## The run's difficulty (RunContent.tiers; 0: the normal rift).
+var tier: int = 0
 
 
 ## The team's hero ids, in the order they act.
@@ -348,7 +351,7 @@ func to_dict() -> Dictionary:
 		"growth": growth.duplicate(), "grew": grew.duplicate(),
 		"item_ranks": item_ranks.duplicate(), "item_counts": item_counts.duplicate(), "ranked": ranked.duplicate(),
 		"endless": endless, "endless_mods": endless_mods.duplicate(), "today_specs": today_specs.duplicate(true), "today_upgrades": today_upgrades.duplicate(true), "today_learned": today_learned.duplicate(true),
-		"apex_open": apex_open, "just_apexed": just_apexed.duplicate(), "testing": testing,
+		"apex_open": apex_open, "just_apexed": just_apexed.duplicate(), "testing": testing, "tier": tier,
 	}
 
 
@@ -381,6 +384,7 @@ static func from_dict(data: Dictionary) -> RunState:
 	state.just_transformed.assign((data.get("just_transformed", []) as Array).map(func(value: Variant) -> String: return str(value)))
 	state.apex_open = bool(data.get("apex_open", false))
 	state.testing = bool(data.get("testing", version < 7 and (bool(data.get("endless", false)) or state.phase == Phase.CHOICE)))
+	state.tier = int(data.get("tier", 0))
 	state.just_apexed.assign((data.get("just_apexed", []) as Array).map(func(value: Variant) -> String: return str(value)))
 	state.stash.assign((data.get("stash", []) as Array).map(func(value: Variant) -> String: return str(value)))
 	state.shop = str(data.get("shop", ""))

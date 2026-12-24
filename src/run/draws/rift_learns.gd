@@ -124,11 +124,12 @@ static func _answers(run: RunContent, habit: RiftLearnsDef.Habit, encounter: Enc
 ## What the rift learned for day fight option `index` (`encounter_id`) of
 ## today: {"enemy": add index, "habit": habit id, and "upgrade" or
 ## "specialization": its id} for each learned add; none but on a boss day of
-## an act with rift_learns.
+## an act with rift_learns (and on elites, on a difficulty where it learns
+## there: TierDef).
 static func picks(run: RunContent, state: RunState, index: int, encounter_id: String) -> Array[Dictionary]:
 	var learned: Array[Dictionary] = []
 	var encounter: EncounterDef = run.content.encounters[encounter_id]
-	if run.learns == null or not run.act_of(state).rift_learns or encounter.tier != "boss":
+	if run.learns == null or not run.act_of(state).learns_from(encounter.tier):
 		return learned
 	var answering: Array[RiftLearnsDef.Habit] = habits(run, state, encounter)
 	if answering.is_empty():

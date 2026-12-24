@@ -6,6 +6,7 @@ The run's state and rules: `RunState` (saved by `RunSave` as versioned JSON), `R
 
 | File | What it is |
 | --- | --- |
+| `codex.gd` | What the player has met and won over every run: ids by kind, the hardest difficulty won, and a short history of runs. |
 | `hero_team.gd` | A team: the three heroes a run or a Practice fight takes, drafted from the roster in data/heroes/<hero>/hero.json. |
 | `run_events.gd` | The Event node's rules for RunFlow: a scene's choices, what each one's results do, and the Bloodied Oath. |
 | `run_fight_setup.gd` | Building a run's fight for RunFlow: each hero's kit as the run has it, the enemies as the day has them, and the FightSetup that holds it all. |

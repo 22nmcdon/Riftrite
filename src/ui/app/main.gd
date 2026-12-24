@@ -1,7 +1,9 @@
 class_name Main
 extends Control
-## The game's root: the title backdrop, the current screen in the middle, and
-## the hover card and a toast floating over everything. After the rebuild's
+## The game's root: the scene behind the screen (UiScreen.scene, one fading
+## into the next, with a dark over it so words read), the current screen in
+## the middle, and the hover card, a toast, and the Escape menu (PauseMenu)
+## floating over everything. After the rebuild's
 ## gut (docs/plans/rebuild-build-order.md, phase 0) the screens are the
 ## title and Practice (phase 3: the encounter list, then placement and the
 ## fight on ArenaScreen), and the run (phase 5: the new-run screen, then day
@@ -11,8 +13,11 @@ extends Control
 ## the run's session is saved after every action (RunSave), and Continue on
 ## the title loads it.
 
-## The title backdrop (tools/art/backdrops.py).
-const BACKDROP: String = "res://art/ui/backgrounds/title"
+## Where scenes and the darks over them are.
+const SCENES: String = "res://art/ui/%s"
+const SHADES: String = "res://art/ui/frames/shade_%s"
+## How long one scene takes to fade into the next, in seconds.
+const SCENE_FADE: float = 0.35
 ## Where the old game kept its run. Saves from before the rebuild can't be
 ## loaded, so the title drops one quietly (decided in the build order).
 const OLD_SAVE_PATH: String = "user://run.json"
@@ -28,9 +33,20 @@ var run_session: RunSession = null
 var run_save_path: String = RunSave.PATH
 ## Endless's records (phase 8 part 1; tests point it elsewhere).
 var records_path: String = RunRecords.PATH
+## What's been met and unlocked (Codex; tests point it elsewhere).
+var codex_path: String = Codex.PATH
 var _run_content: RunContent = null
 var hover_card: HoverCard
 var backdrop: TextureRect
+## The Escape menu while it's open (null: closed).
+var pause_menu: PauseMenu = null
+## The tip showing (null: none), and those waiting, its own first.
+var tip_card: TipCard = null
+var _tips: Array[String] = []
+## The last scene, fading out over the new one, and the dark over both.
+var _leaving: TextureRect
+var _shade: TextureRect
+var _fade: Tween = null
 var _screen_slot: ScrollContainer
 var _margin: MarginContainer
 var _toast: Toast
@@ -44,13 +60,11 @@ func _ready() -> void:
 	background.color = UiStyle.BACKGROUND
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
-	backdrop = TextureRect.new()
-	backdrop.texture = ArtFile.texture(BACKDROP)
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(backdrop)
+	backdrop = _picture()
+	_leaving = _picture()
+	_shade = _picture()
+	_shade.stretch_mode = TextureRect.STRETCH_SCALE
+	Settings.apply_window()
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_margin = margin
@@ -75,19 +89,43 @@ func _ready() -> void:
 	show_title()
 
 
+func _picture() -> TextureRect:
+	var rect := TextureRect.new()
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(rect)
+	return rect
+
+
 func show_title() -> void:
 	var title := TitleScreen.new()
 	title.can_continue = RunSave.has_save(run_save_path)
+	title.continue_line = saved_line()
+	title.codex_requested.connect(show_codex)
+	title.guide_requested.connect(show_guide.bind(show_title))
 	title.practice_requested.connect(show_encounters)
 	title.run_requested.connect(show_run_start)
 	title.continue_requested.connect(continue_run)
 	show_screen(title)
 
 
+## Where the saved run stands: "Act 2, day 3 · Brannoc, Maren, and Vell".
+func saved_line() -> String:
+	var state: RunState = RunSave.load_state(run_save_path) if RunSave.has_save(run_save_path) else null
+	if state == null:
+		return ""
+	var names: PackedStringArray = PackedStringArray()
+	for hero: RunState.Hero in state.heroes:
+		names.append(hero.id.capitalize())
+	return "Act %d, %s · %s" % [state.act, "endless" if state.endless else "day %d" % state.day, ", ".join(names)]
+
+
 ## The run's content, loaded the first time a run opens.
 func run_content() -> RunContent:
 	if _run_content == null:
-		_run_content = RunContent.load_dir("res://data", ContentDb.load_dir("res://data"))
+		_run_content = RunContent.load_dir("res://data", ContentDb.load_dir("res://data"), false)
 	return _run_content
 
 
@@ -96,22 +134,29 @@ func run_content() -> RunContent:
 func show_run_start(run_seed: int = 0) -> void:
 	if run_seed <= 0:
 		run_seed = int(Time.get_ticks_usec() % 1000000) + 1
-	var start: RunStartScreen = RunStartScreen.make(run_content(), run_seed)
+	var start: RunStartScreen = RunStartScreen.make(run_content(), run_seed, Codex.open(codex_path).open_tier(run_content()))
 	start.run_started.connect(start_run)
 	start.back_requested.connect(show_title)
 	show_screen(start)
 
 
-func start_run(vows: Dictionary[String, String], run_seed: int, testing: bool = false) -> void:
+func start_run(vows: Dictionary[String, String], run_seed: int, testing: bool = false, tier: int = 0) -> void:
 	var errors: Array[String] = []
-	run_session = RunSession.begin(run_content(), run_seed, vows, errors, run_save_path, testing)
+	run_session = RunSession.begin(run_content(), run_seed, vows, errors, run_save_path, testing, tier)
 	if run_session != null:
 		run_session.records_path = records_path
 	if run_session == null:
 		toast(errors[0] if not errors.is_empty() else "The run couldn't start")
 		return
+	_open_session()
 	run_session.save()
 	show_day()
+
+
+## A run's session as the player has it set, with their Codex.
+func _open_session() -> void:
+	run_session.speed = float(Settings.value("fight_speed"))
+	run_session.codex = Codex.open(codex_path)
 
 
 ## Loads the saved run and goes on from it.
@@ -124,6 +169,7 @@ func continue_run() -> void:
 		return
 	run_session = RunSession.over(run_content(), RunFlow.resume(run_content(), state), run_save_path)
 	run_session.records_path = records_path
+	_open_session()
 	show_day()
 
 
@@ -163,6 +209,7 @@ func end_run() -> void:
 func show_encounters() -> void:
 	if practice == null:
 		practice = PracticeSession.make(ContentDb.load_dir("res://data"))
+		practice.speed = float(Settings.value("fight_speed"))
 	var list: EncounterListScreen = EncounterListScreen.make(practice.content, practice)
 	list.encounter_picked.connect(show_arena)
 	list.back_requested.connect(show_title)
@@ -176,6 +223,116 @@ func show_arena(encounter_id: String) -> void:
 	show_screen(arena)
 
 
+## The Codex: what the rift holds, and what's been found of it.
+func show_codex() -> void:
+	var codex: CodexScreen = CodexScreen.make(run_content(), Codex.open(codex_path))
+	codex.back_requested.connect(show_title)
+	show_screen(codex)
+
+
+## How to play; `back` is where it goes back to.
+func show_guide(back: Callable) -> void:
+	var guide := GuideScreen.new()
+	guide.back_requested.connect(back)
+	show_screen(guide)
+
+
+# --- the Escape menu ----------------------------------------------------------------
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo or key.keycode != KEY_ESCAPE:
+		return
+	get_viewport().set_input_as_handled()
+	if pause_menu != null:
+		pause_menu.back()
+	elif screen != null and not screen.escape():
+		open_menu()
+
+
+## Opens the Escape menu over the screen (a fight under it pauses).
+func open_menu() -> void:
+	if pause_menu != null:
+		return
+	var in_run: bool = run_session != null and run_session.state().phase != RunState.Phase.ENDED
+	pause_menu = PauseMenu.make(in_run, "This run's seed is %d (put it in a bug report)." % run_session.state().seed_value if in_run else "")
+	pause_menu.resumed.connect(close_menu)
+	pause_menu.guide_requested.connect(_guide_over)
+	pause_menu.abandon_requested.connect(abandon_run)
+	pause_menu.title_requested.connect(func() -> void:
+		close_menu()
+		run_session = null
+		show_title())
+	pause_menu.quit_requested.connect(func() -> void: get_tree().quit())
+	add_child(pause_menu)
+	screen.paused_by_menu(true)
+
+
+func close_menu() -> void:
+	if pause_menu == null:
+		return
+	remove_child(pause_menu)
+	pause_menu.queue_free()
+	pause_menu = null
+	screen.paused_by_menu(false)
+
+
+## How to play, laid over the screen so nothing under it is lost.
+func _guide_over() -> void:
+	var over := Control.new()
+	over.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	over.z_index = 60
+	var back := ColorRect.new()
+	back.color = Color(UiStyle.NAVY_950, 0.97)
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	over.add_child(back)
+	var guide := GuideScreen.new()
+	guide.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	over.add_child(guide)
+	guide.setup()
+	guide.back_requested.connect(over.queue_free)
+	add_child(over)
+
+
+## Gives the run up: it ends lost, and its end screen shows.
+func abandon_run() -> void:
+	close_menu()
+	if run_session != null:
+		run_session.act(run_session.flow.abandon)
+		show_day()
+
+
+## Shows a tip, once ever, after any already up (F-5).
+func show_tip(id: String) -> void:
+	if not Settings.is_on("tips") or TipCard.seen(id) or _tips.has(id):
+		return
+	_tips.append(id)
+	if tip_card == null:
+		_next_tip()
+
+
+func _next_tip() -> void:
+	if tip_card != null:
+		TipCard.mark(tip_card.tip)
+		_tips.erase(tip_card.tip)
+		tip_card.queue_free()
+		tip_card = null
+	if _tips.is_empty() or not Settings.is_on("tips"):
+		return
+	tip_card = TipCard.make(_tips[0])
+	tip_card.closed.connect(_next_tip)
+	add_child(tip_card)
+	tip_card.position = Vector2(28, 96)
+
+
+## A screen's tips go with it (one never read shows again another time).
+func _close_tips() -> void:
+	_tips.clear()
+	if tip_card != null:
+		tip_card.queue_free()
+		tip_card = null
+
+
 ## Replaces the current screen.
 func show_screen(next: UiScreen) -> void:
 	if screen != null:
@@ -187,8 +344,36 @@ func show_screen(next: UiScreen) -> void:
 	_screen_slot.add_child(screen)
 	for side: String in ["left", "right", "top", "bottom"]:
 		_margin.add_theme_constant_override("margin_" + side, 0 if screen.full_bleed else 16)
+	_close_tips()
+	screen.tip.connect(show_tip)
 	screen.setup()
+	screen.scene_changed.connect(_show_scene)
+	_show_scene()
+
+
+## The current screen's scene, fading in over the last one.
+func _show_scene() -> void:
 	backdrop.visible = screen.shows_backdrop
+	_shade.visible = screen.shows_backdrop and not screen.shade.is_empty()
+	_leaving.visible = false
+	if not screen.shows_backdrop:
+		return
+	if _shade.visible:
+		_shade.texture = ArtFile.texture(SHADES % screen.shade)
+	var next: Texture2D = ArtFile.texture(SCENES % screen.scene)
+	if next == backdrop.texture or next == null:
+		return
+	_leaving.texture = backdrop.texture
+	backdrop.texture = next
+	if _leaving.texture == null or not is_inside_tree():
+		return
+	_leaving.visible = true
+	_leaving.modulate.a = 1.0
+	if _fade != null:
+		_fade.kill()
+	_fade = create_tween()
+	_fade.tween_property(_leaving, "modulate:a", 0.0, SCENE_FADE)
+	_fade.tween_callback(_leaving.hide)
 
 
 ## A short message over everything.

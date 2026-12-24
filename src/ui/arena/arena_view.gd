@@ -37,8 +37,12 @@ extends Control
 ##   - Shallow water (phase 8 part 3): its hexes are drawn on the ground,
 ##     from the setup while placing and from the fight's water each frame
 ##     (it can change), and a unit standing on it shows a ripple.
+##   - Each act has its own ground, island, ruins, and sky (`act_art`:
+##     "<name>_act2" where it's drawn, else the act before's).
 ##   - The void (phase 8 part 3): its hexes are open sky between the
-##     islands, with no ground, zone, or hex line, from the setup while
+##     islands (the screen's own sky, `sky`, seen through them), with the
+##     rock's edge showing under the ground above, and no ground, zone, or
+##     hex line, from the setup while
 ##     placing and from the fight's islands each frame. A unit that falls
 ##     shows "Falls", then its ghost (FightFx). A bridge warned before it
 ##     breaks (8c-5c) is tinted red until it does.
@@ -90,13 +94,22 @@ const FLASH_SECONDS: float = 0.5
 const SNARE_COLOR := Color("8fbf5a")
 ## A placed lantern's marker (phase 5c step 7d).
 const LANTERN_COLOR := Color("f2c14e")
-## Shallow water's hexes (drawn in code until commissioned art replaces it).
+## Shallow water's hexes: its tile (flat where none is drawn), its shore
+## where it meets the ground, and how many hexes a tile spans. It drifts
+## this many tiles a second.
 const WATER_FILL := Color(0.24, 0.47, 0.62, 0.62)
-const WATER_EDGE := Color(0.72, 0.88, 0.98, 0.55)
-## The void's hexes: the rift's sky showing through (drawn in code until
-## commissioned art replaces it), and the island's lip round them.
-const VOID_FILL := Color("0a0d1c")
-const VOID_EDGE := Color(0.62, 0.52, 0.86, 0.5)
+const WATER_TINT := Color(1.0, 1.0, 1.0, 0.92)
+const WATER_EDGE := Color(0.93, 1.0, 0.98, 0.85)
+const WATER_BANK := Color(0.16, 0.26, 0.28, 0.55)
+const WATER_TILE_HEXES: float = 3.0
+const WATER_DRIFT := Vector2(0.018, 0.011)
+## The void's hexes: the rift's sky showing through (flat where the view has
+## no `sky`), the ink line round them, and the rock under the ground above
+## them, this many hexes deep, by act.
+const VOID_FILL := Color("2a2060")
+const VOID_EDGE := Color("1a1024")
+const CLIFF_HEXES: float = 0.34
+const CLIFFS: Array[Color] = [Color("8c7450"), Color("5c7460"), Color("665679")]
 ## A bridge warned before it breaks (8c-5c).
 const WARNED_BRIDGE := Color(0.9, 0.35, 0.3, 0.45)
 
@@ -108,6 +121,11 @@ var board: Rect2i
 ## corners.
 var drawn_rect: Rect2i
 var rocks: Array[ArenaPlane.Circle] = []
+## The act whose ground, island, and ruins are drawn.
+var act: int = 1
+## The sky drawn behind the view (its texture covers its rect), so the void
+## shows the same one; null: none.
+var sky: TextureRect = null
 ## The water's hexes, as the setup or the fight has them now.
 var water: Array[Vector2i] = []
 ## The void's hexes, as the setup or the fight has them now.
@@ -180,6 +198,7 @@ func show_setup(setup: FightSetup, content: ContentDb) -> void:
 	var overhang: int = ceili(HEX_CORNER) - HexGrid.HALF_HEX
 	drawn_rect = board.grow_individual(overhang, 0, overhang, 0)
 	rocks.clear()
+	act = setup.act
 	water = setup.water.duplicate()
 	void_hexes = setup.void_hexes.duplicate()
 	for prop: RockProp in rock_props:
@@ -189,7 +208,7 @@ func show_setup(setup: FightSetup, content: ContentDb) -> void:
 		rocks.append(ArenaPlane.Circle.make(grid.center(rock.x, rock.y), content.tuning.rock_radius, "rock"))
 		var prop := RockProp.new()
 		prop.prop = prop_for(rock)
-		prop.texture = ArtFile.texture(PROPS_DIR % prop.prop)
+		prop.texture = act_art(PROPS_DIR % prop.prop, act)
 		prop.plane_pos = grid.center(rock.x, rock.y)
 		prop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		rock_props.append(prop)
@@ -220,6 +239,13 @@ func show_setup(setup: FightSetup, content: ContentDb) -> void:
 			lantern.lantern = true
 			snare_markers.append(lantern)
 	_layout()
+
+
+## A picture of the place in an act's own look: "<path>_act3" where it's
+## drawn, else the first act's.
+static func act_art(path: String, in_act: int) -> Texture2D:
+	var own: Texture2D = ArtFile.texture("%s_act%d" % [path, in_act]) if in_act > 1 else null
+	return own if own != null else ArtFile.texture(path)
 
 
 ## The ruin a rock on `hex` is drawn as: always the same for the same hex
@@ -549,20 +575,10 @@ func _draw() -> void:
 	if grid == null:
 		return
 	var board_px: Rect2 = rect_to_pixels(drawn_rect)
-	draw_texture_rect(ArtFile.texture(ART_DIR + "island_frame"), frame_rect(), false)
-	draw_tiled(self, ArtFile.texture(ART_DIR + "ground_tile"), board_px, GROUND_TILE_HEXES * hex_px())
-	for hex: Vector2i in water:
-		var pool: PackedVector2Array = hex_corners(grid.center(hex.x, hex.y))
-		draw_colored_polygon(pool, WATER_FILL)
-		var edge: PackedVector2Array = pool.duplicate()
-		edge.append(pool[0])
-		draw_polyline(edge, WATER_EDGE, 1.0, true)
-	for hex: Vector2i in void_hexes:
-		var sky: PackedVector2Array = hex_corners(grid.center(hex.x, hex.y))
-		draw_colored_polygon(sky, VOID_FILL)
-		var lip: PackedVector2Array = sky.duplicate()
-		lip.append(sky[0])
-		draw_polyline(lip, VOID_EDGE, 2.0, true)
+	draw_texture_rect(act_art(ART_DIR + "island_frame", act), frame_rect(), false)
+	draw_tiled(self, act_art(ART_DIR + "ground_tile", act), board_px, GROUND_TILE_HEXES * hex_px())
+	_draw_water()
+	_draw_void()
 	for hex: Vector2i in warned_bridges:
 		draw_colored_polygon(hex_corners(grid.center(hex.x, hex.y)), WARNED_BRIDGE)
 	for index: int in grid.size():
@@ -588,6 +604,107 @@ func _draw() -> void:
 				draw_lantern(self, to_pixel(grid.center(marker.hex.x, marker.hex.y)), snare_px())
 			else:
 				draw_snare(self, to_pixel(grid.center(marker.hex.x, marker.hex.y)), snare_px(), SNARE_COLOR)
+
+
+## The hex past edge `i` (from corner i to corner i + 1) of `hex`, or
+## (-1, -1) off the board.
+func _neighbor(hex: Vector2i, i: int) -> Vector2i:
+	var angle: float = (i + 0.5) * TAU / 6.0
+	var at := Vector2i((Vector2(grid.center(hex.x, hex.y)) + Vector2(cos(angle), sin(angle)) * HexGrid.HEX).round())
+	if not board.has_point(at):
+		return Vector2i(-1, -1)
+	var index: int = grid.nearest_hex(at)
+	return Vector2i(grid.col_of(index), grid.row_of(index))
+
+
+## The shallows: their tile, drifting, with a bright line and a dark bank
+## where they meet the ground.
+func _draw_water() -> void:
+	var tile: Texture2D = ArtFile.texture(ART_DIR + "water_tile")
+	var drift: Vector2 = WATER_DRIFT * (Time.get_ticks_msec() / 1000.0)
+	for hex: Vector2i in water:
+		var pool: PackedVector2Array = hex_corners(grid.center(hex.x, hex.y))
+		if tile == null:
+			draw_colored_polygon(pool, WATER_FILL)
+			continue
+		var uvs := PackedVector2Array()
+		for corner: Vector2 in pool:
+			uvs.append((corner - _origin) / (WATER_TILE_HEXES * hex_px()) + drift)
+		draw_colored_polygon(_grown(pool), WATER_TINT, uvs, tile)
+	var wide: float = maxf(hex_px() * 0.03, 1.5)
+	for hex: Vector2i in water:
+		var pool: PackedVector2Array = hex_corners(grid.center(hex.x, hex.y))
+		for i: int in 6:
+			if water.has(_neighbor(hex, i)):
+				continue
+			var a: Vector2 = pool[i]
+			var b: Vector2 = pool[(i + 1) % 6]
+			if i in [0, 1, 2]:
+				# The bank above it, in shade.
+				var down := Vector2(0.0, wide * 2.4)
+				draw_colored_polygon(PackedVector2Array([a, b, b + down, a + down]), WATER_BANK)
+			draw_line(a, b, WATER_EDGE, wide, true)
+
+
+## The void: the sky through the island, under the rock of the ground above.
+func _draw_void() -> void:
+	var deep := Vector2(0.0, CLIFF_HEXES * hex_px())
+	var line: float = maxf(hex_px() * 0.035, 1.5)
+	var rock: Color = CLIFFS[clampi(act - 1, 0, CLIFFS.size() - 1)]
+	for hex: Vector2i in void_hexes:
+		_draw_sky(hex_corners(grid.center(hex.x, hex.y)))
+	for hex: Vector2i in void_hexes:
+		var hole: PackedVector2Array = hex_corners(grid.center(hex.x, hex.y))
+		for i: int in [0, 2, 1]:
+			var beyond: Vector2i = _neighbor(hex, i)
+			if beyond.x < 0 or void_hexes.has(beyond):
+				continue
+			# Two facets a side, lit from the left.
+			var a: Vector2 = hole[i]
+			var b: Vector2 = hole[i + 1]
+			var middle: Vector2 = (a + b) / 2.0
+			var under: Array[Vector2] = [_inside(a + deep * (0.55 if i == 2 else 0.72), hole), middle + deep * (1.0 if i == 1 else 0.88), _inside(b + deep * (0.55 if i == 0 else 0.72), hole)]
+			draw_colored_polygon(PackedVector2Array([a, middle, under[1], under[0]]), rock.darkened(0.30))
+			draw_colored_polygon(PackedVector2Array([middle, b, under[2], under[1]]), rock.darkened(0.12))
+			draw_polyline(PackedVector2Array(under), VOID_EDGE, line * 0.8, true)
+	for hex: Vector2i in void_hexes:
+		var hole: PackedVector2Array = hex_corners(grid.center(hex.x, hex.y))
+		for i: int in 6:
+			if not void_hexes.has(_neighbor(hex, i)):
+				draw_line(hole[i], hole[(i + 1) % 6], VOID_EDGE, line, true)
+
+
+## A hex a hair bigger, so neighbors leave no seam.
+static func _grown(hex: PackedVector2Array) -> PackedVector2Array:
+	var middle: Vector2 = (hex[0] + hex[3]) / 2.0
+	var bigger := PackedVector2Array()
+	for corner: Vector2 in hex:
+		bigger.append(corner + (corner - middle).normalized() * 0.75)
+	return bigger
+
+
+## `at`, moved sideways into the hex if it's past its slanted sides.
+func _inside(at: Vector2, hex: PackedVector2Array) -> Vector2:
+	var middle: Vector2 = (hex[0] + hex[3]) / 2.0
+	var half: float = (hex[0].x - hex[3].x) / 2.0
+	var tall: float = absf(hex[1].y - hex[4].y) / 2.0
+	var room: float = half * (1.0 - 0.5 * clampf(absf(at.y - middle.y) / tall, 0.0, 1.0))
+	return Vector2(clampf(at.x, middle.x - room, middle.x + room), at.y)
+
+
+## The sky behind the view, seen through `hole`.
+func _draw_sky(hole: PackedVector2Array) -> void:
+	if sky == null or sky.texture == null or sky.size.x <= 0.0 or sky.size.y <= 0.0:
+		draw_colored_polygon(hole, VOID_FILL)
+		return
+	var picture: Vector2 = sky.texture.get_size()
+	var grown: float = maxf(sky.size.x / picture.x, sky.size.y / picture.y)
+	var corner: Vector2 = (sky.size - picture * grown) / 2.0
+	var across: Transform2D = sky.get_global_transform().affine_inverse() * get_global_transform()
+	var uvs := PackedVector2Array()
+	for at: Vector2 in hole:
+		uvs.append((across * at - corner) / (picture * grown))
+	draw_colored_polygon(_grown(hole), Color.WHITE, uvs, sky.texture)
 
 
 ## Where the island frame is drawn: stretched so its inner square covers the

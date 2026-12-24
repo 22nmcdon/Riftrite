@@ -16,6 +16,9 @@ const RELICS_FILE: String = "relics.json"
 const BONDS_FILE: String = "bonds.json"
 const EVENTS_FILE: String = "events.json"
 const RIFT_LEARNS_FILE: String = "rift_learns.json"
+## The difficulty tiers (F-6; TierDef). Optional: without it there's only the
+## normal rift.
+const TIERS_FILE: String = "tiers.json"
 const FILES: Array[String] = [ACT_FILE, UPGRADES_FILE, ITEMS_FILE, CAMPS_FILE, RELICS_FILE, BONDS_FILE, EVENTS_FILE, RIFT_LEARNS_FILE]
 ## The items' and relics' glyphs (the UI draws them; phase 5b).
 const GLYPHS: String = "res://art/ui/items/glyphs/%s"
@@ -39,6 +42,10 @@ var bond_ids: Array[String] = []
 var events: EventDef = null
 ## The rift learns (phase 8 part 3; data/acts/rift_learns.json), or null.
 var learns: RiftLearnsDef = null
+## The difficulty tiers, the normal rift first (RunState.tier is an index).
+var tiers: Array[TierDef] = []
+## Each act as a tier has it, made once: tier -> the acts.
+var _tiered: Dictionary[int, Array] = {}
 var errors: Array[String] = []
 ## FOR TESTING ONLY (docs/plans/phases/easy-start.md, ES-4): item and relic id ->
 ## how many times as likely the shops and relic choices are to draw it
@@ -50,7 +57,10 @@ var test_lean: Dictionary[String, int] = {}
 
 
 ## Loads the run's files from `dir`, over `content_db` (already loaded).
-static func load_dir(dir: String, content_db: ContentDb) -> RunContent:
+## `check` tries every card, item, and relic on every hero's kit (some ten
+## seconds): the tests and tools do, and the game, whose files they've
+## passed, doesn't.
+static func load_dir(dir: String, content_db: ContentDb, check: bool = true) -> RunContent:
 	var texts: Dictionary[String, String] = {}
 	var missing: Array[String] = []
 	for file_name: String in FILES:
@@ -59,18 +69,21 @@ static func load_dir(dir: String, content_db: ContentDb) -> RunContent:
 			texts[file_name] = text
 		else:
 			missing.append("%s: file not found under %s (DataLayout)" % [file_name, dir])
+	var tiers_text: String = DataLayout.read(dir, TIERS_FILE, missing)
+	if not tiers_text.is_empty():
+		texts[TIERS_FILE] = tiers_text
 	for number: int in range(2, MAX_ACTS + 1):
 		var act_text: String = DataLayout.read(dir, LATER_ACT_FILE % number, missing)
 		if act_text.is_empty():
 			break
 		texts[LATER_ACT_FILE % number] = act_text
-	var run: RunContent = load_texts(texts, content_db)
+	var run: RunContent = load_texts(texts, content_db, check)
 	missing.append_array(run.errors)
 	run.errors = missing
 	return run
 
 
-static func load_texts(texts: Dictionary[String, String], content_db: ContentDb) -> RunContent:
+static func load_texts(texts: Dictionary[String, String], content_db: ContentDb, check: bool = true) -> RunContent:
 	var run := RunContent.new()
 	run.content = content_db
 	for number: int in range(1, MAX_ACTS + 1):
@@ -112,7 +125,10 @@ static func load_texts(texts: Dictionary[String, String], content_db: ContentDb)
 		var learns_reader: DataReader = DataReader.from_value(learns_data, RIFT_LEARNS_FILE, run.errors)
 		if learns_reader != null:
 			run.learns = RiftLearnsDef.read(learns_reader)
-	run._check()
+	for reader: DataReader in DataLayout.entries(DataLayout.parse(texts, TIERS_FILE, run.errors, false) if texts.has(TIERS_FILE) else null, TIERS_FILE, run.errors):
+		run.tiers.append(TierDef.read(reader))
+	if check:
+		run._check()
 	return run
 
 
@@ -120,9 +136,36 @@ func is_valid() -> bool:
 	return errors.is_empty() and content != null and content.is_valid()
 
 
-## The act the run is in (phase 8 part 3).
+## The act the run is in (phase 8 part 3), as its difficulty has it (F-6).
 func act_of(state: RunState) -> ActDef:
-	return acts[clampi(state.act, 1, acts.size()) - 1]
+	var index: int = clampi(state.act, 1, acts.size()) - 1
+	if state.tier <= 0:
+		return acts[index]
+	if not _tiered.has(state.tier):
+		var changed: Array[ActDef] = []
+		for act_def: ActDef in acts:
+			changed.append(act_def.on_tiers(tiers_to(state.tier)))
+		_tiered[state.tier] = changed
+	return _tiered[state.tier][index]
+
+
+## Every difficulty tier up to `tier`: they stack.
+func tiers_to(tier: int) -> Array[TierDef]:
+	return tiers.slice(0, clampi(tier + 1, 0, tiers.size()))
+
+
+## What `deed` takes to fill at difficulty `tier`.
+func deed_goal(tier: int, deed: DeedDef) -> int:
+	var goal: int = deed.threshold
+	if tier > 0:
+		for each: TierDef in tiers_to(tier):
+			goal = FixedMath.apply_bp(goal, each.deed_bp)
+	return goal
+
+
+## Whether the fight's card hides what's specialized, upgraded, or learned.
+func veiled(state: RunState) -> bool:
+	return state.tier > 0 and tiers_to(state.tier).any(func(each: TierDef) -> bool: return each.veiled)
 
 
 ## The act after the run's, or null if it's in the last.

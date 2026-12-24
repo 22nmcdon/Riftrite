@@ -60,8 +60,8 @@ var last_result: FightResult = null
 ## id, one of its own: the team draft, phase 8 part 4, HeroTeam), each vowed to
 ## a path. Null with the reasons in `errors` if the team or the vows aren't
 ## right. A `testing` run is offered Act 1's endless (phase 8 part 3,
-## Decision 15).
-static func start(run_content: RunContent, run_seed: int, vows: Dictionary[String, String], errors: Array[String], testing: bool = false) -> RunFlow:
+## Decision 15). `tier` is its difficulty (RunContent.tiers).
+static func start(run_content: RunContent, run_seed: int, vows: Dictionary[String, String], errors: Array[String], testing: bool = false, tier: int = 0) -> RunFlow:
 	var content: ContentDb = run_content.content
 	var team: Array[String] = []
 	team.assign(vows.keys())
@@ -78,6 +78,7 @@ static func start(run_content: RunContent, run_seed: int, vows: Dictionary[Strin
 	var state := RunState.new()
 	state.seed_value = run_seed
 	state.testing = testing
+	state.tier = clampi(tier, 0, maxi(run_content.tiers.size() - 1, 0))
 	state.act = run_content.acts[0].act
 	state.shards = run_content.acts[0].start_shards
 	for hero_id: String in team:
@@ -177,9 +178,11 @@ func chosen_upgrades() -> Dictionary[int, PackedStringArray]:
 				carried.append(upgrade.id)
 		if not carried.is_empty():
 			upgrades[i] = carried
-	# What the rift learned (phase 8 part 3): an add's learned upgrade.
+	# What the rift learned (phase 8 part 3): an add's learned upgrade. A
+	# learned add carries that alone (an elite's drew upgrades of its own).
 	if index < state.today_learned.size():
 		for pick: Variant in state.today_learned[index]:
+			upgrades.erase(int((pick as Dictionary)["enemy"]))
 			var upgrade_id: String = str((pick as Dictionary).get("upgrade", ""))
 			if not upgrade_id.is_empty() and run.content.enemy_upgrades.has(upgrade_id):
 				var enemy: int = int((pick as Dictionary)["enemy"])
@@ -218,6 +221,15 @@ func end_run() -> String:
 	if state.phase != RunState.Phase.CHOICE:
 		return _not_now("end the run")
 	_end(RunState.Outcome.WON)
+	return ""
+
+
+## The player gives the run up (finish-plan.md, F-3): it ends lost, wherever
+## it stands.
+func abandon() -> String:
+	if state.phase == RunState.Phase.ENDED:
+		return _not_now("abandon the run")
+	_end(RunState.Outcome.LOST)
 	return ""
 
 

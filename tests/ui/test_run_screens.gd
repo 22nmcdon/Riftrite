@@ -13,12 +13,18 @@ const Bot = preload("res://tools/bots/run_bot.gd")
 const SAVE: String = "user://test_run_screens.json"
 const OLD_SAVE: String = "user://test_run_screens_old.json"
 const RECORDS: String = "user://test_run_screens_records.json"
+const CODEX: String = "user://test_run_screens_codex.json"
+const SETTINGS: String = "user://test_run_screens_settings.json"
+const TIPS: String = "user://test_run_screens_tips.json"
 
 
 func after_each() -> void:
 	RunSave.erase(SAVE)
-	if FileAccess.file_exists(RECORDS):
-		DirAccess.remove_absolute(RECORDS)
+	for file: String in [RECORDS, CODEX, SETTINGS, TIPS]:
+		if FileAccess.file_exists(file):
+			DirAccess.remove_absolute(file)
+	Settings.use(SETTINGS)
+	TipCard.use(TIPS)
 
 
 ## Main frees a screen it replaces on the next frame, so each test lets one
@@ -28,6 +34,9 @@ func _main() -> Main:
 	main.old_save_path = OLD_SAVE
 	main.run_save_path = SAVE
 	main.records_path = RECORDS
+	main.codex_path = CODEX
+	Settings.use(SETTINGS)
+	TipCard.use(TIPS)
 	add_child_autofree(main)
 	return main
 
@@ -257,6 +266,11 @@ func test_the_hero_bar_and_panel_in_a_run() -> void:
 	var card: HeroBar.Card = day.hero_bar.cards["maren"]
 	assert_eq(card.wounds_text.text, "2 wounds")
 	var threshold: int = flow.run.content.paths["deadeye"].deed.threshold
+	@warning_ignore("integer_division")
+	assert_eq(card.deed_text.text, "Deadeye deed %d%%" % (300 * 100 / threshold))
+	assert_almost_eq(card.deed_bar.share, 300.0 / threshold, 0.001)
+	Settings.change("testing_tools", true)
+	day.refresh()
 	assert_eq(card.deed_text.text, "Deadeye deed 300 / %s" % UnitInfo.deed_amount_text(flow.run.content.paths["deadeye"].deed, threshold))
 	assert_almost_eq(card.hp_bar.lost, 0.3, 0.001, "two wounds grey out 30%")
 	day.open_panel("maren")
@@ -339,7 +353,7 @@ func test_the_apex_vow_after_going_deeper() -> void:
 	text = U.text_of(main.screen)
 	assert_false(text.contains("The apex vow is open"), "answered")
 	assert_string_contains(text, "Volley · Hailstorm vowed")
-	assert_string_contains(text, "Hailstorm deed 0 / ")
+	assert_string_contains(text, "Hailstorm deed 0%")
 	assert_eq(RunSave.load_state(main.run_session.save_path).hero("maren").apex, "hailstorm", "saved")
 	# Earned: the day after the fight says so, and the bar names the apex.
 	maren.apex_earned = true
@@ -349,7 +363,7 @@ func test_the_apex_vow_after_going_deeper() -> void:
 	text = U.text_of(main.screen)
 	assert_string_contains(text, "reaches the apex: Hailstorm")
 	assert_string_contains(text, flow.run.content.apexes["hailstorm"].text)
-	assert_string_contains(text, "Volley deed")
+	assert_string_contains(text, "Deed filled")
 	await wait_frames(1)
 
 
@@ -480,6 +494,7 @@ func test_an_event_and_an_oath() -> void:
 func test_the_testing_option_and_on_to_act_2() -> void:
 	var main: Main = _main()
 	main._run_content = ActsTest.stand_in_acts()
+	Settings.change("testing_tools", true)
 	assert_true(U.press(main.screen, "New run"))
 	(main.screen as RunStartScreen).run_seed = 7
 	var box: Button = U.button(main.screen, "Endless after Act 1 (for testing)")

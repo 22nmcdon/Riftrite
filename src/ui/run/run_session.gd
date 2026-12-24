@@ -22,11 +22,15 @@ var new_best: bool = false
 ## And whether it went further through the acts than any before (phase 8
 ## part 3).
 var new_furthest: bool = false
+## What the player has met and won (null: nobody keeps it, as in tests), and
+## the difficulty this run's win opened (0: none).
+var codex: Codex = null
+var opened_tier: int = 0
 var _noted: bool = false
 
 
-static func begin(run_content: RunContent, run_seed: int, hero_vows: Dictionary[String, String], errors_out: Array[String], path: String = RunSave.PATH, testing: bool = false) -> RunSession:
-	var started: RunFlow = RunFlow.start(run_content, run_seed, hero_vows, errors_out, testing)
+static func begin(run_content: RunContent, run_seed: int, hero_vows: Dictionary[String, String], errors_out: Array[String], path: String = RunSave.PATH, testing: bool = false, tier: int = 0) -> RunSession:
+	var started: RunFlow = RunFlow.start(run_content, run_seed, hero_vows, errors_out, testing, tier)
 	if started == null:
 		return null
 	return over(run_content, started, path)
@@ -80,6 +84,8 @@ func sync() -> void:
 func save() -> void:
 	sync()
 	RunSave.save(flow.state, save_path)
+	if codex != null:
+		opened_tier = maxi(opened_tier, codex.note(run, flow.state))
 	# A run's end goes in the records, once: how far it went through the
 	# acts, and an endless run's floor.
 	if flow.state.phase == RunState.Phase.ENDED and not _noted:
@@ -161,7 +167,12 @@ func last_deed(hero_id: String, path_id: String) -> int:
 func deed_progress(hero_id: String) -> Array:
 	var deed: DeedDef = deed_now(hero_id)
 	var amount: int = flow.state.hero(hero_id).deeds.get(deed_key(hero_id), 0)
-	return [amount, deed.threshold, clampf(float(amount) / maxf(deed.threshold, 1), 0.0, 1.0)]
+	return [amount, deed_goal(deed), clampf(float(amount) / maxf(deed_goal(deed), 1), 0.0, 1.0)]
+
+
+## What a deed takes to fill in this run.
+func deed_goal(deed: DeedDef) -> int:
+	return run.deed_goal(flow.state.tier, deed)
 
 
 ## The deed the hero is filling now: its apex's while vowed to one and not

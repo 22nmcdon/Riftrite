@@ -375,7 +375,7 @@ func _new(kind: Kind, start: int, end: int, from: Vector2, unit_id: String) -> F
 
 func _number(entry: LogEntry, sim: CombatSim, text: String, color: Color, big: bool) -> void:
 	var unit: UnitState = sim.unit_by_id(entry.target)
-	if unit == null or entry.amount <= 0:
+	if unit == null or entry.amount <= 0 or not Settings.is_on("numbers"):
 		return
 	var number: Fx = _new(Kind.NUMBER, entry.tick, entry.tick + NUMBER_TICKS, Vector2(unit.pos), unit.id)
 	number.text = text
@@ -466,7 +466,7 @@ func _draw() -> void:
 				draw_arc(_view.to_pixel_f(fx.from), hex * 0.4 * (1.0 + 0.3 * t), 0.0, TAU, 32, color, 3.0, true)
 			Kind.PULSE:
 				var color: Color = fx.color
-				color.a = 1.0 - t
+				color.a = (1.0 - t) * _flash()
 				draw_arc(_view.to_pixel_f(fx.from), hex * (0.4 + 0.4 * t), 0.0, TAU, 32, color, 3.0, true)
 			Kind.POPUP:
 				var base: Vector2 = _view.to_pixel_f(_unit_point(fx.unit_id, fx.from)) + _lift(fx.unit_id, Lift.OVER_BARS)
@@ -506,7 +506,7 @@ func draw_ground(canvas: CanvasItem) -> void:
 		if fx.kind == Kind.AREA or fx.kind == Kind.LANDED:
 			var t: float = clampf((now - fx.start) / float(fx.end - fx.start), 0.0, 1.0)
 			var fill: Color = fx.color
-			fill.a = 0.06 + 0.2 * t if fx.kind == Kind.AREA else 0.35 * (1.0 - t)
+			fill.a = 0.06 + 0.2 * t if fx.kind == Kind.AREA else 0.35 * (1.0 - t) * _flash()
 			var line: Color = fx.color
 			line.a = 0.9 if fx.kind == Kind.AREA else 0.5 * (1.0 - t)
 			_draw_shape(canvas, fx, fill, line)
@@ -524,6 +524,11 @@ func draw_ground(canvas: CanvasItem) -> void:
 				var engager: UnitState = sim.unit_by_id(state.source.unit_id)
 				if engager != null and engager.alive:
 					canvas.draw_line(from, _view.to_pixel_f(_unit_point(engager.id, Vector2(engager.pos))), ENGAGE_LINK, 4.0, true)
+
+
+## How bright a flash is: dimmer with the calmer effects setting on.
+static func _flash() -> float:
+	return 0.35 if Settings.is_on("calm") else 1.0
 
 
 ## A fallen unit whose figure has frames to fall with.

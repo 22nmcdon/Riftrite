@@ -14,4 +14,4 @@ To try another look, add a folder and put its name first in `packs.json`. To rep
 
 | Folder | What it holds |
 | --- | --- |
-| `riftkit/` | Every figure (animated) and portrait, rendered by `tools/art/studio/` from free KayKit models and shapes of our own. |
+| `riftkit/` | Every figure (animated) and portrait, every screen's scene, the act maps, the arena's grounds, and the UI's frames, rendered by `tools/art/studio/` from free KayKit models and shapes of our own. |

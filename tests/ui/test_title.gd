@@ -18,6 +18,8 @@ func _main() -> Main:
 	var main: Main = MainScript.new()
 	main.old_save_path = SAVE
 	main.run_save_path = RUN_SAVE
+	main.codex_path = "user://test_title_codex.json"
+	Settings.use("user://test_settings.json")
 	add_child_autofree(main)
 	return main
 
@@ -29,11 +31,11 @@ func test_the_game_boots_to_the_title() -> void:
 	for node: Node in main.screen.find_children("*", "Label", true, false):
 		texts.append((node as Label).text)
 	assert_has(texts, "Riftrite")
-	assert_has(texts, TitleScreen.REBUILD_NOTE)
+	assert_has(texts, TitleScreen.LINE)
 	var buttons: Array[String] = []
 	for node: Node in main.screen.find_children("*", "Button", true, false):
 		buttons.append((node as Button).text)
-	assert_eq(buttons, ["New run", "Practice", "Quit"] as Array[String], "no run to continue yet")
+	assert_eq(buttons, ["New run", "Practice", "Codex", "How to play", "Settings", "Quit"] as Array[String], "no run to continue yet")
 
 
 func test_a_saved_run_can_be_continued() -> void:
@@ -45,7 +47,7 @@ func test_a_saved_run_can_be_continued() -> void:
 	var buttons: Array[String] = []
 	for node: Node in main.screen.find_children("*", "Button", true, false):
 		buttons.append((node as Button).text)
-	assert_eq(buttons, ["Continue the run", "New run", "Practice", "Quit"] as Array[String])
+	assert_eq(buttons, ["Continue the run", "New run", "Practice", "Codex", "How to play", "Settings", "Quit"] as Array[String])
 
 
 func test_the_main_scene_is_the_title() -> void:

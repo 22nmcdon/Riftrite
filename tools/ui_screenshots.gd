@@ -27,12 +27,29 @@ func _initialize() -> void:
 	_main = (load("res://src/ui/app/main.gd") as GDScript).new()
 	# Leave any real save file alone.
 	_main.old_save_path = "user://screenshot_no_save.json"
+	_main.run_save_path = "user://screenshot_run.json"
+	_main.records_path = "user://screenshot_records.json"
+	_main.codex_path = "user://screenshot_codex.json"
+	Settings.use("user://screenshot_settings.json")
+	Settings.change("tips", false)
+	TipCard.use("user://screenshot_tips.json")
+	TipCard.forget()
 	root.add_child(_main)
 	_run.call_deferred()
 
 
 func _run() -> void:
 	await _snap("title")
+	(_main.screen as TitleScreen).toggle_settings()
+	await _snap("settings")
+	_main.show_guide(_main.show_title)
+	await _snap("guide")
+	(_main.screen as GuideScreen).show_page(GuideScreen.PAGES.size())
+	await _snap("guide_words")
+	_main.show_codex()
+	for index: int in CodexScreen.TABS.size():
+		(_main.screen as CodexScreen).show_tab(index)
+		await _snap("codex_" + CodexScreen.TABS[index].to_lower())
 	# Practice, through the real screens.
 	_main.show_encounters()
 	await _snap("practice_encounters")
@@ -315,6 +332,9 @@ func _run_screens() -> void:
 
 
 func _snap(name: String) -> void:
+	# Past a scene's fade.
+	if _main._fade != null and _main._fade.is_valid():
+		_main._fade.custom_step(5.0)
 	for frame: int in 3:
 		await process_frame
 	await RenderingServer.frame_post_draw

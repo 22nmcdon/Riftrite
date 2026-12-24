@@ -79,6 +79,9 @@ var elite_upgrades_max: int = 0
 ## this act's boss days (and its endless boss floors), the boss's adds carry
 ## what the rift learned from the run's last fights (RiftLearns).
 var rift_learns: bool = false
+## The encounter tiers a difficulty tier makes the rift learn for besides
+## (TierDef; F-6).
+var learns_for: Array[String] = []
 var item_prices: Dictionary[String, int] = {}
 var item_ranks: Dictionary[String, Array] = {}
 ## Endless after the act's boss (phase 8 part 1), or null if the act has none.
@@ -142,6 +145,24 @@ class Endless:
 		for i: int in floor_number:
 			bp = FixedMath.apply_bp(bp, per_floor_bp)
 		return bp
+
+
+## Whether the rift learns for this act's encounters of `tier`.
+func learns_from(tier: String) -> bool:
+	return (rift_learns and tier == "boss") or learns_for.has(tier)
+
+
+## A copy with `tiers`' changes, for a run on a difficulty (TierDef). What
+## the tiers don't change is shared.
+func on_tiers(tiers: Array[TierDef]) -> ActDef:
+	var def := ActDef.new()
+	for property: Dictionary in get_property_list():
+		if int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			def.set(property["name"], get(property["name"]))
+	def.learns_for = learns_for.duplicate()
+	for tier: TierDef in tiers:
+		tier.change(def)
+	return def
 
 
 static func read(reader: DataReader) -> ActDef:

@@ -1,8 +1,10 @@
 class_name ActMap
 extends Control
 ## The act map (docs/plans/phases/rebuild-phase5b-art.md, section 4, Decision 4):
-## the route as the uploaded map (art/ui/map/act_map), one island a day
-## and the boss's last. It only reads the run.
+## the route as the act's map (art/ui/map/act_map, _act2, _act3), one island
+## a day and the boss's last. The map itself is the screen's scene
+## (UiScreen.scene, drawn by Main to cover the window); this lies over the
+## whole window and stands the days on it. It only reads the run.
 ##   - Each day's island holds that day's fights as nodes by tier
 ##     (art/ui/nodes/: fight, fight_harder, elite, boss), known from the
 ##     act's start. Over them, the node taken at that day's end (phase 5c
@@ -12,24 +14,24 @@ extends Control
 ##     red lost). Today's nodes glow and can be clicked: a click selects one
 ##     (`selected`, reported by `node_selected`), and whoever shows the map
 ##     shows that fight's card. A node's tooltip names its fight.
-##   - The map keeps its shape, fitted and centered in the control.
+##   - A line of light runs from day to day, gold as far as the run has come.
 
 signal node_selected(index: int)
 
-const MAP: String = "res://art/ui/map/act_map"
 const NODES: String = "res://art/ui/nodes/%s"
 const MAP_SIZE := Vector2(1920, 1080)
-## Each island's fights' middle, in the map's pixels (from the map look
-## test): days 1-6, then the boss's.
+## Each island's fights' middle, in the map's pixels: days 1-6, then the
+## boss's (tools/art/studio/scenes/places.py, ISLES, draws them there). The
+## right side is kept clear for the fight's card.
 const ISLANDS: Array[Vector2] = [
-	Vector2(190, 705), Vector2(430, 475), Vector2(690, 695), Vector2(950, 435),
-	Vector2(1210, 685), Vector2(1460, 445), Vector2(1720, 600)]
+	Vector2(170, 610), Vector2(370, 370), Vector2(575, 620), Vector2(780, 380),
+	Vector2(985, 630), Vector2(1190, 390), Vector2(1300, 650)]
 ## How far apart a day's fights stand, and how far over them its place is.
-const FIGHT_GAP: float = 110.0
-const PLACE_RISE: float = 115.0
+const FIGHT_GAP: float = 92.0
+const PLACE_RISE: float = 92.0
 ## A node's size on the map (map pixels): a fight's, and a place's.
-const NODE_SIDE: float = 76.0
-const PLACE_SIDE: float = 64.0
+const NODE_SIDE: float = 80.0
+const PLACE_SIDE: float = 58.0
 const TIER_NODES: Dictionary[String, String] = {"easier": "fight", "harder": "fight_harder", "elite": "elite", "boss": "boss"}
 const PAST_ALPHA: float = 0.5
 const WON_RING := Color("ffd66e")
@@ -45,13 +47,15 @@ var places: Dictionary[int, TextureRect] = {}
 var selected: int = 0
 var _scale: float = 1.0
 var _origin: Vector2 = Vector2.ZERO
+var _title: VBoxContainer = null
+var _time: float = 0.0
 
 
 static func make(run_session: RunSession) -> ActMap:
 	var map := ActMap.new()
 	map.session = run_session
-	map.custom_minimum_size = Vector2(0, 620)
-	map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	map.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	map._build()
 	return map
 
@@ -89,6 +93,20 @@ func _build() -> void:
 				place.modulate.a = PAST_ALPHA
 			add_child(place)
 			places[day] = place
+
+
+## The day's heading and its line, at the map's top left.
+func set_title(text: String, line: String) -> void:
+	var plate := PanelContainer.new()
+	plate.add_theme_stylebox_override("panel", UiStyle.frame("panel_plain", 26, 14))
+	plate.position = Vector2(34, 86)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(plate)
+	_title = VBoxContainer.new()
+	_title.add_theme_constant_override("separation", 0)
+	plate.add_child(_title)
+	_title.add_child(UiStyle.heading(text, 34))
+	_title.add_child(UiStyle.label(line, 19, UiStyle.CREAM_300))
 
 
 ## Selects today's fight `index` (a node click, or the screen's default).
@@ -149,13 +167,15 @@ static func fight_point(day: int, index: int, count: int) -> Vector2:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_RESIZED:
+	if what == NOTIFICATION_RESIZED or what == NOTIFICATION_ENTER_TREE:
 		_layout()
 
 
 func _layout() -> void:
-	_scale = minf(size.x / MAP_SIZE.x, size.y / MAP_SIZE.y)
-	_origin = (size - MAP_SIZE * _scale) / 2.0
+	# As Main draws the scene: covering the window, centered.
+	var window: Vector2 = get_viewport_rect().size if is_inside_tree() else size
+	_scale = maxf(window.x / MAP_SIZE.x, window.y / MAP_SIZE.y)
+	_origin = (window - MAP_SIZE * _scale) / 2.0 - (global_position if is_inside_tree() else Vector2.ZERO)
 	for day: int in fights:
 		var nodes: Array = fights[day]
 		for i: int in nodes.size():
@@ -171,17 +191,23 @@ func _layout() -> void:
 	queue_redraw()
 
 
+func _process(delta: float) -> void:
+	_time += delta
+	queue_redraw()
+
+
 func _draw() -> void:
-	draw_texture_rect(ArtFile.texture(MAP), Rect2(_origin, MAP_SIZE * _scale), false)
 	var state: RunState = session.state()
 	var radius: float = NODE_SIDE * _scale * 0.62
+	_draw_road(state.day)
 	# Today's fights glow, the selected one most.
 	var today: Array = fights.get(state.day, [])
 	for i: int in today.size():
 		var at: Vector2 = to_view(fight_point(state.day, i, today.size()))
 		var glow: Color = TODAY_GLOW
-		glow.a *= 1.0 if i == selected else 0.45
-		draw_circle(at, radius, glow)
+		glow.a *= (1.0 if i == selected else 0.45) * (0.82 + 0.18 * sin(_time * 2.6))
+		for ring: int in 4:
+			draw_circle(at, radius * (1.5 - ring * 0.14), Color(glow, glow.a * 0.3))
 		if i == selected:
 			draw_arc(at, radius, 0.0, TAU, 40, WON_RING, 3.0, true)
 	# A past day's fight fought there: ringed, gold won or red lost.
@@ -194,3 +220,23 @@ func _draw() -> void:
 			if fought.day == day and fought.act == state.act and fought.attempt == _attempt(day):
 				won = fought.outcome != FightResult.Outcome.DEFEAT
 		draw_arc(to_view(fight_point(day, index, (fights[day] as Array).size())), radius, 0.0, TAU, 40, WON_RING if won else LOST_RING, 3.0, true)
+
+
+## The road from day to day: a line of light in dashes, gold up to today and
+## dim past it.
+func _draw_road(today: int) -> void:
+	for i: int in fights.size() - 1:
+		var from: Vector2 = to_view(ISLANDS[mini(i, ISLANDS.size() - 1)])
+		var to: Vector2 = to_view(ISLANDS[mini(i + 1, ISLANDS.size() - 1)])
+		if from.is_equal_approx(to):
+			continue
+		var bend: Vector2 = (from + to) / 2.0 + Vector2(0.0, 46.0 * _scale)
+		var walked: bool = i + 1 < today
+		var points: PackedVector2Array = PackedVector2Array()
+		for step: int in 25:
+			var t: float = lerpf(0.24, 0.76, step / 24.0)
+			points.append(from.lerp(bend, t).lerp(bend.lerp(to, t), t))
+		for step: int in range(0, 24, 2):
+			if walked:
+				draw_line(points[step], points[step + 1], Color(WON_RING, 0.28), 9.0 * _scale, true)
+			draw_line(points[step], points[step + 1], Color(WON_RING, 0.95) if walked else Color(0.92, 0.95, 1.0, 0.5), 3.5 * _scale, true)

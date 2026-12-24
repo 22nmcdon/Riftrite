@@ -129,13 +129,24 @@ Added for the finished game (`finish-plan.md`, F-1), so the look can be changed 
 | `sheet` | Moving frames: `unit` (canvas units to a pixel) and `moves`. Each move is a row of the picture `<key>.sheet`: `[frames, seconds, loops, the row's top, a frame's width, its height, its left and top from the feet]`, the first three plain numbers, sizes in pixels, the last two in canvas units |
 
 - **The moves** are `idle`, `walk`, `attack` (its hit lands 45% of the way in), `cast` (the signature leaves 55% of the way in), `hit`, and `fall`. A figure without a sheet is a still, and still works.
+- **What an act changes takes its act's name at the end:** `ui/arena/backdrop_act2`, `ui/map/act_map_act3`. Without one, Act 1's is used.
+- **The screens' pictures** (`ui/`, all 1920 by 1080 unless said):
+
+| Folder | What's in it |
+| --- | --- |
+| `backgrounds/` | A scene behind each screen: `title`, `draft`, `loadout`, `practice`, `codex`, `route_act1` to `route_act3`, `camp_<place>`, `event_<scene>`, `rift_tear`, `oath`, `won`, `lost`. The title's left third and the lower half of the rest stay quiet, for words |
+| `map/` | `act_map`: seven islands, a day each, where `ActMap.ISLANDS` has them; the right quarter stays clear |
+| `arena/` | `backdrop`; `ground_tile` and `water_tile`, which repeat; `island_frame`, a nine-patch; `props/`, the five rocks |
+| `shops/` | `pedlar_scene` and `magpie_scene`, empty of their keepers, who are `pedlar` and `magpie` |
+| `frames/` | Nine-patches: `panel`, `panel_plain`, `tip`, `well`, `bar`, `card_<color>` and its `_lit`, `button` and `gold` with their states, `toggle_on` and `toggle_off`, `ornament`, `veil`, and the darks `shade_<how>` |
+
 - **A figure's numbers and frames always come from the pack its picture comes from.**
 
 The packs:
 
 | Pack | What it is |
 | --- | --- |
-| `riftkit` | Every figure and portrait, rendered by `tools/art/studio/` from Kay Lousberg's KayKit characters (CC0) and creatures made in code, in the style guide's ink line and light |
+| `riftkit` | Every figure and portrait, rendered by `tools/art/studio/` from Kay Lousberg's KayKit characters (CC0) and creatures made in code, in the style guide's ink line and light; and every scene, act map, ground, and frame, from his Dungeon, Hexagon, and Halloween kits (CC0) under painted skies |
 
 ## Open questions
 

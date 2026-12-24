@@ -5,9 +5,10 @@ extends RefCounted
 ## teal accent for what's done or chosen, gold for the primary action and
 ## what's current, and cream text. Cinzel for names and headings, Alegreya
 ## for text (both OFL, in art/fonts; the uploaded art's fonts,
-## docs/plans/phases/rebuild-phase5b-art.md, Decision 2). Panels and
-## buttons are flat rounded boxes. Placeholder until the UI redesign and
-## commissioned art, but it follows the mock. The fight keeps its own colors for
+## docs/plans/phases/rebuild-phase5b-art.md, Decision 2). Panels, cards, and
+## buttons are drawn frames (art/ui/frames/, nine-patches: `frame`; navy
+## enamel in gold and colored rims), or flat boxes where a pack draws none.
+## The fight keeps its own colors for
 ## sides and statuses (rift violet for enemies, ember for Rift Collapse).
 
 # --- palette (sampled from the mock) ---
@@ -73,6 +74,16 @@ const TITLE_FONT: String = "res://art/fonts/Cinzel-Black.ttf"
 ## The old body font, for the few characters the new fonts lack.
 const FALLBACK_FONT: String = "res://art/fonts/WorkSans-Regular.ttf"
 const RADIUS: int = 8
+## The drawn frames: how far in from each side their corners reach, and how
+## far their soft shadow spills past what they frame.
+const FRAMES: String = "res://art/ui/frames/%s"
+const FRAME_CORNER := Vector2(26, 26)
+const BUTTON_CORNER := Vector2(24, 22)
+const FRAME_SPILL: float = 6.0
+## Text at a size below this is drawn SMALL_LIFT bigger, so nothing is too
+## small to read at 1080p.
+const SMALL: int = 19
+const SMALL_LIFT: int = 2
 
 static var _fonts: Dictionary[String, Font] = {}
 
@@ -94,12 +105,12 @@ static func font(path: String) -> Font:
 static func make_theme() -> Theme:
 	var theme := Theme.new()
 	theme.default_font = font(BODY_FONT)
-	theme.default_font_size = 18
+	theme.default_font_size = 19
 	theme.set_color("font_color", "Label", TEXT)
 	theme.set_color("default_color", "RichTextLabel", TEXT)
 	theme.set_font("bold_font", "RichTextLabel", font(BOLD_FONT))
-	theme.set_stylebox("panel", "PanelContainer", box(PANEL, BORDER, 1))
-	theme.set_stylebox("panel", "Panel", box(PANEL, BORDER, 1))
+	theme.set_stylebox("panel", "PanelContainer", frame("panel_plain", 14, 12))
+	theme.set_stylebox("panel", "Panel", frame("panel_plain", 14, 12))
 	# Buttons: dark boxes with a thin rim; the rim lights on hover.
 	theme.set_font("font", "Button", font(SEMIBOLD_FONT))
 	theme.set_color("font_color", "Button", TEXT)
@@ -107,15 +118,21 @@ static func make_theme() -> Theme:
 	theme.set_color("font_pressed_color", "Button", HIGHLIGHT)
 	theme.set_color("font_hover_pressed_color", "Button", HIGHLIGHT)
 	theme.set_color("font_disabled_color", "Button", Color(TEXT_DIM, 0.45))
-	theme.set_stylebox("normal", "Button", button_box(NAVY_800, LINE_500))
-	theme.set_stylebox("hover", "Button", button_box(NAVY_700, LINE_400))
-	theme.set_stylebox("pressed", "Button", button_box(NAVY_700, GOLD_500))
-	theme.set_stylebox("hover_pressed", "Button", button_box(NAVY_700, GOLD_300))
-	theme.set_stylebox("disabled", "Button", button_box(NAVY_850, Color(LINE_500, 0.5)))
-	theme.set_stylebox("focus", "Button", StyleBoxEmpty.new())
-	theme.set_stylebox("normal", "MenuButton", button_box(NAVY_800, LINE_500))
-	theme.set_stylebox("hover", "MenuButton", button_box(NAVY_700, LINE_400))
-	theme.set_stylebox("panel", "TooltipPanel", box(NAVY_800, GOLD_500, 1))
+	for kind: String in ["Button", "MenuButton"]:
+		theme.set_stylebox("normal", kind, button_frame("button"))
+		theme.set_stylebox("hover", kind, button_frame("button_hover"))
+		theme.set_stylebox("pressed", kind, button_frame("button_pressed"))
+		theme.set_stylebox("hover_pressed", kind, button_frame("button_hover"))
+		theme.set_stylebox("disabled", kind, button_frame("button_disabled"))
+		theme.set_stylebox("focus", kind, StyleBoxEmpty.new())
+	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		theme.set_stylebox(state, "CheckButton", StyleBoxEmpty.new())
+		theme.set_stylebox(state, "CheckBox", StyleBoxEmpty.new())
+	for toggle: Array in [["checked", "toggle_on"], ["unchecked", "toggle_off"], ["checked_disabled", "toggle_on"], ["unchecked_disabled", "toggle_off"]]:
+		var drawn: Texture2D = ArtFile.texture(FRAMES % toggle[1])
+		if drawn != null:
+			theme.set_icon(toggle[0], "CheckButton", drawn)
+	theme.set_stylebox("panel", "TooltipPanel", frame("tip", 14, 10))
 	theme.set_color("font_color", "TooltipLabel", TEXT)
 	theme.set_font_size("font_size", "TooltipLabel", 16)
 	theme.set_stylebox("separator", "HSeparator", line_box(LINE_500))
@@ -125,6 +142,126 @@ static func make_theme() -> Theme:
 	theme.set_stylebox("grabber_highlight", "VScrollBar", box(LINE_400, LINE_400, 0))
 	theme.set_stylebox("scroll", "VScrollBar", box(NAVY_850, NAVY_850, 0))
 	return theme
+
+
+static var _frames: Dictionary[String, StyleBox] = {}
+
+
+## A drawn frame (art/ui/frames/) with `across` and `down` pixels of room
+## inside it. The same box is shared by everything that asks for the same
+## one, so don't change it: duplicate() it first.
+static func frame(name: String, across: float = 20.0, down: float = 16.0) -> StyleBox:
+	var key: String = "%s:%s:%s" % [name, across, down]
+	if not _frames.has(key):
+		_frames[key] = _framed(name, across, down, FRAME_CORNER)
+	return _frames[key]
+
+
+static func button_frame(name: String, across: float = 22.0, down: float = 10.0) -> StyleBox:
+	var key: String = "%s:%s:%s" % [name, across, down]
+	if not _frames.has(key):
+		_frames[key] = _framed(name, across, down, BUTTON_CORNER)
+	return _frames[key]
+
+
+static func _framed(name: String, across: float, down: float, corner: Vector2) -> StyleBox:
+	var drawn: Texture2D = ArtFile.texture(FRAMES % name)
+	var style: StyleBox
+	if drawn == null:
+		style = box(GOLD_300, GOLD_300) if name.begins_with("gold") else box(PANEL, GOLD_500 if name.ends_with("gold") else BORDER)
+	else:
+		var patch := StyleBoxTexture.new()
+		patch.texture = drawn
+		patch.texture_margin_left = corner.x
+		patch.texture_margin_right = corner.x
+		patch.texture_margin_top = corner.y
+		patch.texture_margin_bottom = corner.y
+		if name != "bar" and name != "well":
+			patch.set_expand_margin_all(FRAME_SPILL)
+		style = patch
+	style.content_margin_left = across
+	style.content_margin_right = across
+	style.content_margin_top = down
+	style.content_margin_bottom = down
+	return style
+
+
+## The card frame whose rim is nearest a color: "card_gold", "card_teal",
+## "card_rift", "card_ember", or "card_line".
+static func card_frame(rim: Color, lit: bool = false, across: float = 22.0, down: float = 18.0) -> StyleBox:
+	var name: String = "card_line"
+	if rim != LINE_500 and rim != LINE_400:
+		var near: float = INF
+		for each: Array in [["card_gold", GOLD_500], ["card_teal", TEAL_400], ["card_rift", RIFT_300], ["card_ember", EMBER_500]]:
+			var own: Color = each[1]
+			var off: float = Vector3(own.r - rim.r, own.g - rim.g, own.b - rim.b).length()
+			if off < near:
+				near = off
+				name = each[0]
+	return frame(name + ("_lit" if lit else ""), across, down)
+
+
+## A card: a framed panel that lights up under the pointer.
+class CardPanel:
+	extends PanelContainer
+	var rim: Color = UiStyle.LINE_500
+	## Drawn lit without the pointer (chosen).
+	var held: bool = false
+
+	func _init() -> void:
+		mouse_entered.connect(restyle)
+		mouse_exited.connect(restyle)
+
+	func restyle() -> void:
+		var under: bool = is_inside_tree() and get_global_rect().has_point(get_global_mouse_position())
+		add_theme_stylebox_override("panel", UiStyle.card_frame(rim, held or under))
+
+
+static func card_panel(rim: Color = LINE_500, held: bool = false) -> CardPanel:
+	var card := CardPanel.new()
+	card.rim = rim
+	card.held = held
+	card.add_theme_stylebox_override("panel", card_frame(rim, held))
+	return card
+
+
+## A soft dark behind words over a scene (art/ui/frames/veil), wider than
+## what it holds by its fading edge.
+static func veil(child: Control) -> PanelContainer:
+	var panel := PanelContainer.new()
+	var drawn: Texture2D = ArtFile.texture(FRAMES % "veil")
+	if drawn == null:
+		panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	else:
+		var patch := StyleBoxTexture.new()
+		patch.texture = drawn
+		patch.set_texture_margin_all(56)
+		patch.set_expand_margin_all(48)
+		patch.set_content_margin_all(0)
+		panel.add_theme_stylebox_override("panel", patch)
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(child)
+	return panel
+
+
+## The ornament under a heading.
+static func ornament(width: float = 380.0) -> TextureRect:
+	var line := TextureRect.new()
+	line.texture = ArtFile.texture(FRAMES % "ornament")
+	line.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	line.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	line.custom_minimum_size = Vector2(width, 20)
+	line.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return line
+
+
+## A label drawn over a scene: outlined and shadowed so it reads anywhere.
+static func over_scene(node: Label, outline: int = 8) -> Label:
+	node.add_theme_color_override("font_outline_color", Color(NAVY_950, 0.92))
+	node.add_theme_constant_override("outline_size", outline)
+	return node
 
 
 ## A flat rounded box: `fill`, a `width`-pixel rim of `border`.
@@ -163,11 +300,12 @@ static func line_box(color: Color) -> StyleBoxLine:
 ## The primary action's look (the mock's gold button with dark text), e.g.
 ## "Fight", or the tab that's open.
 static func primary(button: Button) -> Button:
-	button.add_theme_stylebox_override("normal", button_box(GOLD_300, GOLD_300))
-	button.add_theme_stylebox_override("hover", button_box(Color("ffe08f"), Color("ffe08f")))
-	button.add_theme_stylebox_override("pressed", button_box(GOLD_500, GOLD_500))
-	button.add_theme_stylebox_override("hover_pressed", button_box(GOLD_300, GOLD_300))
-	button.add_theme_stylebox_override("disabled", button_box(Color(GOLD_500, 0.35), Color(GOLD_500, 0.35)))
+	button.add_theme_stylebox_override("normal", button_frame("gold"))
+	button.add_theme_stylebox_override("hover", button_frame("gold_hover"))
+	button.add_theme_stylebox_override("pressed", button_frame("gold_pressed"))
+	button.add_theme_stylebox_override("hover_pressed", button_frame("gold_hover"))
+	button.add_theme_stylebox_override("disabled", button_frame("gold_disabled"))
+	button.add_theme_color_override("font_disabled_color", Color(INK_TEXT, 0.7))
 	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		button.add_theme_color_override(state, INK_TEXT)
 	button.add_theme_font_override("font", font(BOLD_FONT))
@@ -178,7 +316,7 @@ static func primary(button: Button) -> Button:
 static func plain(button: Button) -> Button:
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		button.remove_theme_stylebox_override(state)
-	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color", "font_disabled_color"]:
 		button.remove_theme_color_override(state)
 	button.remove_theme_font_override("font")
 	return button
@@ -188,10 +326,7 @@ static func plain(button: Button) -> Button:
 static func square(button: Button) -> Button:
 	button.custom_minimum_size = Vector2(52, 52)
 	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		var style: StyleBoxFlat = button_box(NAVY_700 if state != "normal" else NAVY_750, LINE_400 if state == "hover" else LINE_500)
-		style.content_margin_left = 0
-		style.content_margin_right = 0
-		button.add_theme_stylebox_override(state, style)
+		button.add_theme_stylebox_override(state, button_frame({"normal": "button", "pressed": "button_pressed"}.get(state, "button_hover"), 0.0, 6.0))
 	button.add_theme_font_size_override("font_size", 22)
 	return button
 
@@ -260,7 +395,6 @@ class Meter:
 				x += 8.0
 
 
-## A heading or a name in Cinzel.
 ## A number shortened past 9,999 (phase 8 part 1: endless's enemies grow
 ## large): 12.4k, 3.1M, 2.0B.
 static func short_number(value: int) -> String:
@@ -277,6 +411,7 @@ static func short_number(value: int) -> String:
 	return str(value)
 
 
+## A heading or a name in Cinzel.
 static func heading(text: String, size: int = 28, color: Color = HIGHLIGHT) -> Label:
 	var node: Label = label(text, size, color)
 	node.add_theme_font_override("font", font(HEADING_FONT))
@@ -337,7 +472,7 @@ static func wrapped(text: String, size: int, color: Color) -> Label:
 static func label(text: String, size: int = 16, color: Color = TEXT) -> Label:
 	var node := Label.new()
 	node.text = text
-	node.add_theme_font_size_override("font_size", size)
+	node.add_theme_font_size_override("font_size", size + SMALL_LIFT if size < SMALL else size)
 	node.add_theme_color_override("font_color", color)
 	return node
 

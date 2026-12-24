@@ -21,6 +21,7 @@ The screens, run headless with time driven by hand (`ArenaScreen._process(delta)
 | `test_placement.gd` | Placement: PracticeSession's remembered formation, moving heroes on ArenaScreen by dragging, legality from the sim, the enemy panel, and the Fight button. |
 | `test_practice_flow.gd` | Practice from the title, driven headless through a real Main: title -> encounter list -> placement -> fight -> result -> place again, rematch, watch again, and back. |
 | `test_run_screens.gd` | The run on screen, driven headless through a real Main: the title's New run and Continue, vowing, a day, the fight on the arena, the pick after it, a Hunt, the hero bar and panel in a run, and the run's end. |
+| `test_shell.gd` | Round the run: the Escape menu, abandoning, settings, tips, the difficulties, the Codex, How to play, and the words' tooltips. |
 | `test_tactics_ui.gd` | Tactics in Practice: choosing one in the hero panel's Loadout tab while placing, the board naming it, remembering it, the fight on screen being the sim's own fight with it, what a tactic did showing over the hero, and the result naming them. |
 | `test_title.gd` | The game boots to the title; its ways in are the run and Practice. |
 | `test_unit_info.gd` | Unit details: every ability has its sentence, one with a reach names it, the numbers lines come from the kit; hovering an enemy fills the side panel, and clicking a hero opens its popup only while the fight isn't playing. |

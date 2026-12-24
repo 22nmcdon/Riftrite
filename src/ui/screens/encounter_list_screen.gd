@@ -40,29 +40,42 @@ static func make(content_db: ContentDb, practice: PracticeSession = null) -> Enc
 
 
 func build() -> void:
-	heading("Practice")
+	scene = "backgrounds/practice"
+	shade = "all"
+	var head := HBoxContainer.new()
+	add_child(head)
+	var title: Label = UiStyle.over_scene(UiStyle.heading("Practice", 40))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	var back: Button = UiStyle.button("Back", func() -> void: back_requested.emit())
+	back.custom_minimum_size = Vector2(130, 52)
+	head.add_child(back)
 	hint("Pick a fight. Act 2's are built for transformed heroes, Act 3's for heroes at an apex: set them in their panels. Your heroes start where you last placed them.")
 	if session != null:
 		_team_row()
 		_shards_row()
-	var grid := GridContainer.new()
-	grid.columns = COLUMNS
-	grid.add_theme_constant_override("h_separation", 16)
-	grid.add_theme_constant_override("v_separation", 16)
-	add_child(grid)
+	var act: int = 0
+	var grid: GridContainer = null
 	for encounter_id: String in content.encounter_ids:
-		grid.add_child(_card(content.encounters[encounter_id]))
-	add_child(UiStyle.button("Back", func() -> void: back_requested.emit()))
+		var encounter: EncounterDef = content.encounters[encounter_id]
+		if encounter.act != act:
+			act = encounter.act
+			add_child(UiStyle.over_scene(UiStyle.heading("Act %d" % act, 30, UiStyle.TEXT)))
+			grid = GridContainer.new()
+			grid.columns = COLUMNS
+			grid.add_theme_constant_override("h_separation", 18)
+			grid.add_theme_constant_override("v_separation", 18)
+			add_child(grid)
+		grid.add_child(_card(encounter))
 
 
 func _card(encounter: EncounterDef) -> PanelContainer:
-	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UiStyle.box(UiStyle.PANEL, UiStyle.BORDER, 2))
+	var card: UiStyle.CardPanel = UiStyle.card_panel({"elite": UiStyle.EMBER_500, "boss": UiStyle.RIFT_300}.get(encounter.tier, UiStyle.LINE_500))
 	card.custom_minimum_size = Vector2(CARD_WIDTH, 0)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 4)
 	card.add_child(column)
-	column.add_child(UiStyle.label(encounter.name, 24, UiStyle.HIGHLIGHT))
+	column.add_child(UiStyle.heading(encounter.name, 24, UiStyle.HIGHLIGHT))
 	var tests: Label = UiStyle.label("Tests %s · %s" % [encounter.tests, when_text(encounter)], 16, UiStyle.TEXT_DIM)
 	tests.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(tests)
@@ -70,6 +83,9 @@ func _card(encounter: EncounterDef) -> PanelContainer:
 		var enemy: Label = UiStyle.label(line, 15, UiStyle.ENEMY_TEXT)
 		enemy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		column.add_child(enemy)
+	var gap := Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(gap)
 	var pick: Button = UiStyle.primary(UiStyle.button("Place your heroes", func() -> void: encounter_picked.emit(encounter.id)))
 	pick.size_flags_horizontal = Control.SIZE_SHRINK_END
 	column.add_child(pick)

@@ -16,3 +16,4 @@ What the run offers between fights: relics (by tier), loadout items (by kind), d
 | `bonds.json` | Duo bonds: two paths of two heroes, with no boost of their own. (26 entries) |
 | `camps.json` | Camp and the day's nodes: each option has one job, and what it does is code; this file names them, says which places offer which, and gives their numbers. |
 | `events.json` | The Event node's scenes and the Bloodied Oath. |
+| `tiers.json` | The difficulty tiers, the normal rift first; each adds its change to the ones below it. |

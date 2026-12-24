@@ -30,11 +30,7 @@ static func note(state: RunState, floor_reached: int, path: String = PATH) -> bo
 		vows[hero.id] = hero.path
 	var records: Dictionary = _all(path)
 	records[str(state.act)] = {"floor": floor_reached, "seed": state.seed_value, "vows": vows}
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
-		return false
-	file.store_string(JSON.stringify(records, "\t"))
-	return true
+	return JsonFile.write(path, records)
 
 
 ## The furthest any run has gone through the acts, or {} if none yet.
@@ -56,18 +52,12 @@ static func note_furthest(state: RunState, path: String = PATH) -> bool:
 		vows[hero.id] = hero.path
 	var records: Dictionary = _all(path)
 	records["furthest"] = {"act": state.act, "day": state.day, "seed": state.seed_value, "vows": vows}
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
-		return false
-	file.store_string(JSON.stringify(records, "\t"))
-	return true
+	return JsonFile.write(path, records)
 
 
 ## Every record in the file, by act ({} if there's none or it won't parse).
 static func _all(path: String) -> Dictionary:
-	if not FileAccess.file_exists(path):
-		return {}
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var data: Variant = JsonFile.read(path)
 	if typeof(data) != TYPE_DICTIONARY:
 		return {}
 	if (data as Dictionary).has("floor"):

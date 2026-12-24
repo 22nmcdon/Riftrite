@@ -101,7 +101,7 @@ func test_packs_stand_over_the_art_folder() -> void:
 	ArtPath.use_packs([over, "res://art/packs/riftkit/"])
 	assert_eq(ArtPath.resolve("res://art/figures/heroes/maren/base"), over + "figures/heroes/maren/base.png", "the top pack's")
 	assert_eq(ArtPath.resolve("res://art/figures/heroes/vell/base.svg"), "res://art/packs/riftkit/figures/heroes/vell/base.webp", "the next pack that has it")
-	assert_eq(ArtPath.resolve("res://art/ui/arena/island.svg"), "res://art/ui/arena/island.svg", "else art/ itself")
+	assert_eq(ArtPath.resolve("res://art/ui/arena/collapse_tile.svg"), "res://art/ui/arena/collapse_tile.svg", "else art/ itself")
 	ArtPath.use_packs([])
 	assert_eq(ArtPath.resolve("res://art/figures/heroes/vell/base"), "res://art/figures/heroes/vell/base.svg", "without packs, art/'s own")
 

@@ -19,6 +19,9 @@ All four are under the SIL Open Font License 1.1; each license is beside its fon
 | --- | --- | --- | --- | --- |
 | KayKit Character Pack: Adventurers 1.0 | the heroes and the human enemies (`art/packs/riftkit/`): models and animations, recolored, mixed, and redrawn as sprites by `tools/art/studio/` | Kay Lousberg (kaylousberg.com) | https://github.com/KayKit-Game-Assets | CC0 1.0 |
 | KayKit Character Pack: Skeletons 1.0 | the hollow and the drowned (`art/packs/riftkit/`), the same way | Kay Lousberg (kaylousberg.com) | https://github.com/KayKit-Game-Assets | CC0 1.0 |
+| KayKit Dungeon Remastered 1.0 | the scenes (`art/packs/riftkit/ui/`): walls, furniture, pillars, and banners, relit and redrawn by `tools/art/studio/scenes/` | Kay Lousberg (kaylousberg.com) | https://github.com/KayKit-Game-Assets | CC0 1.0 |
+| KayKit Medieval Hexagon Pack 1.0 | the scenes' far trees and rocks, the same way | Kay Lousberg (kaylousberg.com) | https://github.com/KayKit-Game-Assets | CC0 1.0 |
+| KayKit Halloween Bits 1.0 | the scenes' graves, fences, and dead trees, the same way | Kay Lousberg (kaylousberg.com) | https://github.com/KayKit-Game-Assets | CC0 1.0 |
 
 ## Tools (not in the builds)
 

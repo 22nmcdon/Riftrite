@@ -24,12 +24,7 @@ static func make() -> HoverCard:
 	card.visible = false
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.custom_minimum_size = Vector2(WIDTH, 0)
-	var style: StyleBoxFlat = UiStyle.box(UiStyle.NAVY_800, UiStyle.GOLD_500, 1)
-	style.content_margin_left = 16
-	style.content_margin_right = 16
-	style.content_margin_top = 12
-	style.content_margin_bottom = 12
-	card.add_theme_stylebox_override("panel", style)
+	card.add_theme_stylebox_override("panel", UiStyle.frame("tip", 16, 12))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE

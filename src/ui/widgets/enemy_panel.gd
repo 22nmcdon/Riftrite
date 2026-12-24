@@ -4,7 +4,7 @@ extends PanelContainer
 ## section 7, Decision 3): its name, archetype, threat line, stats, and a
 ## line per ability (UnitInfo), in placement or during the fight. In a fight
 ## it also shows the unit's numbers now (show_live). With no enemy shown it
-## says how to see one.
+## is out of the way.
 
 const EMPTY_TEXT: String = "Hover an enemy to read it."
 
@@ -21,12 +21,12 @@ var _column: VBoxContainer
 
 static func make() -> EnemyPanel:
 	var panel := EnemyPanel.new()
-	panel.add_theme_stylebox_override("panel", UiStyle.box(UiStyle.PANEL, UiStyle.BORDER, 2))
+	panel.add_theme_stylebox_override("panel", UiStyle.card_frame(UiStyle.EMBER_500, false, 18.0, 14.0))
 	panel.custom_minimum_size = Vector2(360, 0)
 	panel._column = VBoxContainer.new()
 	panel._column.add_theme_constant_override("separation", 6)
 	panel.add_child(panel._column)
-	panel.title = UiStyle.label("", 24, UiStyle.ENEMY_TEXT)
+	panel.title = UiStyle.heading("", 24, UiStyle.ENEMY_TEXT)
 	panel.archetype = UiStyle.label("", 16, UiStyle.TEXT_DIM)
 	panel.threat = UiStyle.label("", 18, UiStyle.TEXT)
 	panel.stats = UiStyle.label("", 16, UiStyle.TEXT_DIM)
@@ -47,6 +47,7 @@ static func make() -> EnemyPanel:
 ## enemy here, not the encounter's scaling).
 func show_enemy(unit_id: String, enemy: EnemyDef, content: ContentDb, kit: UnitDef = null) -> void:
 	showing = unit_id
+	visible = true
 	var shown: UnitDef = enemy.kit
 	var spec: SpecializationDef = content.specializations.get(kit.specialization) if kit != null else null
 	if spec != null:
@@ -82,6 +83,7 @@ func show_live(unit: UnitState) -> void:
 
 func clear() -> void:
 	showing = ""
+	visible = false
 	title.text = EMPTY_TEXT
 	for label: Label in [archetype, threat, stats, live]:
 		label.visible = false

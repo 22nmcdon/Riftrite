@@ -10,6 +10,11 @@ var _content: ContentDb
 
 func before_all() -> void:
 	_content = ContentDb.load_dir("res://data")
+	Settings.use("user://test_settings.json")
+
+
+func before_each() -> void:
+	Settings.change("testing_tools", true)
 
 
 func _screen(session: PracticeSession, encounter_id: String = "the_pack") -> ArenaScreen:
@@ -27,6 +32,12 @@ func test_it_is_off_by_default_and_for_testing() -> void:
 	assert_false(screen.pixel_filter.visible)
 	assert_string_contains(screen.pixel_toggle.text, "for testing")
 	assert_true(screen.pixel_toggle.is_visible_in_tree(), "shown while placing, not only in the fight")
+
+
+func test_only_testers_see_it() -> void:
+	Settings.change("testing_tools", false)
+	var screen: ArenaScreen = await _screen(PracticeSession.make(_content))
+	assert_false(screen.pixel_toggle.visible)
 
 
 func test_it_covers_the_board_not_the_side_column() -> void:

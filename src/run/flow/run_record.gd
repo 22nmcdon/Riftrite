@@ -70,11 +70,11 @@ static func record(flow: RunFlow, formation: Dictionary[String, Vector2i], resul
 			var oath: EventDef.Oath = RunEvents.oath_of(flow, fallen) if not hunting else null
 			fallen.wounds = mini(fallen.wounds + (oath.fall_wounds if oath != null else 1), flow.run.content.tuning.max_wounds)
 	for hero: RunState.Hero in flow.state.heroes:
-		if not hero.transformed and hero.deeds.get(hero.path, 0) >= flow.run.content.paths[hero.path].deed.threshold:
+		if not hero.transformed and hero.deeds.get(hero.path, 0) >= flow.run.deed_goal(flow.state.tier, flow.run.content.paths[hero.path].deed):
 			hero.transformed = true
 			flow.state.just_transformed.append(hero.id)
 			flow._open_apex(hero)
-		elif not hero.apex.is_empty() and not hero.apex_earned and hero.deeds.get(hero.apex, 0) >= flow.run.content.apexes[hero.apex].deed.threshold:
+		elif not hero.apex.is_empty() and not hero.apex_earned and hero.deeds.get(hero.apex, 0) >= flow.run.deed_goal(flow.state.tier, flow.run.content.apexes[hero.apex].deed):
 			hero.apex_earned = true
 			flow.state.just_apexed.append(hero.id)
 	for bond: BondDef in flow.run.active_bonds(flow.state):

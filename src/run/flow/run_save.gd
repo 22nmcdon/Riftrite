@@ -10,18 +10,12 @@ const PATH: String = "user://rift_run.json"
 
 
 static func save(state: RunState, path: String = PATH) -> bool:
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
-		return false
-	file.store_string(JSON.stringify(state.to_dict(), "\t"))
-	return true
+	return JsonFile.write(path, state.to_dict())
 
 
 ## The saved run, or null.
 static func load_state(path: String = PATH) -> RunState:
-	if not FileAccess.file_exists(path):
-		return null
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var data: Variant = JsonFile.read(path)
 	if typeof(data) != TYPE_DICTIONARY:
 		return null
 	return RunState.from_dict(data)
