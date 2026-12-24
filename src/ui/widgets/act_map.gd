@@ -34,9 +34,9 @@ const NODE_SIDE: float = 80.0
 const PLACE_SIDE: float = 58.0
 const TIER_NODES: Dictionary[String, String] = {"easier": "fight", "harder": "fight_harder", "elite": "elite", "boss": "boss"}
 const PAST_ALPHA: float = 0.5
-const WON_RING := Color("ffd66e")
-const LOST_RING := Color("e0503c")
-const TODAY_GLOW := Color(1.0, 0.9, 0.55, 0.55)
+const WON_RING := Color("ece0c2")
+const LOST_RING := Color("c9402c")
+const TODAY_GLOW := Color(0.95, 0.62, 0.45, 0.6)
 
 var session: RunSession
 ## Day (1-based) -> its fights' nodes, in RunState.options' order.
@@ -106,7 +106,7 @@ func set_title(text: String, line: String) -> void:
 	_title.add_theme_constant_override("separation", 0)
 	plate.add_child(_title)
 	_title.add_child(UiStyle.heading(text, 34))
-	_title.add_child(UiStyle.label(line, 19, UiStyle.CREAM_300))
+	_title.add_child(UiStyle.label(line, 19, UiStyle.BONE_300))
 
 
 ## Selects today's fight `index` (a node click, or the screen's default).
@@ -240,4 +240,4 @@ func _draw_road(today: int) -> void:
 		for step: int in range(0, 24, 2):
 			if walked:
 				draw_line(points[step], points[step + 1], Color(WON_RING, 0.28), 9.0 * _scale, true)
-			draw_line(points[step], points[step + 1], Color(WON_RING, 0.95) if walked else Color(0.92, 0.95, 1.0, 0.5), 3.5 * _scale, true)
+			draw_line(points[step], points[step + 1], Color(WON_RING, 0.95) if walked else Color(0.93, 0.88, 0.8, 0.4), 3.5 * _scale, true)

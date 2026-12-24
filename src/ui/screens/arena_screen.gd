@@ -646,7 +646,7 @@ func _fill_result_heroes() -> void:
 		_result_heroes.add_child(column)
 		var form: String = placed.path.id if placed.path != null and placed.stage >= PathDef.Stage.TRANSFORMED else "base"
 		var portrait: Portrait = Portrait.make(FigureArt.key_for(hero.def.id, true, form), Vector2(200, 170), 0.5)
-		portrait.modulate = Color.WHITE if hero.alive else Color(0.42, 0.42, 0.5)
+		portrait.modulate = Color.WHITE if hero.alive else Color(0.4, 0.37, 0.35)
 		column.add_child(portrait)
 		var hero_name: Label = UiStyle.heading(names.name_of(hero.id), 22, UiStyle.TEXT)
 		hero_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -950,7 +950,7 @@ func _on_frame() -> void:
 func _show_result() -> void:
 	_result_shown = true
 	outcome_label.text = outcome_text(player.sim.outcome, player.fight_seconds())
-	outcome_label.add_theme_color_override("font_color", UiStyle.BAD if player.sim.outcome == FightResult.Outcome.DEFEAT else UiStyle.GOLD_300)
+	outcome_label.add_theme_color_override("font_color", UiStyle.BAD if player.sim.outcome == FightResult.Outcome.DEFEAT else UiStyle.CLAY_300)
 	result_details.text = result_text(player.sim, names)
 	_fill_result_heroes()
 	session.remember_deeds(player.sim)

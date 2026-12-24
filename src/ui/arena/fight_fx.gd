@@ -48,21 +48,21 @@ const MELEE_SLACK: int = 100
 ## A batch this big (a skip or seek) isn't animated.
 const MAX_ANIMATED: int = 60
 const DAMAGE_COLOR := Color("f1e6cc")
-const CRIT_COLOR := Color("ffd166")
+const CRIT_COLOR := Color("f7c793")
 const HEAL_COLOR := UiStyle.GOOD
 ## Lifesteal's heal (phase 5c step 5b): its own colour, since it isn't healing.
-const LIFESTEAL_COLOR := Color("e06a8a")
+const LIFESTEAL_COLOR := Color("d9808a")
 const COLLAPSE_COLOR := UiStyle.EMBER
 ## Areas by the caster's side: enemies' hostile, heroes' their own brass.
 const ENEMY_AREA := Color(0.88, 0.36, 0.23)
-const HERO_AREA := Color(0.91, 0.78, 0.47)
+const HERO_AREA := Color(0.90, 0.82, 0.68)
 ## The collapse tiles' tints: the rift's glow where the ground has crumbled,
 ## and embered cracks on the ring about to go.
 const CRUMBLED := Color(1.0, 1.0, 1.0, 0.95)
 const WARNED := Color(1.0, 0.62, 0.35, 0.9)
 const TARGET_LINE := Color(1, 1, 1, 0.28)
 const TAUNT_LINE := Color(0.88, 0.44, 0.23, 0.8)
-const ENGAGE_LINK := UiStyle.GOLD_300
+const ENGAGE_LINK := UiStyle.CLAY_300
 
 enum Kind { SHOT, SWIPE, NUMBER, POPUP, AREA, LANDED, GHOST, PULSE }
 ## Where on a unit an effect is drawn (_lift).
@@ -191,7 +191,7 @@ func _add(entry: LogEntry, sim: CombatSim) -> void:
 			if guard != null and entry.amount > 0:
 				var took: Fx = _new(Kind.NUMBER, entry.tick, entry.tick + NUMBER_TICKS, Vector2(guard.pos), guard.id)
 				took.text = UiStyle.short_number(entry.amount)
-				took.color = UiStyle.GOLD_300
+				took.color = UiStyle.CLAY_300
 		LogEntry.Kind.SHIELD:
 			_number(entry, sim, "+" + UiStyle.short_number(entry.amount), UiStyle.SHIELD, false)
 		LogEntry.Kind.MAX_HP_UP:
@@ -206,7 +206,7 @@ func _add(entry: LogEntry, sim: CombatSim) -> void:
 			if entry.capped:
 				_number(entry, sim, "capped", UiStyle.LINE_400, false)
 			else:
-				_number(entry, sim, "+%d shard%s" % [entry.amount, "" if entry.amount == 1 else "s"], UiStyle.GOLD_300, false)
+				_number(entry, sim, "+%d shard%s" % [entry.amount, "" if entry.amount == 1 else "s"], UiStyle.CLAY_300, false)
 		LogEntry.Kind.MAX_HP_DOWN:
 			# Engorged max HP given up (phase 8 part 5, Sanguine Nova).
 			_number(entry, sim, "-%s max" % UiStyle.short_number(entry.amount), UiStyle.BLOOD_500, false)
@@ -216,7 +216,7 @@ func _add(entry: LogEntry, sim: CombatSim) -> void:
 				var mid: Vector2 = (Vector2(entry.from_pos) + Vector2(entry.to_pos)) / 2.0
 				var worn: Fx = _new(Kind.NUMBER, entry.tick, entry.tick + NUMBER_TICKS, mid, "")
 				worn.text = UiStyle.short_number(entry.amount)
-				worn.color = UiStyle.GOLD_300
+				worn.color = UiStyle.CLAY_300
 		LogEntry.Kind.SHARED:
 			# A linked ally's part of a hit (phase 8 part 2): a Shield-blue
 			# number on it.
@@ -232,7 +232,7 @@ func _add(entry: LogEntry, sim: CombatSim) -> void:
 			if holder != null:
 				var said: Fx = _new(Kind.POPUP, entry.tick, entry.tick + POPUP_TICKS, Vector2(holder.pos), holder.id)
 				said.text = tactic_popup(entry)
-				said.color = UiStyle.GOLD_300
+				said.color = UiStyle.CLAY_300
 		LogEntry.Kind.AREA_WARNING, LogEntry.Kind.AREA_LANDED:
 			var warning: bool = entry.kind == LogEntry.Kind.AREA_WARNING
 			var area: Fx = _new(Kind.AREA if warning else Kind.LANDED, entry.tick, entry.end_tick if warning else entry.tick + LANDED_TICKS, Vector2(entry.from_pos), "")
@@ -287,10 +287,10 @@ func _add(entry: LogEntry, sim: CombatSim) -> void:
 			ghost.color = _side_color(sim, entry.target)
 		LogEntry.Kind.RISE:
 			var risen: Fx = _new(Kind.PULSE, entry.tick, entry.tick + PULSE_TICKS, Vector2(entry.to_pos), entry.target)
-			risen.color = UiStyle.GOLD_300
+			risen.color = UiStyle.CLAY_300
 			var rises: Fx = _new(Kind.POPUP, entry.tick, entry.tick + POPUP_TICKS, Vector2(entry.to_pos), entry.target)
 			rises.text = "Rises"
-			rises.color = UiStyle.GOLD_300
+			rises.color = UiStyle.CLAY_300
 		LogEntry.Kind.RESISTED:
 			var hero: UnitState = sim.unit_by_id(entry.target)
 			if hero != null:
@@ -299,10 +299,10 @@ func _add(entry: LogEntry, sim: CombatSim) -> void:
 				resisted.color = UiStyle.TEXT
 		LogEntry.Kind.ARRIVE:
 			var arrived: Fx = _new(Kind.PULSE, entry.tick, entry.tick + PULSE_TICKS, Vector2(entry.to_pos), entry.target)
-			arrived.color = UiStyle.GOLD_300
+			arrived.color = UiStyle.CLAY_300
 			var arrives: Fx = _new(Kind.POPUP, entry.tick, entry.tick + POPUP_TICKS, Vector2(entry.to_pos), entry.target)
 			arrives.text = "Arrives"
-			arrives.color = UiStyle.GOLD_300
+			arrives.color = UiStyle.CLAY_300
 		LogEntry.Kind.DODGED:
 			var dodger: UnitState = sim.unit_by_id(entry.target)
 			if dodger != null:
@@ -317,7 +317,7 @@ func _add(entry: LogEntry, sim: CombatSim) -> void:
 				# A companion back beside its hero (phase 8 part 6, Kestra).
 				var returns: Fx = _new(Kind.POPUP, entry.tick, entry.tick + POPUP_TICKS, Vector2(entry.to_pos), entry.target)
 				returns.text = "Returns"
-				returns.color = UiStyle.GOLD_300
+				returns.color = UiStyle.CLAY_300
 		LogEntry.Kind.PHASE:
 			var target: UnitState = sim.unit_by_id(entry.target)
 			if target != null:
@@ -456,7 +456,7 @@ func _draw() -> void:
 				var point: Vector2 = base + Vector2(hex * 0.3 + (slot % 3) * size * 1.4, -hex * 0.35 * t - (slot / 3) * size * 1.05)
 				var color: Color = fx.color
 				color.a = 1.0 - t * t
-				draw_string_outline(font, point, fx.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 7, Color(UiStyle.NAVY_900, color.a))
+				draw_string_outline(font, point, fx.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 7, Color(UiStyle.UMBER_900, color.a))
 				draw_string(font, point, fx.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 			Kind.GHOST:
 				if _falls(fx):
@@ -531,20 +531,24 @@ static func _flash() -> float:
 	return 0.35 if Settings.is_on("calm") else 1.0
 
 
-## A fallen unit whose figure has frames to fall with.
+## A fallen unit with a figure to fall.
 func _falls(fx: Fx) -> bool:
 	var token: UnitToken = _view.token(fx.unit_id)
-	return token != null and token.sheet != null
+	return token != null and token.has_figure()
 
 
 ## The figure falls over the first 60% of its time, then fades.
 func _draw_fall(canvas: CanvasItem, fx: Fx, t: float) -> void:
 	var token: UnitToken = _view.token(fx.unit_id)
-	var move: FigureSheet.Move = token.sheet.move(FigureSheet.FALL)
-	var index: int = mini(int(t / 0.6 * move.frames), move.frames - 1)
 	var scale_to: float = token.figure_scale
 	canvas.draw_set_transform(_view.to_pixel_f(fx.from), 0.0, Vector2(-scale_to if token.facing_left else scale_to, scale_to))
-	canvas.draw_texture_rect_region(token.sheet.texture, move.drawn, token.sheet.region(FigureSheet.FALL, index), Color(1, 1, 1, clampf((1.0 - t) / 0.4, 0.0, 1.0)))
+	var tint := Color(1, 1, 1, clampf((1.0 - t) / 0.4, 0.0, 1.0))
+	if token.sheet != null:
+		var move: FigureSheet.Move = token.sheet.move(FigureSheet.FALL)
+		var index: int = mini(int(t / 0.6 * move.frames), move.frames - 1)
+		canvas.draw_texture_rect_region(token.sheet.texture, move.drawn, token.sheet.region(FigureSheet.FALL, index), tint)
+	else:
+		StillMotion.draw(canvas, token.figure, token.figure_canvas, token.figure_feet, StillMotion.pose(FigureSheet.FALL, minf(t / 0.6, 1.0)), tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 

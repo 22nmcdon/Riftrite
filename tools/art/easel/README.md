@@ -1,0 +1,27 @@
+# tools/art/easel/
+
+Makes the painted look (`docs/plans/art/painted-look.md`): the prompts, the open image model that runs them on this machine's processor, the cutting out, and our own brush over everything, into `art/packs/painted/`.
+
+Setting up, once: a Python environment with `torch diffusers transformers accelerate onnxruntime opencv-python-headless numba scipy pillow`; [FLUX.2 [klein] 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) (15 GB, Apache 2.0) in the folder `MODEL` names; and [BiRefNet's ONNX file](https://huggingface.co/onnx-community/BiRefNet-ONNX) (1 GB, MIT) where `MATTE` says. It needs 16 GB of memory and no graphics card.
+
+```
+python3 everything.py list                                    # what's painted and what's left
+python3 everything.py paint ~/raw figures/heroes/maren        # about two minutes a picture
+python3 everything.py finish ~/raw figures/heroes/maren
+tools/art/pack_imports.sh
+```
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `brush.py` | Our brush: repaints any picture stroke by stroke, the strokes following its forms. |
+| `cast.py` | Every hero form, companion, and enemy in its own words. |
+| `cut.py` | Lifts figures and portraits off their backdrops, brushes and grades every picture, makes grounds repeat, and writes them and their numbers into the pack. |
+| `everything.py` | The list of every picture, and the way to paint and finish all of them or a few. |
+| `frames.py` | The UI's strokes: panels, cards, buttons, toggles, and shades. |
+| `icons.py` | Paints the signs (items, nodes, camp, statuses): their old shapes in the new colors and strokes. |
+| `island.py` | What the board stands on, and the strokes over its edges, in the ground's colors. |
+| `model.py` | Runs the image model on a list of prompts: reads all the words first, then paints. |
+| `recipe.py` | What every prompt shares: the light, the hand, and each act's colors. |
+| `settings.py` | Every scene, ground, shopkeeper, and rock in its own words. |

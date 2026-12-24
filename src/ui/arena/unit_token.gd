@@ -28,23 +28,23 @@ extends Control
 ## view, as if on the hex it stands on), and a hero's tactic is named under
 ## its name (phase 3b).
 
-const HERO_FILL := UiStyle.TEAL_400
+const HERO_FILL := UiStyle.MOSS_400
 const ENEMY_FILL := UiStyle.RIFT_500
-const ENEMY_TEXT := UiStyle.CREAM_100
-const LINE := UiStyle.NAVY_900
+const ENEMY_TEXT := UiStyle.BONE_100
+const LINE := UiStyle.UMBER_900
 const SHADOW := Color(0.0, 0.0, 0.0, 0.45)
-const BAR_BACK := Color(0.04, 0.06, 0.09, 0.85)
+const BAR_BACK := Color(0.05, 0.04, 0.035, 0.88)
 const HERO_HP := UiStyle.GOOD
 const ENEMY_HP := UiStyle.BAD
-const MANA := Color("7aa7ff")
+const MANA := Color("9cc0cc")
 ## The ring under a figure's feet, as in the arena look test: gold for
 ## heroes, red for enemies, over a soft shadow.
-const HERO_RING := Color("ffd66e")
-const ENEMY_RING := Color("e0503c")
+const HERO_RING := Color("ece0c2")
+const ENEMY_RING := Color("c9402c")
 const RING_SHADOW := Color(0.16, 0.12, 0.06, 0.35)
 ## The ripple round a unit standing on water (phase 8 part 3).
 const RIPPLE := Color(0.78, 0.92, 1.0, 0.75)
-const CAST := UiStyle.GOLD_300
+const CAST := UiStyle.CLAY_300
 ## Tags for the statuses that aren't damage over time (by StatusDef.Kind).
 const STATUS_TAGS: Dictionary = {
 	StatusDef.Kind.ROOT: "ROOT", StatusDef.Kind.STUN: "STUN", StatusDef.Kind.SLOW: "SLOW", StatusDef.Kind.TAUNT: "TAUNT",
@@ -297,31 +297,42 @@ func hurt(tick: int) -> void:
 	hurt_at = float(tick) / FixedMath.TICKS_PER_SECOND
 
 
-## The move it's in and which of its frames shows now.
-func shown_frame() -> Array:
+## The move it's in and how far along it is, 0 to 1.
+func shown_move() -> Array:
 	if in_fight:
 		if cast_share >= 0.0:
-			return [FigureSheet.CAST, _at(FigureSheet.CAST, cast_share * CAST_SHARE)]
+			return [FigureSheet.CAST, cast_share * CAST_SHARE]
 		if clock - cast_at < CAST_FOLLOW:
-			return [FigureSheet.CAST, _at(FigureSheet.CAST, lerpf(CAST_SHARE, 1.0, (clock - cast_at) / CAST_FOLLOW))]
+			return [FigureSheet.CAST, lerpf(CAST_SHARE, 1.0, (clock - cast_at) / CAST_FOLLOW)]
 		if clock - struck_at < FOLLOW:
-			return [FigureSheet.ATTACK, _at(FigureSheet.ATTACK, lerpf(WINDUP_SHARE, 1.0, (clock - struck_at) / FOLLOW))]
+			return [FigureSheet.ATTACK, lerpf(WINDUP_SHARE, 1.0, (clock - struck_at) / FOLLOW)]
 		if clock - moved_at < WALKING:
-			return [FigureSheet.WALK, sheet.frame(FigureSheet.WALK, clock)]
+			return [FigureSheet.WALK, _round(FigureSheet.WALK, clock)]
 		if strikes_in >= 0.0 and strikes_in < WINDUP:
-			return [FigureSheet.ATTACK, _at(FigureSheet.ATTACK, WINDUP_SHARE * (1.0 - strikes_in / WINDUP))]
+			return [FigureSheet.ATTACK, WINDUP_SHARE * (1.0 - strikes_in / WINDUP)]
 		if clock - hurt_at < FLINCH:
-			return [FigureSheet.HIT, _at(FigureSheet.HIT, (clock - hurt_at) / FLINCH)]
-	return [FigureSheet.IDLE, sheet.frame(FigureSheet.IDLE, clock + absf(float(hash(unit_id) % 997)) / 997.0)]
+			return [FigureSheet.HIT, (clock - hurt_at) / FLINCH]
+	return [FigureSheet.IDLE, _round(FigureSheet.IDLE, clock + absf(float(hash(unit_id) % 997)) / 997.0 * StillMotion.BREATH)]
 
 
-func _at(move: String, share: float) -> int:
-	return clampi(int(share * sheet.move(move).frames), 0, sheet.move(move).frames - 1)
+## The move it's in and which of its sheet's frames shows now.
+func shown_frame() -> Array:
+	var shown: Array = shown_move()
+	var move: FigureSheet.Move = sheet.move(shown[0])
+	return [shown[0], clampi(int(float(shown[1]) * move.frames), 0, move.frames - 1)]
+
+
+## How far round a move that loops is at `seconds`.
+func _round(id: String, seconds: float) -> float:
+	var whole: float = StillMotion.STRIDE if id == FigureSheet.WALK else StillMotion.BREATH
+	if sheet != null:
+		whole = sheet.move(id).seconds
+	return fposmod(seconds / whole, 1.0)
 
 
 ## While placing, it breathes in real time.
 func _process(delta: float) -> void:
-	if in_fight or sheet == null:
+	if in_fight or not has_figure():
 		set_process(false)
 		return
 	clock += delta
@@ -444,7 +455,8 @@ func _draw() -> void:
 			var shown: Array = shown_frame()
 			draw_texture_rect_region(sheet.texture, sheet.move(shown[0]).drawn, sheet.region(shown[0], shown[1]), tint)
 		else:
-			draw_texture_rect(figure, Rect2(-figure_feet, figure_canvas), false, tint)
+			var moved: Array = shown_move()
+			StillMotion.draw(self, figure, figure_canvas, figure_feet, StillMotion.pose(moved[0], moved[1]), tint)
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 		below = feet.y + ring_radius * RING_FLAT + 2.0
 	else:
@@ -469,10 +481,10 @@ func _draw() -> void:
 		# On a dark plate, so it reads over the island's sand.
 		var plate := Rect2(baseline.x - 4.0, below, width + 8.0, font.get_height(LABEL_SIZE) + 2.0)
 		draw_style_box(_name_plate(), plate)
-		draw_string(font, baseline, label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, HERO_RING if is_hero() else UiStyle.CREAM_100)
+		draw_string(font, baseline, label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, HERO_RING if is_hero() else UiStyle.BONE_100)
 		below = baseline.y + font.get_descent(LABEL_SIZE) + 2.0
 	if not in_fight:
-		for tag: Array in [[path_label, UiStyle.GOLD_300], [tactic_label, UiStyle.CREAM_300]]:
+		for tag: Array in [[path_label, UiStyle.CLAY_300], [tactic_label, UiStyle.BONE_300]]:
 			var text: String = tag[0]
 			if text.is_empty():
 				continue
@@ -490,7 +502,7 @@ static var _plate: StyleBoxFlat = null
 
 static func _name_plate() -> StyleBoxFlat:
 	if _plate == null:
-		_plate = UiStyle.box(Color(UiStyle.NAVY_900, 0.78), Color(0, 0, 0, 0), 0, 4)
+		_plate = UiStyle.box(Color(UiStyle.UMBER_900, 0.78), Color(0, 0, 0, 0), 0, 4)
 	return _plate
 
 
@@ -543,6 +555,6 @@ func _draw_tags(font: Font, bottom: float) -> void:
 		if not String(each[1]).is_empty():
 			var at := Vector2(x + (icon_side - 2.0 if icon != null else 2.0), bottom - (icon_side if icon != null else TAG_SIZE + 5.0) / 2.0 + font.get_ascent(TAG_SIZE) / 2.0 - 1.0)
 			if icon != null:
-				draw_string_outline(font, at, each[1], HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_SIZE, 5, UiStyle.NAVY_900)
+				draw_string_outline(font, at, each[1], HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_SIZE, 5, UiStyle.UMBER_900)
 			draw_string(font, at, each[1], HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_SIZE, tag[1] if icon == null else UiStyle.TEXT)
 		x += float(each[2]) + TAG_GAP

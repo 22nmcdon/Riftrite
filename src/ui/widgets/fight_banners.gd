@@ -24,7 +24,7 @@ static func make() -> FightBanners:
 	var banners := FightBanners.new()
 	banners.add_theme_stylebox_override("panel", UiStyle.frame("panel", 44, 14))
 	banners.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	banners.label = UiStyle.heading("", 30, UiStyle.GOLD_300)
+	banners.label = UiStyle.heading("", 30, UiStyle.CLAY_300)
 	banners.label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banners.add_child(banners.label)
 	banners.visible = false

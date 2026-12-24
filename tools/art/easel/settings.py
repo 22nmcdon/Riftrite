@@ -1,0 +1,61 @@
+"""Where the pictures are: every screen's scene, the arena's, and the small
+things, in their own words (recipe.py has the ones they share). Words sit on
+most of these, so each says which part stays dark and quiet."""
+
+LOW = "The lower half of the picture is dark, quiet and empty."
+MID = "The middle of the picture is dark, quiet and empty."
+
+# path under ui/: (kind, act, words)
+SCENES = {
+    "backgrounds/title": (1, "A vast jagged tear of molten ivory and coral light splits a black storm sky from top to bottom, right of center. Three small cloaked travelers seen from behind stand on a dark broken ridge looking up at it, one in red, one in bone white, one in moss green, rim-lit by the tear. The left third of the picture is empty dark sky, quiet and low in contrast."),
+    "backgrounds/draft": (1, "Inside a dark ruined guild hall at night, tall broken windows with thin coral light through them, long empty table, banners in rags. " + MID),
+    "backgrounds/loadout": (1, "A worn workbench by candlelight seen from the front, blades, charms and leather straps at its far edges, soot-black wall behind. " + MID),
+    "backgrounds/practice": (1, "An old walled training yard at dusk, straw dummies and broken spears at the sides, a thin coral line of light in the clouds. " + MID),
+    "backgrounds/codex": (1, "A dark crowded archive, leaning towers of old books and loose pages at both sides, one lamp. " + MID),
+    "backgrounds/route_act1": (1, "A wide valley of black broken cliffs and dead fields under a storm sky, a far jagged tear of ivory and coral light on the horizon. " + MID),
+    "backgrounds/route_act2": (2, "A wide drowned lake between black reed banks, half-sunken bell towers in fog, a far milky green tear of light reflected in still water. " + MID),
+    "backgrounds/route_act3": (3, "Broken islands of violet-black rock hanging over an endless pit, narrow stone bridges, a white-hot tear crowned with magenta above. " + MID),
+    "backgrounds/camp_waystone": (1, "A lonely tall carved waystone on a hill at night with a small campfire at its foot, blankets and packs round it. " + LOW),
+    "backgrounds/camp_chapel": (1, "A small roofless ruined chapel at night, a campfire on its floor, one standing arch, a pale broken statue. " + LOW),
+    "backgrounds/camp_hunters_blind": (1, "A hunter's hide of branches in a black forest at night, hanging furs and a low hidden fire. " + LOW),
+    "backgrounds/camp_rift_scar": (1, "A camp beside a long glowing crack in the ground, coral light from below, bent black trees. " + LOW),
+    "backgrounds/event_ashes_of_a_band": (1, "The cold remains of another band's camp: three empty bedrolls, broken shields, ash drifting over a dead fire. " + LOW),
+    "backgrounds/event_bleeding_tear": (1, "A small tear in the air low over a field, dripping thick red light onto the grass like blood. " + LOW),
+    "backgrounds/event_carrion_birds": (1, "A huge dead beast on a hill covered in black carrion birds taking off into a rust sky. " + LOW),
+    "backgrounds/event_kneeling_knight": (1, "A lone knight in ruined armor kneeling in the rain before a sword stuck in the earth, face hidden. " + LOW),
+    "backgrounds/event_mirror_pool": (1, "A perfectly still black pool in a ring of stones that reflects a different, brighter sky. " + LOW),
+    "backgrounds/event_old_well": (1, "An old stone well in a dead orchard at night, a faint coral light rising out of it. " + LOW),
+    "backgrounds/event_rift_merchant": (1, "A tall hooded merchant with too many arms behind a small table of glowing jars under a crooked black tree. " + LOW),
+    "backgrounds/event_whispering_stones": (1, "A circle of tall leaning stones in fog with faint faces worn in them, a path leading in. " + LOW),
+    "backgrounds/rift_tear": (1, "Standing at the very edge of a towering open tear of molten ivory and coral light, black rocks lifting off the ground towards it. " + LOW),
+    "backgrounds/oath": (1, "A black iron altar in a dark hall with a single candle and a red cloth, a broken sword laid across it, shadows of kneeling figures. " + LOW),
+    "backgrounds/won": (1, "Dawn breaking warm ivory over black mountains, the tear in the sky closing to a thin seam, three small figures on a ridge from behind. " + LOW),
+    "backgrounds/lost": (1, "Three swords stuck in a dark hill under falling ash, a wide red tear open above, nobody left. " + LOW),
+    "shops/pedlar_scene": (1, "An old wooden pedlar's cart piled high with bundles, pots and hanging lanterns at night on a muddy road, warm lamplight, at the left of the picture, nobody there. The right half of the picture is dark, quiet and empty."),
+    "shops/magpie_scene": (1, "A crooked black stall in a dead tree hung with stolen silver, keys, mirrors and feathers, cold blue-white moonlight, at the left of the picture, nobody there. The right half of the picture is dark, quiet and empty."),
+    "arena/backdrop": (1, "Wide view of black broken floating cliffs around an empty dark hollow in the middle, a storm sky of rust and ash, far off at the upper right a jagged tear of molten ivory and coral light in the sky. " + MID),
+    "arena/backdrop_act2": (2, "Wide view of a black drowned lake ringed by reeds, sunken arches and leaning bell towers in pale fog, a cold milky green tear of light low at the upper right. " + MID),
+    "arena/backdrop_act3": (3, "Wide view of shattered violet-black islands floating over an endless pit, a white-hot tear with a rim of magenta at the upper right throwing hard light. " + MID),
+}
+
+GROUNDS = {
+    "arena/ground_tile": (1, "Bare trampled earth, dark umber and ash with a few dry ochre scrapes."),
+    "arena/ground_tile_act2": (2, "Wet black silt and flattened reeds, dark moss and verdigris with pale scrapes."),
+    "arena/ground_tile_act3": (3, "Cracked slate, charcoal and bruise violet with a few pale chalk scrapes."),
+    "arena/water_tile": (2, "Still black-green lake water with slow pale streaks."),
+}
+
+KEEPERS = {
+    "shops/pedlar": "a weathered old pedlar bent under a mountain of bundles, pots and lanterns, a wide floppy hat, a long grey beard, leaning on a stick.",
+    "shops/magpie": "a tall bird-headed dealer with a long black beak and a cloak of black and white feathers, rings on every claw, holding up a small cold lantern.",
+}
+
+PROPS = {
+    "broken_column": "broken stub of a thick stone column",
+    "fallen_capital": "fallen carved stone capital lying on its side",
+    "headless_statue": "headless broken stone statue of a robed figure on a plinth",
+    "rift_altar": "low black stone altar with glowing cracks",
+    "rift_crystal": "cluster of rough glowing crystals growing out of a rock",
+}
+
+STONES = {1: "Warm grey bone stone, coral light in the cracks.", 2: "Wet green-black stone with weed, milky green light in the cracks.", 3: "Violet-black slate, magenta light in the cracks."}

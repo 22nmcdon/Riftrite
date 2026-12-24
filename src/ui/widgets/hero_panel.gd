@@ -47,7 +47,7 @@ const TAB_NAMES: Array[String] = ["Path", "Kit", "Loadout"]
 ## The mock's panel at 1920 x 1080, shrunk to fit a smaller screen.
 const SIZE := Vector2(1537, 745)
 const LEFT_WIDTH: float = 482.0
-const SCRIM := Color(0.03, 0.04, 0.07, 0.62)
+const SCRIM := Color(0.04, 0.03, 0.025, 0.66)
 const VOWED_TEXT := "VOWED"
 const TRANSFORMED_TEXT := "TRANSFORMED"
 const APEX_TEXT := "APEX"
@@ -172,7 +172,7 @@ func _build_left() -> Control:
 	portrait_box.clip_contents = true
 	left.add_child(portrait_box)
 	var info := PanelContainer.new()
-	var info_style: StyleBoxFlat = UiStyle.box(UiStyle.NAVY_700, UiStyle.NAVY_700, 0, 0)
+	var info_style: StyleBoxFlat = UiStyle.box(UiStyle.UMBER_700, UiStyle.UMBER_700, 0, 0)
 	info_style.corner_radius_bottom_left = 14
 	info_style.content_margin_left = 30
 	info_style.content_margin_right = 30
@@ -233,7 +233,7 @@ func show_hero(hero_id: String) -> void:
 	figure.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	portrait_box.add_child(figure)
 	var tag := PanelContainer.new()
-	var tag_style: StyleBoxFlat = UiStyle.box(Color("f8eed1"), Color("f8eed1"), 0, 5)
+	var tag_style: StyleBoxFlat = UiStyle.box(UiStyle.BONE_100, UiStyle.BONE_100, 0, 5)
 	tag_style.content_margin_left = 10
 	tag_style.content_margin_right = 10
 	tag_style.content_margin_top = 3
@@ -463,15 +463,15 @@ class TrackDot:
 	func _draw() -> void:
 		var at := Vector2(10, size.y / 2.0)
 		if line_state >= 0:
-			draw_line(at + Vector2(14, 0), Vector2(size.x - 4, at.y), UiStyle.TEAL_400 if line_state == 0 else Color("3a5566"), 3.0, true)
+			draw_line(at + Vector2(14, 0), Vector2(size.x - 4, at.y), UiStyle.MOSS_400 if line_state == 0 else UiStyle.LINE_500, 3.0, true)
 		match state:
 			0:
-				draw_circle(at, 9.0, UiStyle.TEAL_400)
+				draw_circle(at, 9.0, UiStyle.MOSS_400)
 			1:
-				draw_circle(at, 7.5, UiStyle.NAVY_800)
-				draw_arc(at, 8.0, 0.0, TAU, 24, UiStyle.GOLD_300, 3.0, true)
+				draw_circle(at, 7.5, UiStyle.UMBER_800)
+				draw_arc(at, 8.0, 0.0, TAU, 24, UiStyle.CLAY_300, 3.0, true)
 			_:
-				draw_circle(at, 8.0, Color("3a5566"))
+				draw_circle(at, 8.0, UiStyle.LINE_500)
 
 
 ## The vowed path: taste and cost (or the transformation and its cost),
@@ -479,7 +479,7 @@ class TrackDot:
 func _vowed_card(path: PathDef, stage: PathDef.Stage) -> PanelContainer:
 	var transformed: bool = stage >= PathDef.Stage.TRANSFORMED
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UiStyle.card_frame(UiStyle.TEAL_400, true, 20.0, 18.0))
+	card.add_theme_stylebox_override("panel", UiStyle.card_frame(UiStyle.MOSS_400, true, 20.0, 18.0))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	card.add_child(row)
@@ -571,7 +571,7 @@ func _apex_card(apex: ApexDef, stage: PathDef.Stage) -> PanelContainer:
 	var mine: bool = current != null and current.id == apex.id
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", UiStyle.card_frame(UiStyle.GOLD_500 if mine else UiStyle.LINE_500, mine, 16.0, 14.0))
+	card.add_theme_stylebox_override("panel", UiStyle.card_frame(UiStyle.CLAY_500 if mine else UiStyle.LINE_500, mine, 16.0, 14.0))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	card.add_child(row)

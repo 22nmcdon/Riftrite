@@ -13,7 +13,7 @@ signal run_started(vows: Dictionary[String, String], run_seed: int, testing: boo
 signal back_requested
 
 const TILE := Vector2(130, 172)
-const ROLE_COLORS: Array[Color] = [UiStyle.TEAL_400, UiStyle.EMBER_500, UiStyle.GOLD_500, UiStyle.RIFT_300]
+const ROLE_COLORS: Array[Color] = [UiStyle.MOSS_400, UiStyle.EMBER_500, UiStyle.CLAY_500, UiStyle.RIFT_300]
 
 var run: RunContent
 ## The drafted heroes' vows (hero id -> path id), in the order drafted.
@@ -68,7 +68,7 @@ func build() -> void:
 	head.add_theme_constant_override("separation", 22)
 	column.add_child(head)
 	head.add_child(UiStyle.over_scene(UiStyle.heading("Draft three heroes", 36)))
-	_draft_note = UiStyle.over_scene(UiStyle.label("", 20, UiStyle.TEAL_200), 7)
+	_draft_note = UiStyle.over_scene(UiStyle.label("", 20, UiStyle.MOSS_200), 7)
 	_draft_note.size_flags_vertical = Control.SIZE_SHRINK_END
 	head.add_child(_draft_note)
 	# One row whatever happens: a row that wraps makes the page scroll, and the
@@ -111,7 +111,7 @@ func _build_foot() -> HBoxContainer:
 		button.tooltip_text = run.tiers[i].text if i <= open_tier else "%s\nOpens when %s is won." % [run.tiers[i].text, run.tiers[i - 1].name]
 		tier_buttons.append(button)
 		picks.add_child(button)
-	_tier_line = UiStyle.over_scene(UiStyle.label("", 17, UiStyle.CREAM_300), 6)
+	_tier_line = UiStyle.over_scene(UiStyle.label("", 17, UiStyle.BONE_300), 6)
 	_tier_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	middle.add_child(_tier_line)
 	if Settings.testing_tools():
@@ -222,12 +222,12 @@ func _vow_column(hero: HeroDef, hero_id: String) -> void:
 	head.add_theme_constant_override("separation", 12)
 	column.add_child(head)
 	head.add_child(UiStyle.over_scene(UiStyle.heading(hero.name, 26, UiStyle.TEXT)))
-	var title: Label = UiStyle.over_scene(UiStyle.label("%s · %s" % [hero.title.capitalize(), HeroDef.ROLE_NAMES[hero.role].capitalize()], 17, UiStyle.CREAM_300), 6)
+	var title: Label = UiStyle.over_scene(UiStyle.label("%s · %s" % [hero.title.capitalize(), HeroDef.ROLE_NAMES[hero.role].capitalize()], 17, UiStyle.BONE_300), 6)
 	title.size_flags_vertical = Control.SIZE_SHRINK_END
 	head.add_child(title)
 	for path: PathDef in hero.paths:
 		var chosen: bool = vows[hero_id] == path.id
-		var panel: UiStyle.CardPanel = UiStyle.card_panel(UiStyle.GOLD_500 if chosen else UiStyle.LINE_500, chosen)
+		var panel: UiStyle.CardPanel = UiStyle.card_panel(UiStyle.CLAY_500 if chosen else UiStyle.LINE_500, chosen)
 		panel.add_theme_stylebox_override("panel", UiStyle.card_frame(panel.rim, chosen, 20.0, 10.0))
 		panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		column.add_child(panel)
@@ -257,14 +257,14 @@ func _draft_tile(hero_id: String) -> void:
 	var hero: HeroDef = run.content.heroes[hero_id]
 	var drafted: bool = vows.has(hero_id)
 	var ready: bool = HeroTeam.ready(run.content, hero_id)
-	var panel: UiStyle.CardPanel = UiStyle.card_panel(UiStyle.GOLD_500 if drafted else UiStyle.LINE_500, drafted)
+	var panel: UiStyle.CardPanel = UiStyle.card_panel(UiStyle.CLAY_500 if drafted else UiStyle.LINE_500, drafted)
 	panel.add_theme_stylebox_override("panel", UiStyle.card_frame(panel.rim, drafted, 8.0, 8.0))
 	_draft.add_child(panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 1)
 	panel.add_child(column)
 	var portrait: Portrait = Portrait.make(FigureArt.key_for(hero_id, true, "base"), Vector2(TILE.x - 16.0, 84), 0.45)
-	portrait.fill = UiStyle.NAVY_700
+	portrait.fill = UiStyle.UMBER_700
 	column.add_child(portrait)
 	var name_label: Label = UiStyle.heading(hero_id.capitalize(), 19, UiStyle.TEXT)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

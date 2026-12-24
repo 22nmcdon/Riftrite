@@ -80,9 +80,10 @@ func test_every_form_and_enemy_moves() -> void:
 	for enemy_id: String in _content.enemy_ids:
 		keys.append(FigureArt.key_for(enemy_id, false))
 	for key: String in keys:
-		var sheet: FigureSheet = FigureArt.sheet(key)
-		assert_not_null(sheet, key)
+		assert_not_null(FigureArt.texture(key), key)
 		assert_not_null(Portrait.art_for(key), "%s's portrait" % key)
+		# A still moves without one (StillMotion).
+		var sheet: FigureSheet = FigureArt.sheet(key)
 		if sheet == null:
 			continue
 		var picture := Rect2(Vector2.ZERO, sheet.texture.get_size())

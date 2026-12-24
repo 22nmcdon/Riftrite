@@ -58,7 +58,7 @@ func heading(text: String) -> void:
 
 ## A dim line under a heading saying what to do here.
 func hint(text: String) -> void:
-	add_child(UiStyle.over_scene(UiStyle.wrapped(text, 19, UiStyle.CREAM_300), 3))
+	add_child(UiStyle.over_scene(UiStyle.wrapped(text, 19, UiStyle.BONE_300), 3))
 
 
 ## A centered panel (the mock's rounded navy box) holding a column; returns

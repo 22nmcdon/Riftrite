@@ -136,7 +136,7 @@ func _words() -> void:
 ## the engine's own license.
 func _credits() -> void:
 	_page.add_child(UiStyle.heading("Credits", 34))
-	_page.add_child(UiStyle.wrapped("Riftrite is built with these people's work, freely given.", 19, UiStyle.TEXT_DIM))
+	_page.add_child(UiStyle.wrapped("%s is built with these people's work, freely given." % TitleScreen.GAME, 19, UiStyle.TEXT_DIM))
 	for section: Array in Credits.read():
 		_page.add_child(UiStyle.strong(section[0], 23, UiStyle.HIGHLIGHT))
 		for row: Dictionary in section[1]:

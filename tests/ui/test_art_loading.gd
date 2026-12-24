@@ -97,7 +97,7 @@ func test_an_apex_and_a_specialization_stand_as_their_own_figures() -> void:
 
 func test_packs_stand_over_the_art_folder() -> void:
 	var over: String = FIXTURES + "pack/"
-	assert_eq(ArtPath.packs(), ["res://art/packs/riftkit/"] as Array[String], "as packs.json lists them")
+	assert_eq(ArtPath.packs(), ["res://art/packs/painted/", "res://art/packs/riftkit/"] as Array[String], "as packs.json lists them")
 	ArtPath.use_packs([over, "res://art/packs/riftkit/"])
 	assert_eq(ArtPath.resolve("res://art/figures/heroes/maren/base"), over + "figures/heroes/maren/base.png", "the top pack's")
 	assert_eq(ArtPath.resolve("res://art/figures/heroes/vell/base.svg"), "res://art/packs/riftkit/figures/heroes/vell/base.webp", "the next pack that has it")
@@ -117,7 +117,7 @@ func test_a_packs_figure_brings_its_own_numbers_and_frames() -> void:
 
 
 func test_a_sheets_moves_loop_or_hold() -> void:
-	ArtPath.use_packs(null)
+	ArtPath.use_packs(["res://art/packs/riftkit/"])
 	FigureArt.use_root(FigureArt.DIR)
 	var sheet: FigureSheet = FigureArt.sheet("heroes/maren/base")
 	var walk: FigureSheet.Move = sheet.move(FigureSheet.WALK)

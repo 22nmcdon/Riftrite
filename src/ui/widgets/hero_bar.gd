@@ -58,7 +58,7 @@ class Card:
 			restyle())
 
 	func restyle() -> void:
-		add_theme_stylebox_override("panel", UiStyle.card_frame(UiStyle.GOLD_500 if selected else UiStyle.LINE_500, selected or _hovered, 12.0, 11.0))
+		add_theme_stylebox_override("panel", UiStyle.card_frame(UiStyle.CLAY_500 if selected else UiStyle.LINE_500, selected or _hovered, 12.0, 11.0))
 
 
 static func make(practice: PracticeSession) -> HeroBar:
@@ -115,7 +115,7 @@ func _build_card(card: Card) -> void:
 	hp_row.add_child(card.wounds_text)
 	card.deed_text = UiStyle.label("", 15, UiStyle.ACCENT_TEXT)
 	card.deed_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	card.deed_bar = UiStyle.bar(0.0, UiStyle.TEAL_400, 8) as UiStyle.Meter
+	card.deed_bar = UiStyle.bar(0.0, UiStyle.MOSS_400, 8) as UiStyle.Meter
 	column.add_child(card.deed_bar)
 	column.add_child(card.deed_text)
 	card.chips = HBoxContainer.new()
@@ -159,7 +159,7 @@ func refresh(sim: CombatSim = null) -> void:
 				child.free()
 			var portrait: Portrait = Portrait.make(key, Vector2(118, 142), 0.5)
 			portrait.headroom = 0.36
-			portrait.fill = UiStyle.NAVY_700
+			portrait.fill = UiStyle.UMBER_700
 			portrait.set_meta("key", key)
 			portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			card.portrait_holder.add_child(portrait)
@@ -190,7 +190,7 @@ func refresh(sim: CombatSim = null) -> void:
 				card.wounds_text.text += " · %s (%d fight%s)" % [oath.name, run_hero.oath_fights, "" if run_hero.oath_fights == 1 else "s"]
 				card.wounds_text.tooltip_text = "%s %s" % [oath.burden, oath.reward]
 		card.hp_bar.set_share(float(hp) / maxf(max_hp, 1))
-		card.portrait_holder.modulate = Color(0.45, 0.45, 0.5) if hp <= 0 else Color.WHITE
+		card.portrait_holder.modulate = Color(0.42, 0.39, 0.37) if hp <= 0 else Color.WHITE
 		card.hp_text.text = "HP %d / %d" % [hp, max_hp]
 		card.deed_text.text = _deed_text(hero_id, path, sim, amounts)
 		card.deed_bar.visible = run_session != null

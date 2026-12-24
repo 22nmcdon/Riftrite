@@ -13,7 +13,7 @@ signal title_requested
 signal quit_requested
 
 const WIDTH: float = 560.0
-const SCRIM := Color(0.02, 0.03, 0.08, 0.72)
+const SCRIM := Color(0.035, 0.028, 0.024, 0.76)
 
 var settings: SettingsPanel
 ## Which page shows: "menu", "settings", or "abandon".

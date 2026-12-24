@@ -11,6 +11,8 @@ signal continue_requested
 signal codex_requested
 signal guide_requested
 
+## The game's name.
+const GAME: String = "Vowlight"
 const LINE: String = "A guild of heroes, and the rifts below the Hollow."
 const ACTS_LINE: String = "Three acts of the rift, and what lies deeper."
 const MENU_WIDTH: float = 400.0
@@ -36,15 +38,15 @@ func build() -> void:
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 12)
 	margin.add_child(column)
-	var logo: Label = UiStyle.heading("Riftrite", 128, UiStyle.GOLD_300)
+	var logo: Label = UiStyle.heading(GAME, 150, UiStyle.BONE_100)
 	logo.add_theme_font_override("font", UiStyle.font(UiStyle.TITLE_FONT))
-	logo.add_theme_color_override("font_outline_color", UiStyle.NAVY_900)
-	logo.add_theme_constant_override("outline_size", 20)
+	logo.add_theme_color_override("font_outline_color", UiStyle.UMBER_900)
+	logo.add_theme_constant_override("outline_size", 0)
 	logo.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
 	logo.add_theme_constant_override("shadow_offset_y", 7)
 	column.add_child(logo)
-	column.add_child(UiStyle.over_scene(UiStyle.label(LINE, 26, UiStyle.CREAM_100), 4))
-	column.add_child(UiStyle.over_scene(UiStyle.label(ACTS_LINE, 21, UiStyle.TEAL_200), 4))
+	column.add_child(UiStyle.over_scene(UiStyle.label(LINE, 26, UiStyle.BONE_100), 4))
+	column.add_child(UiStyle.over_scene(UiStyle.label(ACTS_LINE, 21, UiStyle.MOSS_200), 4))
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 24)
 	column.add_child(gap)
@@ -56,7 +58,7 @@ func build() -> void:
 	if can_continue:
 		_entry("Continue the run", func() -> void: continue_requested.emit(), true)
 		if not continue_line.is_empty():
-			_menu.add_child(UiStyle.over_scene(UiStyle.label(continue_line, 17, UiStyle.CREAM_300), 6))
+			_menu.add_child(UiStyle.over_scene(UiStyle.label(continue_line, 17, UiStyle.BONE_300), 6))
 	_entry("New run", func() -> void: run_requested.emit(), not can_continue)
 	_entry("Practice", func() -> void: practice_requested.emit())
 	_entry("Codex", func() -> void: codex_requested.emit())

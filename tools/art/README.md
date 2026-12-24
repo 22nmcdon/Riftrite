@@ -24,4 +24,5 @@ The placeholder art's makers (Python, writing SVGs) and their Godot helpers: the
 
 | Folder | What it holds |
 | --- | --- |
+| `easel/` | The painted look's maker: the prompts, the image model that runs them, the cutting out, and our own brush over everything, into the art pack `painted`. |
 | `studio/` | The studio: a Godot project that renders the art pack `riftkit`: the animated figures and portraits, and the scenes, maps, and grounds. |

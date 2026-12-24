@@ -40,7 +40,7 @@ signal finished
 ## An item's, relic's, or upgrade's icon at the head of its card.
 ## Each relic tier's color on its card (phase 5c step 5a; the frames per tier
 ## are the UI redesign's).
-const TIER_COLORS: Array[Color] = [UiStyle.TEXT_DIM, UiStyle.TEAL_400, UiStyle.RIFT_300, UiStyle.GOLD_500, UiStyle.HIGHLIGHT, UiStyle.GOOD]
+const TIER_COLORS: Array[Color] = [UiStyle.TEXT_DIM, UiStyle.MOSS_400, UiStyle.RIFT_300, UiStyle.CLAY_500, UiStyle.HIGHLIGHT, UiStyle.GOOD]
 const CARD_ICON: float = 60.0
 ## A camp option's icon, and the place's node beside the camp's heading.
 const OPTION_ICON: float = 56.0
@@ -107,7 +107,7 @@ func build() -> void:
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 26)
 	_margin.add_child(body)
-	message = UiStyle.over_scene(UiStyle.label("", 19, Color("ff8d7a")))
+	message = UiStyle.over_scene(UiStyle.label("", 19, UiStyle.BAD))
 	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message.visible = false
 	column.add_child(message)
@@ -448,7 +448,7 @@ func _section(title: String, line: String = "") -> VBoxContainer:
 	words.add_child(head)
 	words.add_child(UiStyle.ornament())
 	if not line.is_empty():
-		_line(section, line, 19, UiStyle.CREAM_300)
+		_line(section, line, 19, UiStyle.BONE_300)
 	body.add_child(section)
 	return section
 
@@ -613,7 +613,7 @@ func _fill_apex_vows() -> void:
 		var row: HFlowContainer = _row()
 		section.add_child(row)
 		for apex: ApexDef in path.apexes:
-			var card: VBoxContainer = _card(row, 0, UiStyle.GOLD_500)
+			var card: VBoxContainer = _card(row, 0, UiStyle.CLAY_500)
 			card.add_child(UiStyle.heading(apex.name, 26, UiStyle.TEXT))
 			card.add_child(UiStyle.wrapped(apex.fantasy, 16, UiStyle.TEXT_DIM))
 			card.add_child(UiStyle.wrapped("Taste: " + apex.taste, 17, UiStyle.HIGHLIGHT))
@@ -629,7 +629,7 @@ func _fill_pick() -> void:
 	section.add_child(row)
 	for i: int in state.pick.size():
 		var upgrade: UpgradeDef = session.run.upgrades[state.pick[i]]
-		var card: VBoxContainer = _card(row, 0, UiStyle.GOLD_500)
+		var card: VBoxContainer = _card(row, 0, UiStyle.CLAY_500)
 		_card_head(card, ItemIcon.for_upgrade(upgrade, CARD_ICON), UiStyle.caps(RunDayScreen.upgrade_source(upgrade, session.content), 14, UiStyle.HIGHLIGHT),
 			UiStyle.heading(upgrade.name, 26, UiStyle.TEXT))
 		card.add_child(UiStyle.label("for %s" % _hero_name(upgrade.hero), 16, UiStyle.TEXT_DIM))
@@ -889,7 +889,7 @@ func _fill_camp() -> void:
 	if state.shrine == "open":
 		_fill_shrine()
 	if state.dig_in and state.rock.is_empty():
-		_line(body, "Dig In: you'll set your rock on the board before the fight (click a hex of your zone).", 19, UiStyle.CREAM_300)
+		_line(body, "Dig In: you'll set your rock on the board before the fight (click a hex of your zone).", 19, UiStyle.BONE_300)
 
 
 ## A Hunt's pack waiting (camp's Hunt, or Carrion Birds): Fight the Hunt.
@@ -1074,7 +1074,7 @@ func _show_route_card(index: int, holder: Container) -> void:
 		act_map.selected = index
 		act_map.queue_redraw()
 	var encounter: EncounterDef = session.content.encounters[options[index]]
-	var card: VBoxContainer = _card(holder, ROUTE_CARD_WIDTH - 48.0, {"elite": UiStyle.EMBER_500, "boss": UiStyle.RIFT_300}.get(encounter.tier, UiStyle.GOLD_500))
+	var card: VBoxContainer = _card(holder, ROUTE_CARD_WIDTH - 48.0, {"elite": UiStyle.EMBER_500, "boss": UiStyle.RIFT_300}.get(encounter.tier, UiStyle.CLAY_500))
 	var node: String = ActMap.TIER_NODES.get(encounter.tier, "fight")
 	_card_head(card, RunDayScreen.art_icon("nodes/%s" % node, CARD_ICON), UiStyle.caps("%s · %d shards" % [encounter.tier.to_upper(), session.flow.act.pay[encounter.tier]], 14, UiStyle.HIGHLIGHT),
 		UiStyle.heading(encounter.name, 26, UiStyle.TEXT))
@@ -1351,7 +1351,7 @@ func _fill_after() -> void:
 		var title: String = "%s: %s" % [encounter.name, RunDayScreen.outcome_word(last.outcome)]
 		if waiting:
 			# What's to choose comes first; how the fight went is a line over it.
-			body.move_child(_line(body, "%s. %s" % [title, said], 19, UiStyle.CREAM_300).get_parent(), 0)
+			body.move_child(_line(body, "%s. %s" % [title, said], 19, UiStyle.BONE_300).get_parent(), 0)
 		else:
 			_section(title, said)
 	if not waiting:
@@ -1403,7 +1403,7 @@ func _fill_end() -> void:
 	var row: HFlowContainer = _row()
 	section.add_child(row)
 	for hero: RunState.Hero in state.heroes:
-		var card: VBoxContainer = _card(row, 330.0, UiStyle.GOLD_500 if won else UiStyle.LINE_500)
+		var card: VBoxContainer = _card(row, 330.0, UiStyle.CLAY_500 if won else UiStyle.LINE_500)
 		var form: String = hero.path if hero.transformed else "base"
 		var portrait: Portrait = Portrait.make(FigureArt.key_for(hero.id, true, form), Vector2(286, 210), 0.62)
 		card.add_child(portrait)

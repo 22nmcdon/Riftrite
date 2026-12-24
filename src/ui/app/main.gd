@@ -82,7 +82,7 @@ func _ready() -> void:
 	_toast.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_toast.position.y += 64
-	_toast.add_theme_color_override("font_outline_color", UiStyle.NAVY_900)
+	_toast.add_theme_color_override("font_outline_color", UiStyle.UMBER_900)
 	_toast.add_theme_constant_override("outline_size", 8)
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_toast)
@@ -284,7 +284,7 @@ func _guide_over() -> void:
 	over.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	over.z_index = 60
 	var back := ColorRect.new()
-	back.color = Color(UiStyle.NAVY_950, 0.97)
+	back.color = Color(UiStyle.UMBER_950, 0.97)
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	over.add_child(back)
 	var guide := GuideScreen.new()

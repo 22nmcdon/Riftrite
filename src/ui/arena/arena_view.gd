@@ -74,9 +74,9 @@ const TOP_ROOM_HEXES: float = 1.0
 const HEX_CORNER: float = HexGrid.HEX / 1.7320508
 ## Placement's tints over the ground: your side gold, the middle row
 ## plain, theirs red.
-const ZONE_FILLS: Array[Color] = [Color(1.0, 0.84, 0.43, 0.2), Color(0, 0, 0, 0), Color(0.85, 0.3, 0.25, 0.16)]
-const HEX_LINE := Color(1.0, 0.97, 0.86, 0.45)
-const FIGHT_HEX_LINE := Color(1.0, 0.97, 0.86, 0.22)
+const ZONE_FILLS: Array[Color] = [Color(0.93, 0.88, 0.76, 0.16), Color(0, 0, 0, 0), Color(0.85, 0.3, 0.25, 0.16)]
+const HEX_LINE := Color(0.95, 0.9, 0.8, 0.34)
+const FIGHT_HEX_LINE := Color(0.95, 0.9, 0.8, 0.14)
 ## The arena's art (art/ui/arena/).
 const ART_DIR: String = "res://art/ui/arena/"
 const PROPS: Array[String] = ["broken_column", "fallen_capital", "headless_statue", "rift_altar", "rift_crystal"]
@@ -91,9 +91,9 @@ const FLASH := Color(0.84, 0.35, 0.31, 0.7)
 ## How long a refused hex flashes, in seconds.
 const FLASH_SECONDS: float = 0.5
 ## A placed snare's marker.
-const SNARE_COLOR := Color("8fbf5a")
+const SNARE_COLOR := Color("93a860")
 ## A placed lantern's marker (phase 5c step 7d).
-const LANTERN_COLOR := Color("f2c14e")
+const LANTERN_COLOR := Color("efb27a")
 ## Shallow water's hexes: its tile (flat where none is drawn), its shore
 ## where it meets the ground, and how many hexes a tile spans. It drifts
 ## this many tiles a second.
@@ -106,8 +106,8 @@ const WATER_DRIFT := Vector2(0.018, 0.011)
 ## The void's hexes: the rift's sky showing through (flat where the view has
 ## no `sky`), the ink line round them, and the rock under the ground above
 ## them, this many hexes deep, by act.
-const VOID_FILL := Color("2a2060")
-const VOID_EDGE := Color("1a1024")
+const VOID_FILL := Color("1c1411")
+const VOID_EDGE := Color("0d0908")
 const CLIFF_HEXES: float = 0.34
 const CLIFFS: Array[Color] = [Color("8c7450"), Color("5c7460"), Color("665679")]
 ## A bridge warned before it breaks (8c-5c).
@@ -577,6 +577,10 @@ func _draw() -> void:
 	var board_px: Rect2 = rect_to_pixels(drawn_rect)
 	draw_texture_rect(act_art(ART_DIR + "island_frame", act), frame_rect(), false)
 	draw_tiled(self, act_art(ART_DIR + "ground_tile", act), board_px, GROUND_TILE_HEXES * hex_px())
+	# Strokes over the ground's edges, where a pack paints them.
+	var edge: Texture2D = act_art(ART_DIR + "island_edge", act)
+	if edge != null:
+		draw_texture_rect(edge, frame_rect(), false)
 	_draw_water()
 	_draw_void()
 	for hex: Vector2i in warned_bridges:

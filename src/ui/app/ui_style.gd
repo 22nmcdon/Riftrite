@@ -1,63 +1,60 @@
 class_name UiStyle
 extends RefCounted
-## The look, from the playtester's mock (docs/mockups/hero-panel-layout.pdf,
-## sampled from its pages): deep navy panels with thin blue-grey rims, a
-## teal accent for what's done or chosen, gold for the primary action and
-## what's current, and cream text. Cinzel for names and headings, Alegreya
-## for text (both OFL, in art/fonts; the uploaded art's fonts,
-## docs/plans/phases/rebuild-phase5b-art.md, Decision 2). Panels, cards, and
-## buttons are drawn frames (art/ui/frames/, nine-patches: `frame`; navy
-## enamel in gold and colored rims), or flat boxes where a pack draws none.
-## The fight keeps its own colors for
-## sides and statuses (rift violet for enemies, ember for Rift Collapse).
+## The look (docs/plans/art/painted-look.md): the UI is paint laid over the
+## picture. Panels and buttons are strokes of near-black umber with ragged
+## ends and no rims; the one thing to press next is a stroke of madder red;
+## words are bone, and clay marks what's current. Grenze for names and
+## headings, Alegreya for text (both OFL, in art/fonts). The strokes are
+## nine-patches (art/ui/frames/: `frame`), or flat boxes where a pack draws
+## none. The fight keeps its own colors for sides and statuses.
 
-# --- palette (sampled from the mock) ---
-const NAVY_950 := Color("090e14")
-const NAVY_900 := Color("0c1019")
-const NAVY_850 := Color("121a26")
-const NAVY_800 := Color("1b2433")
-const NAVY_750 := Color("1f2a3c")
-const NAVY_700 := Color("233249")
-const NAVY_600 := Color("2b3b55")
-const LINE_500 := Color("395265")
-const LINE_400 := Color("4d6b80")
-const TEAL_400 := Color("3fc8b8")
-const TEAL_200 := Color("8ff0e4")
-const GOLD_300 := Color("ffd66d")
-const GOLD_500 := Color("d9b25a")
-const CREAM_100 := Color("faebd5")
-const CREAM_300 := Color("d8cfb8")
-const SAGE_300 := Color("aec8c9")
-const CORAL_300 := Color("ffa084")
-const GREEN_400 := Color("8dd67a")
-const INK_TEXT := Color("182029")
+# --- palette ---
+const UMBER_950 := Color("0d0b0a")
+const UMBER_900 := Color("120f0d")
+const UMBER_850 := Color("171310")
+const UMBER_800 := Color("1d1815")
+const UMBER_750 := Color("241d19")
+const UMBER_700 := Color("2a231e")
+const UMBER_600 := Color("382e27")
+const LINE_500 := Color("5a4d44")
+const LINE_400 := Color("7a6959")
+const MOSS_400 := Color("7f9f86")
+const MOSS_200 := Color("b4cbb3")
+const CLAY_300 := Color("eda883")
+const CLAY_500 := Color("b5694a")
+const BONE_100 := Color("ece2d0")
+const BONE_300 := Color("cfc2ac")
+const ASH_300 := Color("b3a493")
+const RUST_300 := Color("e58a72")
+const GREEN_400 := Color("a3b56c")
+const MADDER_500 := Color("a03a2c")
+const INK_TEXT := Color("14100e")
 # The fight's own colors.
-const EMBER_500 := Color("e0703a")
-const RIFT_500 := Color("7a4fd1")
-const RIFT_300 := Color("b79cf0")
-const SIGIL_300 := Color("a093db")
-const FROST_400 := Color("5fb4c9")
-const BLOOD_500 := Color("b33a3a")
+const EMBER_500 := Color("c5602f")
+const RIFT_500 := Color("7d4a6b")
+const RIFT_300 := Color("c39ab8")
+const SIGIL_300 := Color("b593b4")
+const FROST_400 := Color("8fabb3")
+const BLOOD_500 := Color("a5332c")
 
 # --- what the UI uses them for ---
-const BACKGROUND := NAVY_950
-const PANEL := NAVY_800
-const PANEL_RAISED := NAVY_700
+const BACKGROUND := UMBER_950
+const PANEL := UMBER_800
+const PANEL_RAISED := UMBER_700
 const BORDER := LINE_500
-const TEXT := CREAM_100
-const TEXT_DIM := SAGE_300
-const ACCENT_TEXT := TEAL_200
+const TEXT := BONE_100
+const TEXT_DIM := ASH_300
+const ACCENT_TEXT := MOSS_200
 const EMBER := EMBER_500
 const GOOD := GREEN_400
-const BAD := CORAL_300
+const BAD := RUST_300
 const SHIELD := FROST_400
-const HIGHLIGHT := GOLD_300
+const HIGHLIGHT := CLAY_300
 ## Enemy lines in the fight log (the rift's cold violet).
 const ENEMY_TEXT := RIFT_300
-## The item language's colors (the mock's page 2): charms gold, tactics
-## cream-teal, sigils rift violet.
-const CHARM := GOLD_300
-const TACTIC := TEAL_200
+## The item language's colors: charms clay, tactics moss, sigils mauve.
+const CHARM := CLAY_300
+const TACTIC := MOSS_200
 const SIGIL := SIGIL_300
 
 ## Short status tags for the fight view.
@@ -68,18 +65,19 @@ const BODY_FONT: String = "res://art/fonts/Alegreya-Regular.ttf"
 ## Alegreya has no semibold: its bold stands in.
 const SEMIBOLD_FONT: String = "res://art/fonts/Alegreya-Bold.ttf"
 const BOLD_FONT: String = "res://art/fonts/Alegreya-Bold.ttf"
-const HEADING_FONT: String = "res://art/fonts/Cinzel-Bold.ttf"
+const HEADING_FONT: String = "res://art/fonts/Grenze-SemiBold.woff2"
 ## The game's name on the title.
-const TITLE_FONT: String = "res://art/fonts/Cinzel-Black.ttf"
+const TITLE_FONT: String = "res://art/fonts/Grenze-Bold.woff2"
 ## The old body font, for the few characters the new fonts lack.
 const FALLBACK_FONT: String = "res://art/fonts/WorkSans-Regular.ttf"
 const RADIUS: int = 8
-## The drawn frames: how far in from each side their corners reach, and how
-## far their soft shadow spills past what they frame.
+## The drawn frames: how far in from each side their ragged ends reach, and
+## how far those run out past what they frame.
 const FRAMES: String = "res://art/ui/frames/%s"
-const FRAME_CORNER := Vector2(26, 26)
-const BUTTON_CORNER := Vector2(24, 22)
-const FRAME_SPILL: float = 6.0
+const FRAME_CORNER := Vector2(40, 26)
+const BUTTON_CORNER := Vector2(30, 22)
+const FRAME_SPILL := Vector2(14, 7)
+const BUTTON_SPILL := Vector2(8, 4)
 ## Text at a size below this is drawn SMALL_LIFT bigger, so nothing is too
 ## small to read at 1080p.
 const SMALL: int = 19
@@ -111,7 +109,7 @@ static func make_theme() -> Theme:
 	theme.set_font("bold_font", "RichTextLabel", font(BOLD_FONT))
 	theme.set_stylebox("panel", "PanelContainer", frame("panel_plain", 14, 12))
 	theme.set_stylebox("panel", "Panel", frame("panel_plain", 14, 12))
-	# Buttons: dark boxes with a thin rim; the rim lights on hover.
+	# Buttons: a dark stroke that lightens under the pointer.
 	theme.set_font("font", "Button", font(SEMIBOLD_FONT))
 	theme.set_color("font_color", "Button", TEXT)
 	theme.set_color("font_hover_color", "Button", Color.WHITE)
@@ -140,7 +138,7 @@ static func make_theme() -> Theme:
 	scroll_grabber.set_corner_radius_all(4)
 	theme.set_stylebox("grabber", "VScrollBar", scroll_grabber)
 	theme.set_stylebox("grabber_highlight", "VScrollBar", box(LINE_400, LINE_400, 0))
-	theme.set_stylebox("scroll", "VScrollBar", box(NAVY_850, NAVY_850, 0))
+	theme.set_stylebox("scroll", "VScrollBar", box(UMBER_850, UMBER_850, 0))
 	return theme
 
 
@@ -168,7 +166,7 @@ static func _framed(name: String, across: float, down: float, corner: Vector2) -
 	var drawn: Texture2D = ArtFile.texture(FRAMES % name)
 	var style: StyleBox
 	if drawn == null:
-		style = box(GOLD_300, GOLD_300) if name.begins_with("gold") else box(PANEL, GOLD_500 if name.ends_with("gold") else BORDER)
+		style = box(MADDER_500, MADDER_500) if name.begins_with("gold") else box(PANEL, CLAY_500 if name.ends_with("gold") else BORDER)
 	else:
 		var patch := StyleBoxTexture.new()
 		patch.texture = drawn
@@ -177,7 +175,11 @@ static func _framed(name: String, across: float, down: float, corner: Vector2) -
 		patch.texture_margin_top = corner.y
 		patch.texture_margin_bottom = corner.y
 		if name != "bar" and name != "well":
-			patch.set_expand_margin_all(FRAME_SPILL)
+			var spill: Vector2 = BUTTON_SPILL if corner == BUTTON_CORNER else FRAME_SPILL
+			patch.expand_margin_left = spill.x
+			patch.expand_margin_right = spill.x
+			patch.expand_margin_top = spill.y
+			patch.expand_margin_bottom = spill.y
 		style = patch
 	style.content_margin_left = across
 	style.content_margin_right = across
@@ -192,7 +194,7 @@ static func card_frame(rim: Color, lit: bool = false, across: float = 22.0, down
 	var name: String = "card_line"
 	if rim != LINE_500 and rim != LINE_400:
 		var near: float = INF
-		for each: Array in [["card_gold", GOLD_500], ["card_teal", TEAL_400], ["card_rift", RIFT_300], ["card_ember", EMBER_500]]:
+		for each: Array in [["card_gold", CLAY_500], ["card_teal", MOSS_400], ["card_rift", RIFT_300], ["card_ember", EMBER_500]]:
 			var own: Color = each[1]
 			var off: float = Vector3(own.r - rim.r, own.g - rim.g, own.b - rim.b).length()
 			if off < near:
@@ -259,7 +261,7 @@ static func ornament(width: float = 380.0) -> TextureRect:
 
 ## A label drawn over a scene: outlined and shadowed so it reads anywhere.
 static func over_scene(node: Label, outline: int = 8) -> Label:
-	node.add_theme_color_override("font_outline_color", Color(NAVY_950, 0.92))
+	node.add_theme_color_override("font_outline_color", Color(UMBER_950, 0.92))
 	node.add_theme_constant_override("outline_size", outline)
 	return node
 
@@ -297,7 +299,7 @@ static func line_box(color: Color) -> StyleBoxLine:
 	return style
 
 
-## The primary action's look (the mock's gold button with dark text), e.g.
+## The primary action's look (a stroke of madder red with bone words), e.g.
 ## "Fight", or the tab that's open.
 static func primary(button: Button) -> Button:
 	button.add_theme_stylebox_override("normal", button_frame("gold"))
@@ -305,9 +307,9 @@ static func primary(button: Button) -> Button:
 	button.add_theme_stylebox_override("pressed", button_frame("gold_pressed"))
 	button.add_theme_stylebox_override("hover_pressed", button_frame("gold_hover"))
 	button.add_theme_stylebox_override("disabled", button_frame("gold_disabled"))
-	button.add_theme_color_override("font_disabled_color", Color(INK_TEXT, 0.7))
+	button.add_theme_color_override("font_disabled_color", Color(BONE_100, 0.5))
 	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
-		button.add_theme_color_override(state, INK_TEXT)
+		button.add_theme_color_override(state, Color("fbf3e4"))
 	button.add_theme_font_override("font", font(BOLD_FONT))
 	return button
 
@@ -336,7 +338,7 @@ static func square(button: Button) -> Button:
 ## `icon` (an ItemIcon, say) goes before the text.
 static func chip(text: String, color: Color, filled: bool = true, size: int = 14, icon: Control = null) -> PanelContainer:
 	var holder := PanelContainer.new()
-	var style: StyleBoxFlat = box(NAVY_800 if filled else Color(0, 0, 0, 0), color if filled else Color(LINE_500, 0.8), 1, 4)
+	var style: StyleBoxFlat = box(UMBER_800 if filled else Color(0, 0, 0, 0), color if filled else Color(LINE_500, 0.8), 1, 4)
 	style.content_margin_left = 8
 	style.content_margin_right = 8
 	style.content_margin_top = 2
@@ -382,16 +384,16 @@ class Meter:
 
 	func _draw() -> void:
 		var track := Rect2(Vector2.ZERO, size)
-		draw_rect(track, Color("0b0f18"))
+		draw_rect(track, Color("0b0908"))
 		var usable: float = size.x * (1.0 - lost)
 		draw_rect(Rect2(0, 0, usable * share, size.y), fill)
 		if lost > 0.0:
 			var start: float = usable
-			draw_rect(Rect2(start, 0, size.x - start, size.y), Color("353b49"))
+			draw_rect(Rect2(start, 0, size.x - start, size.y), Color("3a332e"))
 			var x: float = start
 			while x < size.x:
 				var top: float = minf(x + size.y, size.x)
-				draw_line(Vector2(x, size.y), Vector2(top, size.y - (top - x)), Color("4a5161"), 2.0)
+				draw_line(Vector2(x, size.y), Vector2(top, size.y - (top - x)), Color("574d45"), 2.0)
 				x += 8.0
 
 
@@ -411,8 +413,8 @@ static func short_number(value: int) -> String:
 	return str(value)
 
 
-## A heading or a name in Cinzel.
-static func heading(text: String, size: int = 28, color: Color = HIGHLIGHT) -> Label:
+## A heading or a name in Grenze.
+static func heading(text: String, size: int = 28, color: Color = BONE_100) -> Label:
 	var node: Label = label(text, size, color)
 	node.add_theme_font_override("font", font(HEADING_FONT))
 	return node
@@ -449,7 +451,7 @@ static func spaced_bold() -> Font:
 static func plate(child: Control) -> PanelContainer:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(NAVY_900, 0.72)
+	style.bg_color = Color(UMBER_900, 0.72)
 	style.set_corner_radius_all(8)
 	style.content_margin_left = 14.0
 	style.content_margin_right = 14.0

@@ -15,8 +15,8 @@ const KINDS: Array[String] = ["charm", "tactic", "sigil", "gambit", "relic", "up
 const FRAME_OF: Dictionary[String, String] = {"gambit": "graft"}
 ## Each kind's glyph color, from the uploaded icons (gambit: the rose frame's).
 const TINTS: Dictionary[String, Color] = {
-	"charm": Color("ffd66e"), "tactic": Color("f1e6c8"), "sigil": Color("8ff5e8"), "gambit": Color("ffb3c1"),
-	"relic": Color("ffd66e"), "upgrade": Color("ffd66e"), "vow": Color("ffd66e"), "path": Color("8ff5e8"), "bond": Color("ffd66e"),
+	"charm": Color("eda883"), "tactic": Color("f1e6c8"), "sigil": Color("b4cbb3"), "gambit": Color("dba7a7"),
+	"relic": Color("eda883"), "upgrade": Color("eda883"), "vow": Color("eda883"), "path": Color("b4cbb3"), "bond": Color("eda883"),
 }
 ## An upgrade's glyph.
 const UPGRADE_GLYPH: String = "deep_mend"

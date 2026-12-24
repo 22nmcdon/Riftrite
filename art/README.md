@@ -14,7 +14,7 @@ All art. The game is asset-driven: every file follows `docs/plans/art/asset-cont
 | Folder | What it holds |
 | --- | --- |
 | `figures/` | What the arena draws for each unit: `heroes/<hero>/<form>` and `enemies/<enemy>`. |
-| `fonts/` | The game's fonts, each with its license: Cinzel for headings and names, Alegreya for body text, Work Sans as the fallback, and Young Serif. |
+| `fonts/` | The game's fonts, each with its license: Grenze for headings and names, Alegreya for body text, Work Sans as the fallback, and Young Serif. |
 | `look-tests/` | Style tests: the look of the figures, the arena, the map, and the shops, tried before they were built. |
 | `packs/` | Art packs: looks laid over everything here, the top one first. |
 | `ui/` | The screens' art, by where it shows: `arena/`, `backgrounds/`, `camp/`, `items/`, `map/`, `nodes/`, and `shops/`. |

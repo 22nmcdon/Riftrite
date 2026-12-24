@@ -30,7 +30,7 @@ func test_the_game_boots_to_the_title() -> void:
 	var texts: Array[String] = []
 	for node: Node in main.screen.find_children("*", "Label", true, false):
 		texts.append((node as Label).text)
-	assert_has(texts, "Riftrite")
+	assert_has(texts, TitleScreen.GAME)
 	assert_has(texts, TitleScreen.LINE)
 	var buttons: Array[String] = []
 	for node: Node in main.screen.find_children("*", "Button", true, false):

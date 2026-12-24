@@ -12,11 +12,11 @@ extends VBoxContainer
 ## validator); the 2px gaps, the legend, and the hover breakdown back them
 ## up.
 const COLORS: Array[Array] = [
-	[Color("c98500"), Color("3987e5"), Color("d95926"), Color("199e70"), Color("e66767")],
-	[Color("199e70"), Color("3987e5")],
-	[Color("e66767"), Color("3987e5")],
+	[Color("c98f35"), Color("5a84c4"), Color("b04228"), Color("6aa85a"), Color("b0609a")],
+	[Color("6aa85a"), Color("5a84c4")],
+	[Color("b0609a"), Color("5a84c4")],
 ]
-const SURFACE := UiStyle.NAVY_800
+const SURFACE := UiStyle.UMBER_800
 const NAME_WIDTH: float = 150.0
 const BAR_HEIGHT: float = 18.0
 const GAP: float = 2.0

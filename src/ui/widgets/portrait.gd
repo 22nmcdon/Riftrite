@@ -19,7 +19,7 @@ var canvas: Vector2 = FigureArt.CANVAS
 var shown: float = 1.0
 ## Room over the figure's head, as a share of the box's height.
 var headroom: float = 0.06
-var fill: Color = UiStyle.NAVY_600
+var fill: Color = UiStyle.UMBER_600
 var circle: bool = false
 var radius: int = 6
 
@@ -52,7 +52,7 @@ func _draw() -> void:
 	var back: StyleBoxFlat = UiStyle.box(fill, fill, 0, radius)
 	draw_style_box(back, Rect2(Vector2.ZERO, size))
 	if circle:
-		draw_circle(Vector2(size.x * 0.5, size.y * 0.44), minf(size.x, size.y) * 0.36, Color("2f4468"))
+		draw_circle(Vector2(size.x * 0.5, size.y * 0.44), minf(size.x, size.y) * 0.36, UiStyle.UMBER_600)
 	if texture == null:
 		return
 	if is_portrait:

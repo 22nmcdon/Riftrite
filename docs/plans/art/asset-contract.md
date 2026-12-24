@@ -136,7 +136,7 @@ Added for the finished game (`finish-plan.md`, F-1), so the look can be changed 
 | --- | --- |
 | `backgrounds/` | A scene behind each screen: `title`, `draft`, `loadout`, `practice`, `codex`, `route_act1` to `route_act3`, `camp_<place>`, `event_<scene>`, `rift_tear`, `oath`, `won`, `lost`. The title's left third and the lower half of the rest stay quiet, for words |
 | `map/` | `act_map`: seven islands, a day each, where `ActMap.ISLANDS` has them; the right quarter stays clear |
-| `arena/` | `backdrop`; `ground_tile` and `water_tile`, which repeat; `island_frame`, a nine-patch; `props/`, the five rocks |
+| `arena/` | `backdrop`; `ground_tile` and `water_tile`, which repeat; `island_frame`, a nine-patch; `island_edge`, laid over the ground on the same canvas (optional); `props/`, the five rocks |
 | `shops/` | `pedlar_scene` and `magpie_scene`, empty of their keepers, who are `pedlar` and `magpie` |
 | `frames/` | Nine-patches: `panel`, `panel_plain`, `tip`, `well`, `bar`, `card_<color>` and its `_lit`, `button` and `gold` with their states, `toggle_on` and `toggle_off`, `ornament`, `veil`, and the darks `shade_<how>` |
 
@@ -146,6 +146,7 @@ The packs:
 
 | Pack | What it is |
 | --- | --- |
+| `painted` | The painted look (`painted-look.md`), above `riftkit`: oil paintings by `tools/art/easel/`, as stills the game moves (`StillMotion`) |
 | `riftkit` | Every figure and portrait, rendered by `tools/art/studio/` from Kay Lousberg's KayKit characters (CC0) and creatures made in code, in the style guide's ink line and light; and every scene, act map, ground, and frame, from his Dungeon, Hexagon, and Halloween kits (CC0) under painted skies |
 
 ## Open questions

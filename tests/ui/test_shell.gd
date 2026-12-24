@@ -178,7 +178,7 @@ func test_a_veiled_rift_tells_nothing_before_the_fight() -> void:
 func test_the_credits() -> void:
 	var sections: Array[Array] = Credits.read()
 	var names: Array = sections.map(func(section: Array) -> String: return section[0])
-	assert_eq(names, ["Fonts", "Figures", "Icons", "Engine"], "the tools aren't in the game")
+	assert_eq(names, ["Fonts", "Figures", "Paintings", "Icons", "Engine"], "the tools aren't in the game")
 	for section: Array in sections:
 		assert_gt((section[1] as Array).size(), 0)
 		for row: Dictionary in section[1]:

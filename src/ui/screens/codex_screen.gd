@@ -96,7 +96,7 @@ func show_tab(index: int) -> void:
 ## "12 of 40 found", under a tab's cards' heading.
 func _count(kind: String, all: int, word: String) -> void:
 	var found: int = mini((codex.met[kind] as Array).size(), all)
-	_page.add_child(UiStyle.over_scene(UiStyle.label("%d of %d %s" % [found, all, word], 20, UiStyle.CREAM_300), 6))
+	_page.add_child(UiStyle.over_scene(UiStyle.label("%d of %d %s" % [found, all, word], 20, UiStyle.BONE_300), 6))
 
 
 func _grid(columns: int) -> GridContainer:
@@ -126,7 +126,7 @@ func _entry(grid: Container, known: bool, icon: Control, title: String, kind: St
 	if icon != null:
 		icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		if not known:
-			icon.modulate = Color(0.12, 0.15, 0.24)
+			icon.modulate = Color(0.13, 0.11, 0.1)
 		row.add_child(icon)
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -145,22 +145,22 @@ func _fill_runs() -> void:
 	for i: int in run.tiers.size():
 		var won: bool = codex.won_tier >= i
 		var open: bool = codex.open_tier(run) >= i
-		var chip: PanelContainer = UiStyle.chip("%s · %s" % [run.tiers[i].name, "won" if won else ("open" if open else "locked")], UiStyle.GOLD_500 if won else (UiStyle.TEAL_400 if open else UiStyle.LINE_500), won, 17)
+		var chip: PanelContainer = UiStyle.chip("%s · %s" % [run.tiers[i].name, "won" if won else ("open" if open else "locked")], UiStyle.CLAY_500 if won else (UiStyle.MOSS_400 if open else UiStyle.LINE_500), won, 17)
 		chip.tooltip_text = run.tiers[i].text
 		tiers.add_child(chip)
 	_page.add_child(tiers)
 	if codex.runs.is_empty():
-		_page.add_child(UiStyle.over_scene(UiStyle.wrapped("No run has ended yet. Each one is kept here once it does.", 20, UiStyle.CREAM_300), 6))
+		_page.add_child(UiStyle.over_scene(UiStyle.wrapped("No run has ended yet. Each one is kept here once it does.", 20, UiStyle.BONE_300), 6))
 		return
 	var wins: int = codex.runs.filter(func(entry: Dictionary) -> bool: return bool(entry.get("won", false))).size()
-	_page.add_child(UiStyle.over_scene(UiStyle.label("The last %d runs, %d won" % [codex.runs.size(), wins], 20, UiStyle.CREAM_300), 6))
+	_page.add_child(UiStyle.over_scene(UiStyle.label("The last %d runs, %d won" % [codex.runs.size(), wins], 20, UiStyle.BONE_300), 6))
 	for entry: Dictionary in codex.runs:
 		_run_row(entry)
 
 
 func _run_row(entry: Dictionary) -> void:
 	var won: bool = bool(entry.get("won", false))
-	var card: VBoxContainer = _card(_page, UiStyle.GOLD_500 if won else UiStyle.LINE_500)
+	var card: VBoxContainer = _card(_page, UiStyle.CLAY_500 if won else UiStyle.LINE_500)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
 	card.add_child(row)
@@ -218,7 +218,7 @@ func _fill_heroes() -> void:
 			var portrait: Portrait = Portrait.make(FigureArt.key_for(hero_id, true, path.id), Vector2(92, 120), 0.6)
 			portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			if not known:
-				portrait.modulate = Color(0.1, 0.13, 0.22)
+				portrait.modulate = Color(0.11, 0.095, 0.085)
 			box.add_child(portrait)
 			var words := VBoxContainer.new()
 			words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
