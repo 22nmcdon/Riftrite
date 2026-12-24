@@ -8,7 +8,7 @@ MID = "The middle of the picture is dark, quiet and empty."
 # path under ui/: (kind, act, words)
 SCENES = {
     "backgrounds/title": (1, "A vast jagged tear of molten ivory and coral light splits a black storm sky from top to bottom, right of center. Three small cloaked travelers seen from behind stand on a dark broken ridge looking up at it, one in red, one in bone white, one in moss green, rim-lit by the tear. The left third of the picture is empty dark sky, quiet and low in contrast."),
-    "backgrounds/draft": (1, "Inside a dark ruined guild hall at night, tall broken windows with thin coral light through them, long empty table, banners in rags. " + MID),
+    "backgrounds/draft": (1, "In the left third a single flat ledge of pale rock juts out low in the foreground, empty, lit from behind by a tall ember-coral rift in the sky. The right two thirds are one huge quiet near-black rock wall in a few broad dark slabs, almost empty."),
     "backgrounds/loadout": (1, "A worn workbench by candlelight seen from the front, blades, charms and leather straps at its far edges, soot-black wall behind. " + MID),
     "backgrounds/practice": (1, "An old walled training yard at dusk, straw dummies and broken spears at the sides, a thin coral line of light in the clouds. " + MID),
     "backgrounds/codex": (1, "A dark crowded archive, leaning towers of old books and loose pages at both sides, one lamp. " + MID),
@@ -31,6 +31,7 @@ SCENES = {
     "backgrounds/oath": (1, "A black iron altar in a dark hall with a single candle and a red cloth, a broken sword laid across it, shadows of kneeling figures. " + LOW),
     "backgrounds/won": (1, "Dawn breaking warm ivory over black mountains, the tear in the sky closing to a thin seam, three small figures on a ridge from behind. " + LOW),
     "backgrounds/lost": (1, "Three swords stuck in a dark hill under falling ash, a wide red tear open above, nobody left. " + LOW),
+    "map/act_map": (1, "A vast dark gorge seen from high up: a broken road of seven flat pale rock shelves, like huge stepping stones, winds in an S from the lower left foreground, to the right, back to the left, and away to a blazing ember-coral tear in the storm sky at the upper right. The near shelves are large, the far ones small. Black depths between them, rust mist, dark cliffs on both sides."),
     "shops/pedlar_scene": (1, "An old wooden pedlar's cart piled high with bundles, pots and hanging lanterns at night on a muddy road, warm lamplight, at the left of the picture, nobody there. The right half of the picture is dark, quiet and empty."),
     "shops/magpie_scene": (1, "A crooked black stall in a dead tree hung with stolen silver, keys, mirrors and feathers, cold blue-white moonlight, at the left of the picture, nobody there. The right half of the picture is dark, quiet and empty."),
     "arena/backdrop": (1, "Wide view of black broken floating cliffs around an empty dark hollow in the middle, a storm sky of rust and ash, far off at the upper right a jagged tear of molten ivory and coral light in the sky. " + MID),

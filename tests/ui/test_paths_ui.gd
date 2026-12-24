@@ -233,7 +233,7 @@ func test_the_hero_bar_opens_the_panel_and_the_board_doesnt() -> void:
 	screen.choose_path("maren", "trapper", PathDef.Stage.TRANSFORMED)
 	screen.choose_tactic("maren", "hold_ground")
 	var card: HeroBar.Card = screen.hero_bar.cards["maren"]
-	assert_eq([card.path_label.text, card.hp_text.text], ["Trapper", "HP %d / %d" % [screen.session.kit_of("maren").stats.get_stat(UnitStats.Stat.HP), screen.session.kit_of("maren").stats.get_stat(UnitStats.Stat.HP)]])
+	assert_eq([card.path_label.text, card.hp_text.text], ["Trapper", "%d / %d" % [screen.session.kit_of("maren").stats.get_stat(UnitStats.Stat.HP), screen.session.kit_of("maren").stats.get_stat(UnitStats.Stat.HP)]])
 	assert_eq(card.chips.get_child(1).tooltip_text, "Hold your ground", "the tactic's chip names it")
 	assert_eq(card.deed_text.text, "Trapper deed · no fight yet")
 	screen._fight()

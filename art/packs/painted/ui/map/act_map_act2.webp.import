@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://tpabfbk0g2jq"
-path="res://.godot/imported/island_frame_act3.webp-5d0559a80342f4da16eed6bc377ee0c1.ctex"
+uid="uid://7xqbaibpfs0b"
+path="res://.godot/imported/act_map_act2.webp-ce21cc81c10c519ca087ef45307a4ce4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/packs/painted/ui/arena/island_frame_act3.webp"
-dest_files=["res://.godot/imported/island_frame_act3.webp-5d0559a80342f4da16eed6bc377ee0c1.ctex"]
+source_file="res://art/packs/painted/ui/map/act_map_act2.webp"
+dest_files=["res://.godot/imported/act_map_act2.webp-ce21cc81c10c519ca087ef45307a4ce4.ctex"]
 
 [params]
 

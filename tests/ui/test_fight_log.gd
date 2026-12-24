@@ -288,7 +288,7 @@ func test_the_log_and_chart_follow_the_fight() -> void:
 	screen._fight()
 	assert_false(screen.log_popup.visible, "the log is closed at first: the board comes first")
 	assert_false(screen.log_button.button_pressed)
-	assert_true(screen.chart.is_visible_in_tree(), "the chart is always there in a fight")
+	assert_false(screen.chart.is_visible_in_tree(), "and so is the chart")
 	assert_true(screen.log_panel.shown_text().begins_with("[0.00s] Fight begins"))
 	for frame: int in 60 * 5:
 		screen._process(1.0 / 60.0)
@@ -299,16 +299,21 @@ func test_the_log_and_chart_follow_the_fight() -> void:
 	for tab: int in FightTally.TYPES.size():
 		for i: int in 3:
 			assert_eq(screen.tally.bars[tab][i].by_type, whole.bars[tab][i].by_type, "the chart counts the same log")
+	_key(screen, KEY_D)
+	assert_true(screen.chart.is_visible_in_tree(), "D opens the chart")
+	assert_true(screen.chart_button.button_pressed)
+	assert_true(session.chart_open, "remembered in the session")
 	var strips: Array[Node] = U.find_all(screen.chart, FightChart.StackedBar)
 	var top: FightTally.Bar = screen.tally.sorted(FightTally.Tab.DAMAGE)[0]
 	assert_gt(top.total(), 0)
-	assert_eq((strips[0] as FightChart.StackedBar).amounts, top.by_type, "the chart is refreshed as it plays")
+	assert_eq((strips[0] as FightChart.StackedBar).amounts, top.by_type, "the chart shows the fight so far")
+	_key(screen, KEY_D)
+	assert_false(screen.chart.is_visible_in_tree(), "and closes it")
 	_key(screen, KEY_L)
 	assert_true(screen.log_popup.visible, "L opens the log")
 	assert_true(screen.log_button.button_pressed)
 	assert_true(session.log_open, "remembered in the session")
-	assert_lte(screen.log_popup.get_global_rect().end.x, screen.view.to_pixel(screen.view.drawn_rect.position).x + screen.view.get_global_rect().position.x,
-		"the popup keeps off the board")
+	assert_lte(screen.log_popup.get_global_rect().end.x, screen.view.get_global_rect().get_center().x, "the popup keeps to the left")
 	_key(screen, KEY_L)
 	assert_false(screen.log_popup.visible)
 	assert_false(screen.log_button.button_pressed)

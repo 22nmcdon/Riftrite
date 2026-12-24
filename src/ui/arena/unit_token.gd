@@ -70,11 +70,11 @@ const COPY_ALPHA: float = 0.7
 ## (a flier's figure is drawn in the air already).
 const FLIGHT_LIFT: float = 0.35
 ## A figure's canvas height, in hexes.
-const FIGURE_HEXES: float = 2.3
+const FIGURE_HEXES: float = 1.85
 ## How much of the way aside a figure slides each time (part_to).
 const PART_PACE: float = 0.25
 ## The ring under a figure's feet: how much flatter than wide it is.
-const RING_FLAT: float = 0.4
+const RING_FLAT: float = ArenaView.TILT
 ## The smallest circle drawn, the smallest half-width to hover or grab, and
 ## the bars' and text's sizes, in pixels.
 const MIN_BODY_PX: float = 8.0
@@ -471,7 +471,7 @@ func _draw() -> void:
 		var hit: float = 1.0 - clampf((clock - hurt_at) / FLASH, 0.0, 1.0) if in_fight else 0.0
 		# A painting is all lights and darks already: half the flash shows.
 		if sheet == null:
-			hit *= 0.5
+			hit *= 0.28
 		var tint := Color(1.0 + hit * 1.6, 1.0 + hit * 1.4, 1.0 + hit * 1.2)
 		if sheet != null:
 			var shown: Array = shown_frame()
@@ -494,8 +494,8 @@ func _draw() -> void:
 	var font: Font = get_theme_default_font()
 	if in_fight and cast_share >= 0.0:
 		var left: float = feet.x - BAR_WIDTH / 2.0
-		draw_rect(Rect2(left, below, BAR_WIDTH, BAR_HEIGHT * 0.75), BAR_BACK)
-		draw_rect(Rect2(left, below, BAR_WIDTH * cast_share, BAR_HEIGHT * 0.75), CAST)
+		UiStyle.drag(self, Rect2(left, below, BAR_WIDTH, BAR_HEIGHT * 0.75), BAR_BACK)
+		UiStyle.drag(self, Rect2(left, below, BAR_WIDTH * cast_share, BAR_HEIGHT * 0.75), CAST)
 		below += BAR_HEIGHT + 1.0
 	if is_hero() or names_shown:
 		var width: float = font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x
@@ -532,18 +532,18 @@ func _draw_bars(font: Font) -> void:
 	var left: float = feet.x - BAR_WIDTH / 2.0
 	var y: float = feet.y + over_bars_offset().y + 1.0
 	var tall: float = BAR_HEIGHT * (2.0 if mana_share >= 0.0 else 1.0) + (1.0 if mana_share >= 0.0 else 0.0)
-	draw_rect(Rect2(left - 1.5, y - 1.5, BAR_WIDTH + 3.0, tall + 3.0), LINE)
-	draw_rect(Rect2(left, y, BAR_WIDTH, BAR_HEIGHT), BAR_BACK)
-	draw_rect(Rect2(left, y, BAR_WIDTH * clampf(hp_share, 0.0, 1.0), BAR_HEIGHT), HERO_HP if is_hero() else ENEMY_HP)
+	UiStyle.drag(self, Rect2(left - 4.0, y - 2.5, BAR_WIDTH + 8.0, tall + 5.0), LINE)
+	UiStyle.drag(self, Rect2(left, y, BAR_WIDTH, BAR_HEIGHT), BAR_BACK)
+	UiStyle.drag(self, Rect2(left, y, BAR_WIDTH * clampf(hp_share, 0.0, 1.0), BAR_HEIGHT), HERO_HP if is_hero() else ENEMY_HP)
 	if shield_share > 0.0:
 		var start: float = clampf(hp_share, 0.0, 1.0)
 		var shield_width: float = minf(shield_share, 1.0 - start) if start < 1.0 else minf(shield_share, 1.0)
 		var shield_left: float = left + BAR_WIDTH * (start if start < 1.0 else 1.0 - shield_width)
-		draw_rect(Rect2(shield_left, y, BAR_WIDTH * shield_width, BAR_HEIGHT), UiStyle.SHIELD)
+		UiStyle.drag(self, Rect2(shield_left, y, BAR_WIDTH * shield_width, BAR_HEIGHT), UiStyle.SHIELD)
 	if mana_share >= 0.0:
 		var mana_y: float = y + BAR_HEIGHT + 1.0
-		draw_rect(Rect2(left, mana_y, BAR_WIDTH, BAR_HEIGHT), BAR_BACK)
-		draw_rect(Rect2(left, mana_y, BAR_WIDTH * clampf(mana_share, 0.0, 1.0), BAR_HEIGHT), MANA)
+		UiStyle.drag(self, Rect2(left, mana_y, BAR_WIDTH, BAR_HEIGHT), BAR_BACK)
+		UiStyle.drag(self, Rect2(left, mana_y, BAR_WIDTH * clampf(mana_share, 0.0, 1.0), BAR_HEIGHT), MANA)
 	if not status_tags.is_empty():
 		_draw_tags(font, y - 3.0)
 

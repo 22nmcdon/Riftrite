@@ -6,18 +6,19 @@ The pieces screens are built from: the hero bar and panel, popups and hover card
 
 | File | What it is |
 | --- | --- |
-| `act_map.gd` | The act map: the days as islands over the act's map, their fights to click, and the road between them. |
+| `act_map.gd` | The act map: the days as shelves along a road to the tear, today's fights standing on theirs to click, and the road between them. |
 | `enemy_panel.gd` | The side panel for a hovered enemy: its name, archetype, threat line, stats, and a line per ability, in placement or during the fight. |
 | `fight_banners.gd` | A banner over the board for the fight's big moments: a unit entering a phase, the rift starting to collapse, and the end. |
 | `fight_chart.gd` | The fight chart, shown above the log: three tabs, a legend, and a bar per hero, largest first, split into colored types. |
-| `hero_bar.gd` | The hero bar along the bottom of the screen, from the playtester's mock: one card per hero, in heroes.json's order. |
+| `hero_bar.gd` | The team along the painting's edge: each hero's head and shoulders, HP, deed, and slots, across the bottom or down the left side. |
 | `hero_panel.gd` | A hero's panel, laid out and colored after the playtester's mock. |
 | `hero_popup.gd` | A hero's details in a fight, opened by clicking the hero while the fight isn't playing: paused or over. |
 | `hover_card.gd` | The hover popup: a parchment card beside whatever the mouse is over, showing what it is and does. |
 | `item_icon.gd` | The item language: a kind's frame with a glyph drawn on it in the kind's color. |
 | `log_panel.gd` | The combat log beside the board: each LogEntry's line as it happens, with names instead of ids and colored by side. |
 | `pause_menu.gd` | The Escape menu: Resume, How to play, Settings, Abandon the run, back to the title, Quit. |
-| `portrait.gd` | A unit's portrait in a box, as the playtester's mock draws them: on a raised navy box, optionally with a soft circle behind. |
+| `portrait.gd` | A unit's head and shoulders in a box, optionally with a soft circle behind. |
+| `standing_figure.gd` | One figure standing in a painting, large. |
 | `settings_panel.gd` | The settings, a row each, for the title and the Escape menu. |
 | `shop_stage.gd` | A shop's keeper, standing in his scene on the left of the window. |
 | `tactic_picker.gd` | A hero's tactic, in the hero panel's Loadout tab while placing and in the hero popup in a fight: while it can be changed, a button for no tactic and one for each the hero can take; otherwise, the one it took. |

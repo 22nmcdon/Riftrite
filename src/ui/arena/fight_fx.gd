@@ -58,6 +58,9 @@ const ENEMY_AREA := Color(0.88, 0.36, 0.23)
 const HERO_AREA := Color(0.90, 0.82, 0.68)
 ## The collapse tiles' tints: the rift's glow where the ground has crumbled,
 ## and embered cracks on the ring about to go.
+## The size of a hex that words and small rings are measured by, as a share
+## of the real one.
+const WORDS: float = 0.5
 const CRUMBLED := Color(1.0, 1.0, 1.0, 0.95)
 const WARNED := Color(1.0, 0.62, 0.35, 0.9)
 const TARGET_LINE := Color(1, 1, 1, 0.28)
@@ -432,9 +435,10 @@ func _draw() -> void:
 		if holder != null and holder.alive:
 			var ring: Color = _side_color(_player.sim, holder.id)
 			ring.a = 0.45
-			draw_arc(_view.to_pixel_f(_unit_point(holder.id, Vector2(holder.pos))), maxf(holder.radius * _view.scale_px, UnitToken.MIN_BODY_PX) * 1.6, 0.0, TAU, 40, ring, 2.0, true)
+			_ring(self, _view.to_pixel_f(_unit_point(holder.id, Vector2(holder.pos))), maxf(holder.radius * _view.scale_px, UnitToken.MIN_BODY_PX) * 1.6, ring, 2.0)
 	var font: Font = UiStyle.font(UiStyle.BOLD_FONT)
-	var hex: float = _view.hex_px()
+	# Words and rings are sized by less than a hex: hexes are big on the screen.
+	var hex: float = _view.hex_px() * WORDS
 	var stacked: Dictionary[String, int] = {}
 	for fx: Fx in effects:
 		var t: float = clampf((now - fx.start) / float(fx.end - fx.start), 0.0, 1.0)
@@ -463,11 +467,11 @@ func _draw() -> void:
 					continue
 				var color: Color = fx.color
 				color.a = 0.6 * (1.0 - t)
-				draw_arc(_view.to_pixel_f(fx.from), hex * 0.4 * (1.0 + 0.3 * t), 0.0, TAU, 32, color, 3.0, true)
+				_ring(self, _view.to_pixel_f(fx.from), hex * 0.4 * (1.0 + 0.3 * t), color, 3.0)
 			Kind.PULSE:
 				var color: Color = fx.color
 				color.a = (1.0 - t) * _flash()
-				draw_arc(_view.to_pixel_f(fx.from), hex * (0.4 + 0.4 * t), 0.0, TAU, 32, color, 3.0, true)
+				_ring(self, _view.to_pixel_f(fx.from), hex * (0.4 + 0.4 * t), color, 3.0)
 			Kind.POPUP:
 				var base: Vector2 = _view.to_pixel_f(_unit_point(fx.unit_id, fx.from)) + _lift(fx.unit_id, Lift.OVER_BARS)
 				var size: int = int(hex * (0.26 if fx.big else 0.2))
@@ -581,21 +585,30 @@ func _draw_placed(canvas: CanvasItem, sim: CombatSim) -> void:
 		canvas.draw_line(_view.to_pixel_f(Vector2(wall.a)), _view.to_pixel_f(Vector2(wall.b)), color, 6.0, true)
 
 
+## A ring lying on the ground.
+static func _ring(canvas: CanvasItem, center: Vector2, radius: float, color: Color, width: float) -> void:
+	canvas.draw_set_transform(center, 0.0, Vector2(1.0, ArenaView.TILT))
+	canvas.draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, color, width, true)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
 func _draw_shape(canvas: CanvasItem, fx: Fx, fill: Color, line: Color) -> void:
 	var hex: float = HexGrid.HEX
 	match fx.shape:
 		"circle":
 			var center: Vector2 = _view.to_pixel_f(fx.from)
 			var radius: float = fx.size * hex * _view.scale_px
-			canvas.draw_circle(center, radius, fill)
-			canvas.draw_arc(center, radius, 0.0, TAU, 48, line, 2.0, true)
+			canvas.draw_set_transform(center, 0.0, Vector2(1.0, ArenaView.TILT))
+			canvas.draw_circle(Vector2.ZERO, radius, fill)
+			canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+			_ring(canvas, center, radius, line, 2.0)
 		"ring":
 			var center: Vector2 = _view.to_pixel_f(fx.from)
 			var outer: float = (fx.size * hex + HexGrid.HALF_HEX) * _view.scale_px
 			var inner: float = maxf(fx.size * hex - HexGrid.HALF_HEX, 0.0) * _view.scale_px
-			canvas.draw_arc(center, (outer + inner) / 2.0, 0.0, TAU, 48, fill, outer - inner, true)
-			canvas.draw_arc(center, outer, 0.0, TAU, 48, line, 2.0, true)
-			canvas.draw_arc(center, inner, 0.0, TAU, 48, line, 2.0, true)
+			_ring(canvas, center, (outer + inner) / 2.0, fill, outer - inner)
+			_ring(canvas, center, outer, line, 2.0)
+			_ring(canvas, center, inner, line, 2.0)
 		_:
 			var along: Vector2 = (fx.to - fx.from).normalized()
 			var across := Vector2(-along.y, along.x)

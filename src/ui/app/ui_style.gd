@@ -143,6 +143,7 @@ static func make_theme() -> Theme:
 
 
 static var _frames: Dictionary[String, StyleBox] = {}
+static var _drag: Texture2D = null
 
 
 ## A drawn frame (art/ui/frames/) with `across` and `down` pixels of room
@@ -316,6 +317,30 @@ static func primary(button: Button) -> Button:
 	return button
 
 
+## A button that's only its words, over a painting: for what's there to use
+## but never the main thing. A stroke shows behind it under the pointer.
+static func quiet(button: Button) -> Button:
+	button.add_theme_stylebox_override("normal", room_box(14.0, 6.0))
+	button.add_theme_stylebox_override("pressed", button_frame("button", 14.0, 6.0))
+	button.add_theme_stylebox_override("hover", button_frame("button_hover", 14.0, 6.0))
+	button.add_theme_stylebox_override("hover_pressed", button_frame("button_hover", 14.0, 6.0))
+	button.add_theme_stylebox_override("disabled", room_box(14.0, 6.0))
+	button.add_theme_color_override("font_color", BONE_300)
+	button.add_theme_color_override("font_outline_color", Color(UMBER_950, 0.85))
+	button.add_theme_constant_override("outline_size", 5)
+	return button
+
+
+## Nothing drawn, with room round what it holds.
+static func room_box(across: float, down: float) -> StyleBoxEmpty:
+	var style := StyleBoxEmpty.new()
+	style.content_margin_left = across
+	style.content_margin_right = across
+	style.content_margin_top = down
+	style.content_margin_bottom = down
+	return style
+
+
 ## Undoes primary(): back to the theme's button.
 static func plain(button: Button) -> Button:
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
@@ -373,6 +398,19 @@ static func bar(share: float, fill: Color, height: float = 12.0, lost: float = 0
 	return meter
 
 
+## One drag of paint over `rect` on `on`, in `color`: what every bar is made
+## of.
+static func drag(on: CanvasItem, rect: Rect2, color: Color) -> void:
+	if rect.size.x <= 0.5:
+		return
+	if _drag == null:
+		_drag = ArtFile.texture(FRAMES % "drag")
+	if _drag == null:
+		on.draw_rect(rect, color)
+	else:
+		on.draw_texture_rect(_drag, rect, false, color)
+
+
 ## The bar bar() makes.
 class Meter:
 	extends Control
@@ -386,12 +424,12 @@ class Meter:
 
 	func _draw() -> void:
 		var track := Rect2(Vector2.ZERO, size)
-		draw_rect(track, Color("0b0908"))
+		UiStyle.drag(self, track, Color("3b2a23"))
 		var usable: float = size.x * (1.0 - lost)
-		draw_rect(Rect2(0, 0, usable * share, size.y), fill)
+		UiStyle.drag(self, Rect2(0, size.y * 0.08, usable * share, size.y * 0.84), fill)
 		if lost > 0.0:
 			var start: float = usable
-			draw_rect(Rect2(start, 0, size.x - start, size.y), Color("3a332e"))
+			UiStyle.drag(self, Rect2(start, 0, size.x - start, size.y), Color("3a332e"))
 			var x: float = start
 			while x < size.x:
 				var top: float = minf(x + size.y, size.x)

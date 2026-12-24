@@ -135,10 +135,10 @@ Added for the finished game (`finish-plan.md`, F-1), so the look can be changed 
 | Folder | What's in it |
 | --- | --- |
 | `backgrounds/` | A scene behind each screen: `title`, `draft`, `loadout`, `practice`, `codex`, `route_act1` to `route_act3`, `camp_<place>`, `event_<scene>`, `rift_tear`, `oath`, `won`, `lost`. The title's left third and the lower half of the rest stay quiet, for words |
-| `map/` | `act_map`: seven islands, a day each, where `ActMap.ISLANDS` has them; the right quarter stays clear |
-| `arena/` | `backdrop`; `ground_tile` and `water_tile`, which repeat; `island_frame`, a nine-patch; `island_edge`, laid over the ground on the same canvas (optional); `props/`, the five rocks |
+| `map/` | `act_map`: a road of seven shelves winding away to the tear, a day each, where `ActMap.ISLANDS` has them; the left third stays quiet, for words |
+| `arena/` | `stage`: the ground the fight stands on, filling the screen, with the hexes where `ArenaView.SEATS` has them; `backdrop`, the act's view, which the stage is made from and which stands in where there's no stage; `water_tile`, which repeats; `props/`, the five rocks |
 | `shops/` | `pedlar_scene` and `magpie_scene`, empty of their keepers, who are `pedlar` and `magpie` |
-| `frames/` | Nine-patches: `panel`, `panel_plain`, `tip`, `well`, `bar`, `card_<color>` and its `_lit`, `button` and `gold` with their states, `toggle_on` and `toggle_off`, `ornament`, `veil`, and the darks `shade_<how>` |
+| `frames/` | Nine-patches: `panel`, `panel_plain`, `tip`, `well`, `bar`, `card_<color>` and its `_lit`, `button` and `gold` with their states, `toggle_on` and `toggle_off`, `stroke` (and `_lit`, `_under`) under words laid on a picture, `bust_lit`, `drag` (every bar) and `dab` (a stop on the map), which the game colors, `ornament`, `veil`, and the darks `shade_<how>` |
 
 - **A figure's numbers and frames always come from the pack its picture comes from.**
 

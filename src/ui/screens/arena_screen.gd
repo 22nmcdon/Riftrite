@@ -17,16 +17,16 @@ extends UiScreen
 ##     fight chart (and, with the testing tools on, the seed, paths, tactics,
 ##     and deeds in words); Rematch fights the same placement with the next seed, and
 ##     Watch again replays this one. Back returns to the encounter list.
-##   - The layout: the board in the middle of the screen, heroes at the
-##     bottom (ArenaView; phase 5b), with an empty gutter on
-##     its left as wide as the side column on its right, so it stays
-##     centered, and at the screen's full height. The side column holds the
-##     encounter's name and the hint, the enemy panel, the controls, and, in
-##     the fight, the fight chart (section 6).
-##   - The combat log is a popup over the gutter, opened and closed with its
-##     button or L (remembered in the session; closed at first). Clicking a
-##     unit filters the log to it. Banners over the board for a phase, the
-##     collapse.
+##   - The layout (docs/plans/art/painted-look.md, section 5): the painting
+##     fills the screen and the fight stands on its ground (ArenaView's two
+##     layouts). Over it, only what matters now: the fight's name in the top
+##     left corner, the heroes in the painting's near edge, and the one thing
+##     to press in the bottom right. Everything else opens when it's asked
+##     for: an enemy's details beside the fight while it's hovered, the fight
+##     chart ("Damage", or D) and the log (L) with their buttons.
+##   - The combat log opens on the left (remembered in the session; closed at
+##     first). Clicking a unit filters the log to it. Banners over the board
+##     for a phase, the collapse.
 ##   - Unit details (section 7, Decision 3): hovering an enemy fills the side
 ##     panel, at any time (with its numbers now, in a fight); clicking a hero
 ##     while the fight isn't playing (placement, paused, or over) opens its
@@ -49,11 +49,11 @@ signal back_requested
 ## A run's fight is over and Continue was pressed (phase 5): Main records it.
 signal run_fight_done(formation: Dictionary[String, Vector2i], result: FightResult)
 
+## The details' and the log's widths, and the room kept round the screen.
 const SIDE_WIDTH: int = 380
-## The log popup's widest (it reaches past the gutter into the board's
-## margin, but never onto the board: _fit_log_popup).
-const LOG_WIDTH: int = 480
-const FIGHT_HINT: String = "Hover an enemy to read it, or pause and click a hero. Space pauses, 1 to 3 set the speed, S skips, L opens the log."
+const LOG_WIDTH: int = 440
+const EDGE: float = 44.0
+const FIGHT_HINT: String = "Hover an enemy to read it. Pause to read a hero."
 ## The result's panel, over the board.
 const RESULT_WIDTH: float = 760.0
 
@@ -92,20 +92,20 @@ var pause_button: Button
 var speed_buttons: Array[Button] = []
 var target_lines: CheckButton
 ## Pixel art (for testing, docs/plans/art/art-style-guide.md, Question SF):
-## its toggle, under the side column in every mode, and the filter laid over
-## the board and the sky beside it.
+## its toggle, and the filter laid over the painting and the fight.
 var pixel_toggle: CheckButton
 var pixel_filter: PixelFilter
-var _body: MarginContainer
 ## The combo readout (for testing only, phase 5c step 9a; part 7, section
 ## 7): its toggle, what it shows under the chart, and its counts.
 var combo_toggle: CheckButton
 var combo_readout: Label
 var combo: ComboTally
 var log_button: Button
-## The fight chart, in the side column during the fight.
+## The fight chart, in its panel, and what opens it.
 var chart: FightChart
-## The combat log's popup, over the gutter left of the board.
+var chart_panel: PanelContainer
+var chart_button: Button
+## The combat log's popup, on the left.
 var log_popup: PanelContainer
 var log_panel: LogPanel
 var banners: FightBanners
@@ -131,96 +131,51 @@ static func make(practice: PracticeSession, encounter_id: String) -> ArenaScreen
 func build() -> void:
 	shows_backdrop = false
 	add_theme_constant_override("separation", 0)
-	# Above the hero bar: the top bar and the screen, with the hero panel
-	# over both when it's open.
-	var upper := Control.new()
-	upper.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	upper.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(upper)
-	# The rift's sky behind everything above the hero bar (phase 5b).
+	var ground := Control.new()
+	ground.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(ground)
+	# The painting everything stands in.
 	var sky := TextureRect.new()
-	sky.texture = ArenaView.act_art(ArenaView.ART_DIR + "backdrop", encounter.act)
+	sky.texture = ArenaView.act_art(ArenaView.ART_DIR + "stage", encounter.act)
+	if sky.texture == null:
+		sky.texture = ArenaView.act_art(ArenaView.ART_DIR + "backdrop", encounter.act)
 	sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sky.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	upper.add_child(sky)
-	var upper_column := VBoxContainer.new()
-	upper_column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	upper_column.add_theme_constant_override("separation", 0)
-	upper.add_child(upper_column)
-	upper_column.add_child(_build_top_bar())
-	var body := MarginContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	for side: String in ["left", "right", "top", "bottom"]:
-		body.add_theme_constant_override("margin_" + side, 16)
-	upper_column.add_child(body)
-	_body = body
-	pixel_filter = PixelFilter.make()
-	upper.add_child(pixel_filter)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(row)
-	# As wide as the side column, so the board sits in the middle of the
-	# screen; the log pops up over it.
-	var gutter := Control.new()
-	gutter.custom_minimum_size = Vector2(SIDE_WIDTH, 0)
-	gutter.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(gutter)
+	ground.add_child(sky)
 	view = ArenaView.new()
 	view.sky = sky
-	view.custom_minimum_size = Vector2(600, 600)
-	view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	row.add_child(view)
-	# The side column scrolls if it's taller than the room above the hero bar.
-	# On a navy panel, so it reads over the sky.
-	var side_panel := PanelContainer.new()
-	side_panel.add_theme_stylebox_override("panel", UiStyle.frame("panel_plain", 18, 16))
-	row.add_child(side_panel)
-	var side_scroll := ScrollContainer.new()
-	side_scroll.custom_minimum_size = Vector2(SIDE_WIDTH + 12, 0)
-	side_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	side_panel.add_child(side_scroll)
-	var side := VBoxContainer.new()
-	side.custom_minimum_size = Vector2(SIDE_WIDTH, 0)
-	side.add_theme_constant_override("separation", 12)
-	side_scroll.add_child(side)
-	# The name and the hint go at the top of the side column, so the board
-	# has the screen's whole height.
-	side.add_child(UiStyle.heading(encounter.name, 30))
-	hint_label = UiStyle.label(placement_hint(), 17, UiStyle.TEXT_DIM)
-	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	side.add_child(hint_label)
+	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ground.add_child(view)
+	pixel_filter = PixelFilter.make()
+	ground.add_child(pixel_filter)
+	var dusk := TextureRect.new()
+	dusk.texture = ArtFile.texture(UiStyle.FRAMES % "shade_dusk")
+	dusk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dusk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	dusk.stretch_mode = TextureRect.STRETCH_SCALE
+	dusk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ground.add_child(dusk)
+	ground.add_child(_build_title())
+	ground.add_child(_build_purse())
+	ground.add_child(_build_actions())
 	enemy_panel = EnemyPanel.make()
-	_placement_box = VBoxContainer.new()
-	_placement_box.add_theme_constant_override("separation", 12)
-	side.add_child(_placement_box)
-	error_label = UiStyle.label("", 16, UiStyle.BAD)
-	error_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_placement_box.add_child(error_label)
-	fight_button = primary_button("Fight", _fight, SIDE_WIDTH)
-	_placement_box.add_child(fight_button)
-	_fight_box = _build_fight_box()
-	_fight_box.visible = false
-	side.add_child(_fight_box)
-	pixel_toggle = CheckButton.new()
-	pixel_toggle.text = "Pixel art (for testing)"
-	pixel_toggle.toggled.connect(set_pixel_art)
-	pixel_toggle.visible = Settings.testing_tools()
-	side.add_child(pixel_toggle)
-	_back_button = UiStyle.button("Back to the day" if run_session != null else "Back", func() -> void: back_requested.emit())
-	side.add_child(_back_button)
+	enemy_panel.custom_minimum_size.x = SIDE_WIDTH
+	enemy_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	enemy_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	enemy_panel.position += Vector2(-EDGE, 96.0)
+	enemy_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	enemy_panel.z_index = 3
+	ground.add_child(enemy_panel)
+	chart_panel = _build_chart_panel()
+	ground.add_child(chart_panel)
 	result_panel = _build_result()
 	view.add_child(result_panel)
-	# Last, so reading an enemy never moves a button.
-	side.add_child(enemy_panel)
 	log_popup = _build_log_popup()
-	gutter.add_child(log_popup)
-	view.resized.connect(_fit_log_popup)
+	ground.add_child(log_popup)
 	view.resized.connect(_fit_pixels)
-	body.resized.connect(_fit_pixels)
 	banners = FightBanners.make()
 	banners.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	banners.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -243,9 +198,17 @@ func build() -> void:
 	view.hex_clicked.connect(_place_rock)
 	hero_panel = HeroPanel.make(session)
 	hero_panel.z_index = 5
-	upper.add_child(hero_panel)
-	hero_bar = HeroBar.make(session)
-	add_child(hero_bar)
+	hero_bar = HeroBar.make(session, ArenaView.layout == ArenaView.Layout.AWAY)
+	if hero_bar.upright:
+		hero_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+		hero_bar.grow_vertical = Control.GROW_DIRECTION_BOTH
+		hero_bar.position.x += 20.0
+	else:
+		hero_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+		hero_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		hero_bar.position += Vector2(20.0, -10.0)
+	ground.add_child(hero_bar)
+	ground.add_child(hero_panel)
 	hero_bar.card_clicked.connect(open_panel)
 	hero_panel.closed.connect(func() -> void: hero_bar.select(""))
 	# Deferred: choosing rebuilds the panel, buttons and all, so not while
@@ -332,29 +295,73 @@ func current_setup() -> FightSetup:
 	return session.setup(encounter.id, formation, session.seed_value)
 
 
-## The top bar, as in the mock: where you are on the left in gold (here,
-## Practice and the encounter), and the seed on the right.
-func _build_top_bar() -> PanelContainer:
-	var bar := PanelContainer.new()
-	bar.add_theme_stylebox_override("panel", UiStyle.frame("bar", 38, 10))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 28)
-	bar.add_child(row)
-	if run_session != null:
-		RunDayScreen.fill_top_bar(row, run_session, encounter.name)
-	else:
-		row.add_child(UiStyle.heading("Practice", 34, UiStyle.HIGHLIGHT))
-		var where: Label = UiStyle.label("Act %d · %s" % [encounter.act, encounter.name], 20, UiStyle.TEXT_DIM)
-		where.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(where)
-		var gap := Control.new()
-		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(gap)
-	seed_label = UiStyle.label("", 18, UiStyle.TEXT_DIM)
+## Where you are, in the top left corner: the fight's name, the day under
+## it, and while placing what it tests.
+func _build_title() -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.position = Vector2(EDGE, 26.0)
+	column.custom_minimum_size = Vector2(560, 0)
+	column.add_theme_constant_override("separation", 2)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(UiStyle.over_scene(UiStyle.heading(encounter.name, 46), 6))
+	var where: String = "Practice · Act %d" % encounter.act if run_session == null else RunDayScreen.when(run_session)
+	column.add_child(UiStyle.over_scene(UiStyle.label(where, 20, UiStyle.BONE_300), 6))
+	hint_label = UiStyle.over_scene(UiStyle.label(placement_hint(), 18, UiStyle.BONE_300), 6)
+	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(hint_label)
+	seed_label = UiStyle.over_scene(UiStyle.label("", 16, UiStyle.TEXT_DIM), 6)
 	seed_label.visible = Settings.testing_tools()
-	seed_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(seed_label)
-	return bar
+	column.add_child(seed_label)
+	pixel_toggle = CheckButton.new()
+	pixel_toggle.text = "Pixel art (for testing)"
+	pixel_toggle.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	pixel_toggle.toggled.connect(set_pixel_art)
+	pixel_toggle.visible = Settings.testing_tools()
+	column.add_child(pixel_toggle)
+	return column
+
+
+## What the run carries, in the top right corner.
+func _build_purse() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	row.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	row.position += Vector2(-EDGE, 34.0)
+	if run_session != null:
+		RunDayScreen.fill_purse(row, run_session)
+	return row
+
+
+## What to press, in the bottom right corner: Fight while placing, then the
+## fight's controls.
+func _build_actions() -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	column.alignment = BoxContainer.ALIGNMENT_END
+	column.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	column.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	column.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	column.position += Vector2(-EDGE, -34.0)
+	_placement_box = VBoxContainer.new()
+	_placement_box.add_theme_constant_override("separation", 12)
+	column.add_child(_placement_box)
+	error_label = UiStyle.over_scene(UiStyle.label("", 17, UiStyle.BAD), 6)
+	error_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_placement_box.add_child(error_label)
+	fight_button = primary_button("Fight", _fight, 300)
+	fight_button.custom_minimum_size.y = 76
+	fight_button.add_theme_font_override("font", UiStyle.font(UiStyle.HEADING_FONT))
+	fight_button.add_theme_font_size_override("font_size", 34)
+	fight_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_placement_box.add_child(fight_button)
+	_fight_box = _build_fight_box()
+	_fight_box.visible = false
+	column.add_child(_fight_box)
+	_back_button = UiStyle.quiet(UiStyle.button("Back to the day" if run_session != null else "Back", func() -> void: back_requested.emit()))
+	_back_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	column.add_child(_back_button)
+	return column
 
 
 ## Opens a hero's panel from its card in the hero bar (clicking it again
@@ -533,54 +540,79 @@ func _fight() -> void:
 
 func _build_fight_box() -> VBoxContainer:
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	clock_label = UiStyle.label("0.0s", 28, UiStyle.TEXT)
+	box.add_theme_constant_override("separation", 4)
+	clock_label = UiStyle.over_scene(UiStyle.heading("0.0s", 40), 6)
+	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	box.add_child(clock_label)
 	_controls_box = VBoxContainer.new()
-	_controls_box.add_theme_constant_override("separation", 10)
+	_controls_box.add_theme_constant_override("separation", 4)
 	box.add_child(_controls_box)
 	var speeds := HBoxContainer.new()
-	speeds.add_theme_constant_override("separation", 6)
+	speeds.alignment = BoxContainer.ALIGNMENT_END
+	speeds.add_theme_constant_override("separation", 2)
 	_controls_box.add_child(speeds)
-	pause_button = UiStyle.button("Pause", toggle_pause)
+	pause_button = UiStyle.quiet(UiStyle.button("Pause", toggle_pause))
 	speeds.add_child(pause_button)
 	for speed: float in FightPlayer.SPEEDS:
-		var button: Button = UiStyle.button(speed_text(speed), set_speed.bind(speed))
+		var button: Button = UiStyle.quiet(UiStyle.button(speed_text(speed), set_speed.bind(speed)))
 		button.toggle_mode = true
 		speed_buttons.append(button)
 		speeds.add_child(button)
-	var jumps := HBoxContainer.new()
-	jumps.add_theme_constant_override("separation", 6)
-	_controls_box.add_child(jumps)
-	jumps.add_child(UiStyle.button("Skip to end", skip))
-	jumps.add_child(UiStyle.button("Restart", restart))
+	speeds.add_child(UiStyle.quiet(UiStyle.button("Skip", skip)))
+	var more := HBoxContainer.new()
+	more.alignment = BoxContainer.ALIGNMENT_END
+	more.add_theme_constant_override("separation", 2)
+	box.add_child(more)
+	chart_button = UiStyle.quiet(UiStyle.button("Damage", func() -> void: pass))
+	chart_button.toggle_mode = true
+	chart_button.tooltip_text = "Who did what (D)"
+	chart_button.toggled.connect(set_chart_open)
+	more.add_child(chart_button)
+	log_button = UiStyle.quiet(UiStyle.button("Log", func() -> void: pass))
+	log_button.toggle_mode = true
+	log_button.tooltip_text = "Everything that happened (L)"
+	log_button.toggled.connect(set_log_open)
+	more.add_child(log_button)
+	more.add_child(UiStyle.quiet(UiStyle.button("Restart", restart)))
+	_place_again = UiStyle.quiet(UiStyle.button("Place again", place_again))
+	_place_again.visible = run_session == null
+	more.add_child(_place_again)
+	return box
+
+
+## The fight chart, over the painting's right side when it's asked for, with
+## the testing tools under it.
+func _build_chart_panel() -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UiStyle.frame("panel_plain", 22, 16))
+	panel.custom_minimum_size = Vector2(SIDE_WIDTH + 44, 0)
+	# Over the buttons, clear of an enemy's details at the top.
+	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	panel.position += Vector2(-EDGE, -236.0)
+	panel.z_index = 3
+	panel.visible = false
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	panel.add_child(column)
+	chart = FightChart.make(null)
+	column.add_child(chart)
 	target_lines = CheckButton.new()
 	target_lines.text = "Target lines (for testing)"
 	target_lines.toggled.connect(func(on: bool) -> void: view.fx.all_targets = on)
 	target_lines.visible = Settings.testing_tools()
-	_controls_box.add_child(target_lines)
+	column.add_child(target_lines)
 	combo_toggle = CheckButton.new()
 	combo_toggle.text = "Combo readout (for testing)"
 	combo_toggle.toggled.connect(set_combo_readout)
 	combo_toggle.visible = Settings.testing_tools()
-	_controls_box.add_child(combo_toggle)
-	chart = FightChart.make(null)
-	_controls_box.add_child(chart)
+	column.add_child(combo_toggle)
 	combo_readout = UiStyle.label("", 14, UiStyle.TEXT_DIM)
 	combo_readout.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	combo_readout.visible = false
-	_controls_box.add_child(combo_readout)
-	var more := HBoxContainer.new()
-	more.add_theme_constant_override("separation", 6)
-	box.add_child(more)
-	log_button = UiStyle.button("Combat log (L)", func() -> void: pass)
-	log_button.toggle_mode = true
-	log_button.toggled.connect(set_log_open)
-	more.add_child(log_button)
-	_place_again = UiStyle.button("Place again", place_again)
-	_place_again.visible = run_session == null
-	more.add_child(_place_again)
-	return box
+	column.add_child(combo_readout)
+	return panel
 
 
 ## The result, over the middle of the board: the outcome, each hero as it came
@@ -672,13 +704,15 @@ func _fill_result_heroes() -> void:
 				column.add_child(gained)
 
 
-## The combat log's popup: the log, and a button that closes it. It fills
-## the gutter's height.
+## The combat log's popup: the log, and a button that closes it.
 func _build_log_popup() -> PanelContainer:
 	var popup := PanelContainer.new()
 	popup.add_theme_stylebox_override("panel", UiStyle.frame("panel_plain", 14, 12))
 	popup.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	popup.offset_right = LOG_WIDTH
+	popup.offset_left = 24.0
+	popup.offset_right = 24.0 + LOG_WIDTH
+	popup.offset_top = 150.0
+	popup.offset_bottom = -210.0
 	popup.z_index = 4
 	popup.visible = false
 	var column := VBoxContainer.new()
@@ -711,6 +745,7 @@ func start_fight(fight_setup: FightSetup) -> void:
 	_back_button.visible = run_session == null
 	set_log_open(session.log_open)
 	_begin()
+	set_chart_open(session.chart_open)
 	_refresh_controls()
 	set_process(true)
 	tip.emit("fight")
@@ -777,14 +812,12 @@ func set_pixel_art(on: bool) -> void:
 	_fit_pixels()
 
 
-## Lays the pixel filter over the board and the sky to its left, from under
-## the top bar to over the hero bar; the side column stays sharp.
+## Lays the pixel filter over the painting and the fight; the words over
+## them stay sharp.
 func _fit_pixels() -> void:
 	if pixel_filter == null or not pixel_filter.visible:
 		return
-	var left: float = _body.global_position.x
-	var right: float = view.global_position.x + view.size.x + 8.0
-	pixel_filter.cover(Rect2(left, _body.global_position.y, right - left, _body.size.y))
+	pixel_filter.cover(view.get_global_rect())
 
 
 ## Shows or hides the combo readout (for testing): the engines under the
@@ -849,15 +882,15 @@ func set_log_open(open: bool) -> void:
 	session.log_open = open
 	log_popup.visible = open and player != null
 	log_button.set_pressed_no_signal(open)
-	_fit_log_popup()
 
 
-## As wide as LOG_WIDTH, or as the room left of the board if that's less
-## (never narrower than the gutter).
-func _fit_log_popup() -> void:
-	var gutter: Control = log_popup.get_parent() as Control
-	var board_left: float = view.position.x - gutter.position.x + view.to_pixel(view.drawn_rect.position).x
-	log_popup.offset_right = clampf(board_left - 8.0, gutter.size.x, LOG_WIDTH)
+## Opens or closes the fight chart (remembered in the session).
+func set_chart_open(open: bool) -> void:
+	session.chart_open = open
+	chart_panel.visible = open and player != null and not player.finished()
+	chart_button.set_pressed_no_signal(open)
+	if chart_panel.visible:
+		chart.refresh()
 
 
 func toggle_pause() -> void:
@@ -914,6 +947,7 @@ func place_again() -> void:
 	result_panel.visible = false
 	_placement_box.visible = true
 	log_popup.visible = false
+	chart_panel.visible = false
 	banners.clear()
 	hero_popup.close()
 	hero_panel.close()
@@ -942,6 +976,10 @@ func _on_frame() -> void:
 	_controls_box.visible = not player.finished()
 	result_box.visible = player.finished()
 	result_panel.visible = player.finished()
+	hero_bar.visible = not player.finished()
+	_fight_box.visible = not player.finished()
+	if player.finished():
+		chart_panel.visible = false
 	if player.finished() and not _result_shown:
 		_show_result()
 
@@ -1027,6 +1065,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			target_lines.button_pressed = not target_lines.button_pressed
 		KEY_L:
 			set_log_open(not log_popup.visible)
+		KEY_D:
+			set_chart_open(not chart_panel.visible)
 		_:
 			return
 	get_viewport().set_input_as_handled()

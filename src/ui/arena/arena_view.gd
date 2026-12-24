@@ -4,21 +4,20 @@ extends Control
 ## 2): one view for placement and the fight. It maps the sim's plane to
 ## pixels, draws the board, and keeps a token per unit. It only reads the
 ## setup or the fight; it never changes them.
-##   - The board fits the view, centered, `MARGIN` pixels in, with the
-##     heroes at the bottom and the enemies at the top
-##     (docs/plans/phases/rebuild-phase5b-art.md, Decision 1). The plane's x (the
-##     columns) grows to the right and its y (the sim's rows; row 0 is the
-##     heroes' back row) grows up the screen, so the sim's flat-top hexes
-##     are drawn flat-top. A hex's corners reach past the plane's edge at
-##     the columns' ends, so the drawn area is that much wider than the
-##     plane (`drawn_rect`), and room is kept over it for the top row's
-##     figures and bars (`TOP_ROOM_HEXES`).
-##   - The board stands on the floating island (the uploaded art,
-##     docs/plans/phases/rebuild-phase5b-art.md, section 3): the island's frame
-##     around it, its ground tiled under the hexes, and thin pale hex lines.
-##     Placement mode tints the zones (yours gold, theirs red); fight mode
-##     leaves the ground bare, since distances still count in hexes.
-##   - The island, the ground, and the hexes are drawn with `_draw()`; units
+##   - The board lies on the ground of the painting behind it (its stage),
+##     seen from a little above: what's deep on the plane is drawn TILT as
+##     tall. It sits in `SEATS`' part of the 1920 by 1080 picture, wherever
+##     that lands in the view. Two layouts (docs/plans/art/painted-look.md):
+##     ACROSS has the heroes on the left and the enemies on the right (the
+##     plane's y, the sim's rows, grows to the right, and its columns come
+##     toward the viewer); AWAY has the heroes near and the enemies far (its
+##     columns go across and its rows away). A hex's corners reach past the
+##     plane's edge at the columns' ends, so the drawn area is that much
+##     wider than the plane (`drawn_rect`).
+##   - The ground is the stage's own, painted (ui/arena/stage), so nothing's
+##     drawn under the fight. While placing, faint hexes show where heroes
+##     can stand, and a wash of red where the enemies are.
+##   - The hexes, the water, and the void are drawn with `_draw()`; units
 ##     are `UnitToken` nodes, each a figure standing on its point, and rocks
 ##     are `RockProp` nodes, each a ruin picked by its hex (`prop_for`), all
 ##     drawn in order down the screen so the nearer stand in front
@@ -37,7 +36,7 @@ extends Control
 ##   - Shallow water (phase 8 part 3): its hexes are drawn on the ground,
 ##     from the setup while placing and from the fight's water each frame
 ##     (it can change), and a unit standing on it shows a ripple.
-##   - Each act has its own ground, island, ruins, and sky (`act_art`:
+##   - Each act has its own stage and ruins (`act_art`:
 ##     "<name>_act2" where it's drawn, else the act before's).
 ##   - The void (phase 8 part 3): its hexes are open sky between the
 ##     islands (the screen's own sky, `sky`, seen through them), with the
@@ -65,16 +64,19 @@ signal ground_clicked
 signal hex_clicked(hex: Vector2i)
 
 enum Mode { PLACEMENT, FIGHT }
+enum Layout { ACROSS, AWAY }
 
-const MARGIN: float = 12.0
-## Extra room over the board, in hexes, for the top row's figures and bars.
-const TOP_ROOM_HEXES: float = 1.35
+## How much of its depth the ground keeps, seen from a little above.
+const TILT: float = 0.44
+## The stage's picture, and where the board lies on it in each layout.
+const STAGE := Vector2(1920, 1080)
+const SEATS: Array[Rect2] = [Rect2(235, 362, 1450, 545), Rect2(360, 340, 1200, 570)]
 ## Figures drawn apart in a melee (_part_figures): how close their feet are
 ## down the screen (hexes), how much of their widths they keep between them,
 ## the farthest one's drawn from its point (hexes), and how often it's tried.
-const PART_DEPTH: float = 0.75
-const PART_SHARE: float = 0.36
-const PART_MOST: float = 0.6
+const PART_DEPTH: float = 0.34
+const PART_SHARE: float = 0.34
+const PART_MOST: float = 0.45
 const PART_PASSES: int = 3
 ## A flat-top hex's corner radius on the plane: rows are HEX apart, so the
 ## corners are HEX / sqrt(3) from the center.
@@ -82,17 +84,14 @@ const HEX_CORNER: float = HexGrid.HEX / 1.7320508
 ## Placement's tints over the ground: your side gold, the middle row
 ## plain, theirs red.
 const ZONE_FILLS: Array[Color] = [Color(0.93, 0.88, 0.76, 0.16), Color(0, 0, 0, 0), Color(0.85, 0.3, 0.25, 0.16)]
-const HEX_LINE := Color(0.95, 0.9, 0.8, 0.34)
-const FIGHT_HEX_LINE := Color(0.95, 0.9, 0.8, 0.14)
+## How much of itself a hex shows while placing, so they read as marks on
+## the ground and not a grid.
+const HEX_INSET: float = 0.86
 ## The arena's art (art/ui/arena/).
 const ART_DIR: String = "res://art/ui/arena/"
 const PROPS: Array[String] = ["broken_column", "fallen_capital", "headless_statue", "rift_altar", "rift_crystal"]
-## The island frame's canvas, and the square inside it the board covers.
-const FRAME_SIZE := Vector2(1400, 1700)
-const FRAME_INNER := Rect2(150, 120, 1100, 1100)
-## How many hexes one ground tile (or collapse tile) spans.
 const PROPS_DIR: String = ART_DIR + "props/%s"
-const GROUND_TILE_HEXES: float = 2.5
+## How many hexes one collapse tile spans.
 const COLLAPSE_TILE_HEXES: float = 1.25
 const FLASH := Color(0.84, 0.35, 0.31, 0.7)
 ## How long a refused hex flashes, in seconds.
@@ -119,6 +118,9 @@ const CLIFF_HEXES: float = 0.34
 const CLIFFS: Array[Color] = [Color("8c7450"), Color("5c7460"), Color("665679")]
 ## A bridge warned before it breaks (8c-5c).
 const WARNED_BRIDGE := Color(0.9, 0.35, 0.3, 0.45)
+
+## Which way the fight's laid out (every arena's).
+static var layout: Layout = Layout.ACROSS
 
 var mode: Mode = Mode.PLACEMENT
 var grid: HexGrid
@@ -472,25 +474,38 @@ static func label_for(kit: UnitDef, content: ContentDb) -> String:
 
 # --- the plane and the screen ------------------------------------------------------
 
-## Where a point on the plane is drawn (its x across, its y up).
+## Where a point on the plane is drawn.
 func to_pixel(point: Vector2i) -> Vector2:
 	return to_pixel_f(Vector2(point))
 
 
 ## to_pixel for a point between whole units (a unit drawn mid-step).
 func to_pixel_f(point: Vector2) -> Vector2:
-	return _origin + Vector2(point.x - drawn_rect.position.x, drawn_rect.end.y - point.y) * scale_px
+	if layout == Layout.ACROSS:
+		return _origin + Vector2(point.y - drawn_rect.position.y, (point.x - drawn_rect.position.x) * TILT) * scale_px
+	return _origin + Vector2(point.x - drawn_rect.position.x, (drawn_rect.end.y - point.y) * TILT) * scale_px
 
 
 ## The point on the plane under a pixel (rounded to a whole unit).
 func to_plane(pixel: Vector2) -> Vector2i:
-	var along: Vector2 = (pixel - _origin) / scale_px
+	var along: Vector2 = (pixel - _origin) / scale_px / Vector2(1.0, TILT)
+	if layout == Layout.ACROSS:
+		return Vector2i(roundi(along.y) + drawn_rect.position.x, roundi(along.x) + drawn_rect.position.y)
 	return Vector2i(roundi(along.x) + drawn_rect.position.x, drawn_rect.end.y - roundi(along.y))
 
 
 ## Where a rect on the plane is drawn.
 func rect_to_pixels(rect: Rect2i) -> Rect2:
-	return Rect2(to_pixel(Vector2i(rect.position.x, rect.end.y)), Vector2(rect.size) * scale_px)
+	var a: Vector2 = to_pixel(rect.position)
+	return Rect2(a, to_pixel(rect.end) - a).abs()
+
+
+## Where the board lies: its part of the stage's picture, where that covers
+## the view.
+func seat() -> Rect2:
+	var grown: float = maxf(size.x / STAGE.x, size.y / STAGE.y)
+	var corner: Vector2 = (size - STAGE * grown) / 2.0
+	return Rect2(corner + SEATS[layout].position * grown, SEATS[layout].size * grown)
 
 
 ## The hex under a pixel, or (-1, -1) off the board.
@@ -594,15 +609,13 @@ func _notification(what: int) -> void:
 func _layout() -> void:
 	if grid == null:
 		return
-	var room: Vector2 = size - Vector2(MARGIN, MARGIN) * 2.0
-	# Across the screen: the plane's columns; up it: its rows, and the room
-	# over them.
-	var wide: float = drawn_rect.size.x
-	var tall: float = drawn_rect.size.y + TOP_ROOM_HEXES * HexGrid.HEX
-	scale_px = maxf(minf(room.x / wide, room.y / tall), 0.001)
-	# _origin is where the drawn area's top-left corner (its first column's
-	# edge, its last row's) lands.
-	_origin = (size - Vector2(wide, tall) * scale_px) / 2.0 + Vector2(0.0, TOP_ROOM_HEXES * HexGrid.HEX * scale_px)
+	var room: Rect2 = seat()
+	var flat := Vector2(drawn_rect.size.x, drawn_rect.size.y * TILT)
+	if layout == Layout.ACROSS:
+		flat = Vector2(drawn_rect.size.y, drawn_rect.size.x * TILT)
+	scale_px = maxf(minf(room.size.x / flat.x, room.size.y / flat.y), 0.001)
+	# _origin is the drawn area's top-left corner on the screen.
+	_origin = room.get_center() - flat * scale_px / 2.0
 	for unit_token: UnitToken in tokens:
 		unit_token.place(self)
 	for prop: RockProp in rock_props:
@@ -616,13 +629,6 @@ func _layout() -> void:
 func _draw() -> void:
 	if grid == null:
 		return
-	var board_px: Rect2 = rect_to_pixels(drawn_rect)
-	draw_texture_rect(act_art(ART_DIR + "island_frame", act), frame_rect(), false)
-	draw_tiled(self, act_art(ART_DIR + "ground_tile", act), board_px, GROUND_TILE_HEXES * hex_px())
-	# Strokes over the ground's edges, where a pack paints them.
-	var edge: Texture2D = act_art(ART_DIR + "island_edge", act)
-	if edge != null:
-		draw_texture_rect(edge, frame_rect(), false)
 	_draw_water()
 	_draw_void()
 	for hex: Vector2i in warned_bridges:
@@ -632,12 +638,11 @@ func _draw() -> void:
 		var row: int = grid.row_of(index)
 		if not void_hexes.is_empty() and void_hexes.has(Vector2i(col, row)):
 			continue
-		var corners: PackedVector2Array = hex_corners(grid.center(col, row))
-		if mode == Mode.PLACEMENT and ZONE_FILLS[grid.zone(row)].a > 0.0:
+		if mode == Mode.FIGHT:
+			continue
+		var corners: PackedVector2Array = hex_corners(grid.center(col, row), HEX_INSET)
+		if ZONE_FILLS[grid.zone(row)].a > 0.0:
 			draw_colored_polygon(corners, ZONE_FILLS[grid.zone(row)])
-		var outline: PackedVector2Array = corners.duplicate()
-		outline.append(corners[0])
-		draw_polyline(outline, HEX_LINE if mode == Mode.PLACEMENT else FIGHT_HEX_LINE, 1.5, true)
 	if flashing.x >= 0:
 		var flash := FLASH
 		flash.a *= clampf(_flash_left / FLASH_SECONDS, 0.0, 1.0)
@@ -675,7 +680,7 @@ func _draw_water() -> void:
 			continue
 		var uvs := PackedVector2Array()
 		for corner: Vector2 in pool:
-			uvs.append((corner - _origin) / (WATER_TILE_HEXES * hex_px()) + drift)
+			uvs.append((corner - _origin) / Vector2(1.0, TILT) / (WATER_TILE_HEXES * hex_px()) + drift)
 		draw_colored_polygon(_grown(pool), WATER_TINT, uvs, tile)
 	var wide: float = maxf(hex_px() * 0.03, 1.5)
 	for hex: Vector2i in water:
@@ -685,8 +690,8 @@ func _draw_water() -> void:
 				continue
 			var a: Vector2 = pool[i]
 			var b: Vector2 = pool[(i + 1) % 6]
-			if i in [0, 1, 2]:
-				# The bank above it, in shade.
+			if _is_far_side(pool, i):
+				# The bank behind it, in shade.
 				var down := Vector2(0.0, wide * 2.4)
 				draw_colored_polygon(PackedVector2Array([a, b, b + down, a + down]), WATER_BANK)
 			draw_line(a, b, WATER_EDGE, wide, true)
@@ -701,18 +706,15 @@ func _draw_void() -> void:
 		_draw_sky(hex_corners(grid.center(hex.x, hex.y)))
 	for hex: Vector2i in void_hexes:
 		var hole: PackedVector2Array = hex_corners(grid.center(hex.x, hex.y))
-		for i: int in [0, 2, 1]:
+		for i: int in 6:
 			var beyond: Vector2i = _neighbor(hex, i)
-			if beyond.x < 0 or void_hexes.has(beyond):
+			if beyond.x < 0 or void_hexes.has(beyond) or not _is_far_side(hole, i):
 				continue
-			# Two facets a side, lit from the left.
+			# The rock under the ground behind it, one slab a side.
 			var a: Vector2 = hole[i]
-			var b: Vector2 = hole[i + 1]
-			var middle: Vector2 = (a + b) / 2.0
-			var under: Array[Vector2] = [_inside(a + deep * (0.55 if i == 2 else 0.72), hole), middle + deep * (1.0 if i == 1 else 0.88), _inside(b + deep * (0.55 if i == 0 else 0.72), hole)]
-			draw_colored_polygon(PackedVector2Array([a, middle, under[1], under[0]]), rock.darkened(0.30))
-			draw_colored_polygon(PackedVector2Array([middle, b, under[2], under[1]]), rock.darkened(0.12))
-			draw_polyline(PackedVector2Array(under), VOID_EDGE, line * 0.8, true)
+			var b: Vector2 = hole[(i + 1) % 6]
+			for slab: PackedVector2Array in Geometry2D.intersect_polygons(PackedVector2Array([a, b, b + deep, a + deep]), hole):
+				draw_colored_polygon(slab, rock.darkened(0.12 if a.x > b.x else 0.30))
 	for hex: Vector2i in void_hexes:
 		var hole: PackedVector2Array = hex_corners(grid.center(hex.x, hex.y))
 		for i: int in 6:
@@ -729,13 +731,10 @@ static func _grown(hex: PackedVector2Array) -> PackedVector2Array:
 	return bigger
 
 
-## `at`, moved sideways into the hex if it's past its slanted sides.
-func _inside(at: Vector2, hex: PackedVector2Array) -> Vector2:
-	var middle: Vector2 = (hex[0] + hex[3]) / 2.0
-	var half: float = (hex[0].x - hex[3].x) / 2.0
-	var tall: float = absf(hex[1].y - hex[4].y) / 2.0
-	var room: float = half * (1.0 - 0.5 * clampf(absf(at.y - middle.y) / tall, 0.0, 1.0))
-	return Vector2(clampf(at.x, middle.x - room, middle.x + room), at.y)
+## Whether a hex's side `i` (corner i to the next) is on its far side, up
+## the screen.
+static func _is_far_side(hex: PackedVector2Array, i: int) -> bool:
+	return hex[i].y + hex[(i + 1) % 6].y < hex[0].y + hex[3].y - 0.5
 
 
 ## The sky behind the view, seen through `hole`.
@@ -753,29 +752,20 @@ func _draw_sky(hole: PackedVector2Array) -> void:
 	draw_colored_polygon(_grown(hole), Color.WHITE, uvs, sky.texture)
 
 
-## Where the island frame is drawn: stretched so its inner square covers the
-## board's drawn area (the island's underside hangs below, behind the hero
-## bar).
-func frame_rect() -> Rect2:
-	var board_px: Rect2 = rect_to_pixels(drawn_rect)
-	var stretch: Vector2 = board_px.size / FRAME_INNER.size
-	return Rect2(board_px.position - FRAME_INNER.position * stretch, FRAME_SIZE * stretch)
-
-
 ## Tiles `texture` over `rect` at `tile_px` pixels a tile, lined up with the
 ## board's top-left corner so neighboring rects' tiles meet.
 func draw_tiled(canvas: CanvasItem, texture: Texture2D, rect: Rect2, tile_px: float, modulate_color: Color = Color.WHITE) -> void:
 	if rect.size.x <= 0.0 or rect.size.y <= 0.0 or tile_px <= 0.0:
 		return
-	var per_px: Vector2 = texture.get_size() / tile_px
+	var per_px: Vector2 = texture.get_size() / tile_px / Vector2(1.0, TILT)
 	var from: Vector2 = (rect.position - rect_to_pixels(drawn_rect).position) * per_px
 	canvas.draw_texture_rect_region(texture, rect, Rect2(from, rect.size * per_px), modulate_color)
 
 
-## A hex's six corners in pixels (flat-top, on the plane and the screen).
-func hex_corners(center: Vector2i) -> PackedVector2Array:
+## A hex's six corners in pixels, `share` of the way out.
+func hex_corners(center: Vector2i, share: float = 1.0) -> PackedVector2Array:
 	var corners := PackedVector2Array()
 	for i: int in 6:
 		var angle: float = i * TAU / 6.0
-		corners.append(to_pixel_f(Vector2(center) + Vector2(cos(angle), sin(angle)) * HEX_CORNER))
+		corners.append(to_pixel_f(Vector2(center) + Vector2(cos(angle), sin(angle)) * HEX_CORNER * share))
 	return corners

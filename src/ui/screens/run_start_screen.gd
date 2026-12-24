@@ -1,18 +1,29 @@
 class_name RunStartScreen
 extends UiScreen
 ## A new run (docs/plans/phases/rebuild-phase5-run.md, section 11; laid out in
-## finish-plan.md, F-4): the roster (phase 8 part 4, Decision 5: a tile a
-## hero; a click drafts it or sends it back), then a column for each of the
-## three drafted, vowed to one of its paths (the taste, the cost, and the
-## deed that fills it). Under them, the difficulty (TierDef; those won open
-## the next), a word on a team with no tank, a bond between two vowed paths
-## ("a bond stirs"), and Into the rift. With the testing tools on (Settings):
-## the run's seed, and Act 1's endless.
+## docs/plans/art/painted-look.md, section 5): one hero at a time, painted
+## large on a ledge at the left (`looked_at`), and beside them who they are
+## and their three paths (the taste, the cost, and the deed that fills it),
+## set down straight on the rock. Taking a path drafts them; "Send back" puts
+## them back. Along the bottom, everyone who can go, head and shoulders: a
+## click looks at them, and those drafted stand lit with their path under
+## their name. Beside them, the difficulty (TierDef; those won open the next)
+## and Into the rift. A word on a team with no tank, or a bond between two
+## vowed paths ("a bond stirs"), goes over them. With the testing tools on
+## (Settings): the run's seed, and Act 1's endless.
 
 signal run_started(vows: Dictionary[String, String], run_seed: int, testing: bool, tier: int)
 signal back_requested
 
-const TILE := Vector2(130, 172)
+## A hero in the row along the bottom, and the one looked at.
+const BUST := Vector2(98, 112)
+const BUST_NEAR := Vector2(122, 138)
+## How tall the hero looked at stands, where (on the painting's ledge), and
+## where the words beside them start.
+const STANDS: float = 650.0
+const LEDGE := Vector2(385.0, 772.0)
+const WORDS_FROM: float = 760.0
+const PATH_NAME_WIDTH: float = 250.0
 const ROLE_COLORS: Array[Color] = [UiStyle.MOSS_400, UiStyle.EMBER_500, UiStyle.CLAY_500, UiStyle.RIFT_300]
 
 var run: RunContent
@@ -20,7 +31,16 @@ var run: RunContent
 var vows: Dictionary[String, String] = {}
 ## Each hero's last chosen path, kept while it's off the team.
 var _chosen: Dictionary[String, String] = {}
+## The hero shown large.
+var looked_at: String = ""
+## Everyone in the row along the bottom (hero id -> its button).
 var draft_buttons: Dictionary[String, Button] = {}
+## The looked-at hero's paths (path id -> its button), and Send back.
+var path_buttons: Dictionary[String, Button] = {}
+var send_back: Button
+var _figure: StandingFigure
+var _who: VBoxContainer
+var _paths: VBoxContainer
 var _draft: HBoxContainer
 var _draft_note: Label
 var _go: Button
@@ -32,7 +52,6 @@ var tier: int = 0
 var open_tier: int = 0
 var tier_buttons: Array[Button] = []
 var _tier_line: Label
-var _cards: HBoxContainer
 var _note: Label
 
 
@@ -49,86 +68,106 @@ static func make(run_content: RunContent, seed_value: int, hardest: int = 0) -> 
 	var team: Array[String] = HeroTeam.DEFAULT.duplicate() if HeroTeam.problem(content, HeroTeam.DEFAULT).is_empty() else HeroTeam.draftable(content).slice(0, HeroTeam.SIZE)
 	for hero_id: String in team:
 		screen.vows[hero_id] = screen._chosen[hero_id]
+	screen.looked_at = team[0] if not team.is_empty() else content.hero_ids[0]
 	return screen
 
 
 func build() -> void:
 	scene = "backgrounds/draft"
-	shade = "all"
+	shade = "draft"
 	full_bleed = true
-	var margin := MarginContainer.new()
-	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	for side: Array in [["left", 48], ["right", 48], ["top", 22], ["bottom", 22]]:
-		margin.add_theme_constant_override("margin_" + String(side[0]), int(side[1]))
-	add_child(margin)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 12)
-	margin.add_child(column)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 22)
-	column.add_child(head)
-	head.add_child(UiStyle.over_scene(UiStyle.heading("Draft three heroes", 36)))
-	_draft_note = UiStyle.over_scene(UiStyle.label("", 20, UiStyle.MOSS_200), 7)
-	_draft_note.size_flags_vertical = Control.SIZE_SHRINK_END
-	head.add_child(_draft_note)
-	# One row whatever happens: a row that wraps makes the page scroll, and the
-	# scroll bar takes the width that would unwrap it.
+	add_theme_constant_override("separation", 0)
+	var ground := Control.new()
+	ground.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(ground)
+	_figure = StandingFigure.make("", STANDS)
+	_figure.position = LEDGE
+	ground.add_child(_figure)
+	# The way out, and what to do, in the top left corner.
+	var corner := HBoxContainer.new()
+	corner.position = Vector2(30, 24)
+	corner.add_theme_constant_override("separation", 10)
+	ground.add_child(corner)
+	var back: Button = UiStyle.quiet(UiStyle.button("Back", func() -> void: back_requested.emit()))
+	corner.add_child(back)
+	_draft_note = UiStyle.over_scene(UiStyle.label("", 20, UiStyle.BONE_300), 6)
+	_draft_note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	corner.add_child(_draft_note)
+	# Who they are and what they could vow, on the rock beside them.
+	var words := VBoxContainer.new()
+	words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	words.offset_left = WORDS_FROM
+	words.offset_right = -70.0
+	words.offset_top = 64.0
+	words.offset_bottom = -236.0
+	words.add_theme_constant_override("separation", 14)
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ground.add_child(words)
+	_who = VBoxContainer.new()
+	_who.add_theme_constant_override("separation", 0)
+	words.add_child(_who)
+	_paths = VBoxContainer.new()
+	_paths.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_paths.add_theme_constant_override("separation", 10)
+	words.add_child(_paths)
+	var foot := HBoxContainer.new()
+	foot.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	foot.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	foot.offset_left = 26.0
+	foot.offset_right = -44.0
+	foot.offset_bottom = -18.0
+	foot.add_theme_constant_override("separation", 20)
+	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ground.add_child(foot)
 	_draft = HBoxContainer.new()
-	_draft.alignment = BoxContainer.ALIGNMENT_CENTER
-	_draft.add_theme_constant_override("separation", 8)
-	column.add_child(_draft)
-	_cards = HBoxContainer.new()
-	_cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_cards.add_theme_constant_override("separation", 20)
-	column.add_child(_cards)
-	_note = UiStyle.over_scene(UiStyle.wrapped("", 19, UiStyle.HIGHLIGHT), 7)
-	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(_note)
-	column.add_child(_build_foot())
+	_draft.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_draft.size_flags_vertical = Control.SIZE_SHRINK_END
+	_draft.add_theme_constant_override("separation", 6)
+	foot.add_child(_draft)
+	foot.add_child(_build_go())
+	_note = UiStyle.over_scene(UiStyle.wrapped("", 18, UiStyle.HIGHLIGHT), 6)
+	words.add_child(_note)
 	_fill()
 	tip.emit("draft")
 
 
-## The row under the vows: Back, the difficulties, the testing options, and
+## In the bottom right corner: the difficulties, the testing options, and
 ## Into the rift.
-func _build_foot() -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	var back: Button = UiStyle.button("Back", func() -> void: back_requested.emit())
-	back.custom_minimum_size = Vector2(150, 58)
-	row.add_child(back)
-	var middle := VBoxContainer.new()
-	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	middle.add_theme_constant_override("separation", 4)
-	row.add_child(middle)
-	var picks := HBoxContainer.new()
-	picks.alignment = BoxContainer.ALIGNMENT_CENTER
-	picks.add_theme_constant_override("separation", 8)
-	middle.add_child(picks)
-	for i: int in run.tiers.size():
-		var button: Button = UiStyle.button(run.tiers[i].name, choose_tier.bind(i))
-		button.disabled = i > open_tier
-		button.tooltip_text = run.tiers[i].text if i <= open_tier else "%s\nOpens when %s is won." % [run.tiers[i].text, run.tiers[i - 1].name]
-		tier_buttons.append(button)
-		picks.add_child(button)
-	_tier_line = UiStyle.over_scene(UiStyle.label("", 17, UiStyle.BONE_300), 6)
-	_tier_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	middle.add_child(_tier_line)
+func _build_go() -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.size_flags_vertical = Control.SIZE_SHRINK_END
+	column.custom_minimum_size.x = 380.0
+	column.add_theme_constant_override("separation", 4)
 	if Settings.testing_tools():
-		var tools := VBoxContainer.new()
-		row.add_child(tools)
-		tools.add_child(UiStyle.label("Seed %d" % run_seed, 16, UiStyle.TEXT_DIM))
+		column.add_child(UiStyle.over_scene(UiStyle.label("Seed %d" % run_seed, 15, UiStyle.TEXT_DIM), 5))
 		# The testing option (phase 8 part 3, Decision 15): Act 1's endless.
 		var check := CheckBox.new()
 		check.text = "Endless after Act 1 (for testing)"
 		check.button_pressed = testing
 		check.toggled.connect(func(on: bool) -> void: testing = on)
-		tools.add_child(check)
+		column.add_child(check)
+	var picks := HBoxContainer.new()
+	picks.alignment = BoxContainer.ALIGNMENT_CENTER
+	picks.add_theme_constant_override("separation", 0)
+	column.add_child(picks)
+	for i: int in run.tiers.size():
+		var button: Button = UiStyle.quiet(UiStyle.button(run.tiers[i].name, choose_tier.bind(i)))
+		button.add_theme_font_size_override("font_size", 17)
+		button.disabled = i > open_tier
+		button.tooltip_text = run.tiers[i].text if i <= open_tier else "%s\nOpens when %s is won." % [run.tiers[i].text, run.tiers[i - 1].name]
+		tier_buttons.append(button)
+		picks.add_child(button)
+	_tier_line = UiStyle.over_scene(UiStyle.wrapped("", 15, UiStyle.BONE_300), 5)
+	_tier_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(_tier_line)
 	_go = primary_button("Into the rift", func() -> void: run_started.emit(vows, run_seed, testing, tier))
-	_go.custom_minimum_size.y = 58
-	row.add_child(_go)
+	_go.custom_minimum_size.y = 74
+	_go.size_flags_horizontal = Control.SIZE_FILL
+	_go.add_theme_font_size_override("font_size", 27)
+	column.add_child(_go)
 	choose_tier(tier)
-	return row
+	return column
 
 
 func choose_tier(index: int) -> void:
@@ -136,10 +175,7 @@ func choose_tier(index: int) -> void:
 		return
 	tier = index
 	for i: int in tier_buttons.size():
-		if i == tier:
-			UiStyle.primary(tier_buttons[i])
-		else:
-			UiStyle.plain(tier_buttons[i])
+		tier_buttons[i].add_theme_color_override("font_color", UiStyle.HIGHLIGHT if i == tier else UiStyle.TEXT_DIM)
 	if run.tiers.is_empty():
 		return
 	var line: String = run.tiers[tier].text
@@ -148,47 +184,54 @@ func choose_tier(index: int) -> void:
 	_tier_line.text = line
 
 
+## Vows `hero_id` to `path_id`, which drafts them (a fourth sends back the
+## one drafted first).
 func choose(hero_id: String, path_id: String) -> void:
-	vows[hero_id] = path_id
+	if not HeroTeam.ready(run.content, hero_id):
+		return
 	_chosen[hero_id] = path_id
+	if not vows.has(hero_id) and vows.size() >= HeroTeam.SIZE:
+		vows.erase(vows.keys()[0])
+	vows[hero_id] = path_id
+	looked_at = hero_id
 	_fill()
 
 
-## Drafts `hero_id` or sends it back (only a hero whose paths are built; a
-## fourth sends back the one drafted first).
+## Shows `hero_id` large.
+func look_at_hero(hero_id: String) -> void:
+	looked_at = hero_id
+	_fill()
+
+
+## Drafts `hero_id`, vowed to the path it last had, or sends it back.
 func draft_hero(hero_id: String) -> void:
+	looked_at = hero_id
 	if vows.has(hero_id):
 		vows.erase(hero_id)
+		_fill()
 	elif HeroTeam.ready(run.content, hero_id):
-		if vows.size() >= HeroTeam.SIZE:
-			vows.erase(vows.keys()[0])
-		vows[hero_id] = _chosen[hero_id]
-	_fill()
+		choose(hero_id, _chosen[hero_id])
+	else:
+		_fill()
 
 
 func _fill() -> void:
-	for holder: Node in [_cards, _draft]:
+	for holder: Node in [_who, _paths, _draft]:
 		for child: Node in holder.get_children():
 			holder.remove_child(child)
 			child.queue_free()
 	var content: ContentDb = run.content
 	draft_buttons.clear()
+	path_buttons.clear()
 	for hero_id: String in content.hero_ids:
-		_draft_tile(hero_id)
-	_draft_note.text = "Draft %d more." % (HeroTeam.SIZE - vows.size()) if vows.size() < HeroTeam.SIZE else "Each vows to one path: a taste of it now, at a cost, until its deed is filled."
+		_bust(hero_id)
+	_draft_note.text = "Draft %d more." % (HeroTeam.SIZE - vows.size()) if vows.size() < HeroTeam.SIZE else "Your three are drafted."
 	_go.disabled = vows.size() != HeroTeam.SIZE
-	for hero_id: String in HeroTeam.ordered(content, vows.keys()):
-		_vow_column(content.heroes[hero_id], hero_id)
-	for i: int in HeroTeam.SIZE - vows.size():
-		var empty: UiStyle.CardPanel = UiStyle.card_panel()
-		empty.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		empty.modulate.a = 0.6
-		_cards.add_child(empty)
-		var line: Label = UiStyle.label("Click a hero above", 20, UiStyle.TEXT_DIM)
-		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		empty.add_child(line)
-	Glossary.explain_cards(_cards, content)
+	_figure.key = FigureArt.key_for(looked_at, true, "base")
+	_show_hero(content.heroes[looked_at], looked_at)
+	Glossary.explain_cards(_paths, content)
 	_note.text = _words()
+	_note.visible = not _note.text.is_empty()
 
 
 ## What to know about the team: no tank, and the bonds that stir.
@@ -211,86 +254,96 @@ func _words() -> String:
 	return "\n".join(lines)
 
 
-## A drafted hero's column: who it is, and its three paths, one vowed.
-func _vow_column(hero: HeroDef, hero_id: String) -> void:
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.size_flags_stretch_ratio = 1.0
-	column.add_theme_constant_override("separation", 8)
-	_cards.add_child(column)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 12)
-	column.add_child(head)
-	head.add_child(UiStyle.over_scene(UiStyle.heading(hero.name, 26, UiStyle.TEXT)))
-	var title: Label = UiStyle.over_scene(UiStyle.label("%s · %s" % [hero.title.capitalize(), HeroDef.ROLE_NAMES[hero.role].capitalize()], 17, UiStyle.BONE_300), 6)
-	title.size_flags_vertical = Control.SIZE_SHRINK_END
-	head.add_child(title)
+## The hero looked at: who it is, and its three paths.
+func _show_hero(hero: HeroDef, hero_id: String) -> void:
+	_who.add_child(UiStyle.over_scene(UiStyle.heading(hero.name, 84, UiStyle.TEXT), 6))
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 18)
+	_who.add_child(line)
+	line.add_child(UiStyle.over_scene(UiStyle.label("%s · %s" % [hero.title.capitalize(), HeroDef.ROLE_NAMES[hero.role].capitalize()], 22, ROLE_COLORS[hero.role]), 6))
+	send_back = UiStyle.quiet(UiStyle.button("Send back", draft_hero.bind(hero_id)))
+	send_back.visible = vows.has(hero_id)
+	line.add_child(send_back)
+	if not HeroTeam.ready(run.content, hero_id):
+		_paths.add_child(UiStyle.over_scene(UiStyle.wrapped("Paths aren't built yet.", 20, UiStyle.TEXT_DIM), 6))
+		return
+	_who.add_child(UiStyle.over_scene(UiStyle.wrapped("Vow to a path: a taste of it now, at a cost, until its deed is filled.", 18, UiStyle.BONE_300), 6))
 	for path: PathDef in hero.paths:
-		var chosen: bool = vows[hero_id] == path.id
-		var panel: UiStyle.CardPanel = UiStyle.card_panel(UiStyle.CLAY_500 if chosen else UiStyle.LINE_500, chosen)
-		panel.add_theme_stylebox_override("panel", UiStyle.card_frame(panel.rim, chosen, 20.0, 10.0))
-		panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		column.add_child(panel)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 14)
-		panel.add_child(row)
-		var words := VBoxContainer.new()
-		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		words.add_theme_constant_override("separation", 1)
-		row.add_child(words)
-		words.add_child(UiStyle.heading(path.name, 21, UiStyle.HIGHLIGHT if chosen else UiStyle.TEXT))
-		words.add_child(UiStyle.wrapped("Taste: " + path.taste, 15, UiStyle.ACCENT_TEXT))
-		words.add_child(UiStyle.wrapped("Cost: " + path.vowed_cost, 15, UiStyle.BAD))
-		words.add_child(UiStyle.wrapped("Deed: %s (%s)" % [path.deed.text, UnitInfo.deed_amount_text(path.deed, run.deed_goal(tier, path.deed))], 15, UiStyle.TEXT_DIM))
-		var button: Button = UiStyle.button("Vowed" if chosen else "Vow", choose.bind(hero_id, path.id))
-		button.custom_minimum_size = Vector2(104, 44)
-		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		if chosen:
-			UiStyle.primary(button)
-		row.add_child(button)
+		_path_row(hero_id, path)
 
 
-## A hero's tile in the roster: its portrait, name, role, and Draft (or why
-## it can't be drafted yet).
-func _draft_tile(hero_id: String) -> void:
+## A path, as words on the rock: its name, and beside it what vowing to it
+## means. All of it is the button. The one vowed lies on a slab of its own.
+func _path_row(hero_id: String, path: PathDef) -> void:
+	var chosen: bool = vows.get(hero_id, "") == path.id
+	var button := Button.new()
+	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	button.pressed.connect(choose.bind(hero_id, path.id))
+	for state: String in ["normal", "pressed", "hover", "hover_pressed"]:
+		button.add_theme_stylebox_override(state, UiStyle.frame("stroke_lit" if chosen else ("stroke_under" if state != "normal" else "stroke"), 26.0, 12.0))
+	_paths.add_child(button)
+	path_buttons[path.id] = button
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 28.0
+	row.offset_right = -24.0
+	row.add_theme_constant_override("separation", 18)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(row)
+	var name_box := VBoxContainer.new()
+	name_box.custom_minimum_size.x = PATH_NAME_WIDTH
+	name_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	name_box.add_theme_constant_override("separation", 0)
+	name_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(name_box)
+	name_box.add_child(UiStyle.over_scene(UiStyle.heading(path.name, 34, UiStyle.HIGHLIGHT if chosen else UiStyle.TEXT), 5))
+	var state_line: String = "Vowed" if chosen else ("Vow to this instead" if vows.has(hero_id) else "Draft and vow")
+	name_box.add_child(UiStyle.over_scene(UiStyle.strong(state_line, 16, UiStyle.EMBER_500 if chosen else UiStyle.TEXT_DIM), 5))
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	words.add_theme_constant_override("separation", 3)
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(words)
+	words.add_child(UiStyle.over_scene(UiStyle.wrapped("Taste: " + path.taste, 18, UiStyle.ACCENT_TEXT), 5))
+	words.add_child(UiStyle.over_scene(UiStyle.wrapped("Cost: " + path.vowed_cost, 18, UiStyle.BAD), 5))
+	words.add_child(UiStyle.over_scene(UiStyle.wrapped("Deed: %s (%s)" % [path.deed.text, UnitInfo.deed_amount_text(path.deed, run.deed_goal(tier, path.deed))], 18, UiStyle.BONE_300), 5))
+
+
+## A hero in the row along the bottom: head and shoulders, its name, and its
+## path once drafted.
+func _bust(hero_id: String) -> void:
 	var hero: HeroDef = run.content.heroes[hero_id]
 	var drafted: bool = vows.has(hero_id)
-	var ready: bool = HeroTeam.ready(run.content, hero_id)
-	var panel: UiStyle.CardPanel = UiStyle.card_panel(UiStyle.CLAY_500 if drafted else UiStyle.LINE_500, drafted)
-	panel.add_theme_stylebox_override("panel", UiStyle.card_frame(panel.rim, drafted, 8.0, 8.0))
-	_draft.add_child(panel)
+	var near: bool = hero_id == looked_at
+	var button := Button.new()
+	button.size_flags_vertical = Control.SIZE_SHRINK_END
+	button.pressed.connect(look_at_hero.bind(hero_id))
+	button.disabled = not HeroTeam.ready(run.content, hero_id)
+	for state: String in ["normal", "pressed", "hover", "hover_pressed", "disabled"]:
+		button.add_theme_stylebox_override(state, UiStyle.frame("bust_lit" if drafted else ("stroke_under" if near or state.begins_with("hover") else "stroke"), 0.0, 0.0))
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 1)
-	panel.add_child(column)
-	var portrait: Portrait = Portrait.make(FigureArt.key_for(hero_id, true, "base"), Vector2(TILE.x - 16.0, 84), 0.45)
-	portrait.fill = UiStyle.UMBER_700
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.add_theme_constant_override("separation", -4)
+	column.alignment = BoxContainer.ALIGNMENT_END
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(column)
+	var side: Vector2 = BUST_NEAR if near else BUST
+	button.custom_minimum_size = side + Vector2(0, 42)
+	var portrait: Portrait = Portrait.make(FigureArt.key_for(hero_id, true, "base"), side, 0.45)
+	portrait.fill = Color(0, 0, 0, 0)
+	portrait.modulate = Color.WHITE if drafted or near else Color(0.62, 0.58, 0.56)
 	column.add_child(portrait)
-	var name_label: Label = UiStyle.heading(hero_id.capitalize(), 19, UiStyle.TEXT)
+	var name_label: Label = UiStyle.over_scene(UiStyle.heading(hero_id.capitalize(), 20, UiStyle.TEXT if drafted or near else UiStyle.BONE_300), 5)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(name_label)
-	var role: Label = UiStyle.caps(HeroDef.ROLE_NAMES[hero.role].to_upper(), 12, ROLE_COLORS[hero.role])
-	role.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(role)
+	var under: Label = UiStyle.over_scene(UiStyle.label("", 13, UiStyle.EMBER_500 if drafted else ROLE_COLORS[hero.role]), 4)
+	under.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	under.text = run.content.paths[vows[hero_id]].name if drafted else HeroDef.ROLE_NAMES[hero.role].capitalize()
+	column.add_child(under)
 	var paths: Array[String] = []
 	for path: PathDef in hero.paths:
 		paths.append(path.name)
-	panel.tooltip_text = "%s, %s\nPaths: %s" % [hero.name, hero.title, ", ".join(paths)]
-	if not ready:
-		column.add_child(UiStyle.wrapped("Paths aren't built yet.", 13, UiStyle.TEXT_DIM))
-	var button: Button = UiStyle.button("Drafted" if drafted else "Draft", draft_hero.bind(hero_id))
-	button.tooltip_text = panel.tooltip_text
-	button.disabled = not ready
-	if drafted:
-		UiStyle.primary(button)
-	button.add_theme_font_size_override("font_size", 17)
-	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		var tight: StyleBox = (button.get_theme_stylebox(state) as StyleBox).duplicate()
-		tight.content_margin_left = 6
-		tight.content_margin_right = 6
-		tight.content_margin_top = 5
-		tight.content_margin_bottom = 5
-		button.add_theme_stylebox_override(state, tight)
-	button.size_flags_horizontal = Control.SIZE_FILL
-	column.add_child(button)
+	button.tooltip_text = "%s, %s\nPaths: %s" % [hero.name, hero.title, ", ".join(paths)]
+	_draft.add_child(button)
 	draft_buttons[hero_id] = button

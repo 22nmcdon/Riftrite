@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dv55xj5kp4ov"
-path="res://.godot/imported/island_edge.webp-1ccaf400c3dd29184590b4eac972545f.ctex"
+uid="uid://ct6eumcl4sm45"
+path="res://.godot/imported/stroke_under.png-2030f783e3ac94bd30d70a0d73abc6db.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/packs/painted/ui/arena/island_edge.webp"
-dest_files=["res://.godot/imported/island_edge.webp-1ccaf400c3dd29184590b4eac972545f.ctex"]
+source_file="res://art/packs/painted/ui/frames/stroke_under.png"
+dest_files=["res://.godot/imported/stroke_under.png-2030f783e3ac94bd30d70a0d73abc6db.ctex"]
 
 [params]
 

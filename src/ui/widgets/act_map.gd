@@ -1,39 +1,50 @@
 class_name ActMap
 extends Control
-## The act map (docs/plans/phases/rebuild-phase5b-art.md, section 4, Decision 4):
-## the route as the act's map (art/ui/map/act_map, _act2, _act3), one island
-## a day and the boss's last. The map itself is the screen's scene
-## (UiScreen.scene, drawn by Main to cover the window); this lies over the
-## whole window and stands the days on it. It only reads the run.
-##   - Each day's island holds that day's fights as nodes by tier
-##     (art/ui/nodes/: fight, fight_harder, elite, boss), known from the
-##     act's start. Over them, the node taken at that day's end (phase 5c
-##     step 8: a camp's place, Rift Tear, or the Magpie; RunState.taken_nodes),
-##     and today's once it's taken.
-##   - Past days are dimmed, with the fight fought there ringed (gold won,
-##     red lost). Today's nodes glow and can be clicked: a click selects one
-##     (`selected`, reported by `node_selected`), and whoever shows the map
-##     shows that fight's card. A node's tooltip names its fight.
-##   - A line of light runs from day to day, gold as far as the run has come.
+## The act map (docs/plans/phases/rebuild-phase5b-art.md, section 4, Decision 4;
+## laid out in docs/plans/art/painted-look.md, section 5): the act as one view
+## from up high (art/ui/map/act_map, _act2, _act3), a broken road of rock
+## shelves winding away to the tear, a shelf a day and
+## the boss's last. The view itself is the screen's scene (UiScreen.scene,
+## drawn by Main to cover the window); this lies over the whole window and
+## stands the days on it. It only reads the run.
+##   - Today's fights stand on today's shelf: whoever leads each, painted.
+##     A click selects one (`selected`, reported by `node_selected`), and
+##     whoever shows the map says what that fight is.
+##   - Every other day's fights are dabs of paint on its shelf, by tier (an
+##     elite's burns, the boss's is the tear's own color), known from the
+##     act's start. Past days are dim, with the fight fought there ringed
+##     (bone won, red lost), and over them the node taken at that day's end
+##     (phase 5c step 8: a camp's place, Rift Tear, or the Magpie;
+##     RunState.taken_nodes); today's too, once it's taken.
+##   - A dragged stroke runs from day to day, bright as far as the run has
+##     come.
 
 signal node_selected(index: int)
 
-const NODES: String = "res://art/ui/nodes/%s"
 const MAP_SIZE := Vector2(1920, 1080)
 ## Each island's fights' middle, in the map's pixels: days 1-6, then the
-## boss's (tools/art/studio/scenes/places.py, ISLES, draws them there). The
-## right side is kept clear for the fight's card.
+## boss's. The left side is kept clear for the fight's words.
 const ISLANDS: Array[Vector2] = [
-	Vector2(170, 610), Vector2(370, 370), Vector2(575, 620), Vector2(780, 380),
-	Vector2(985, 630), Vector2(1190, 390), Vector2(1300, 650)]
-## How far apart a day's fights stand, and how far over them its place is.
-const FIGHT_GAP: float = 92.0
-const PLACE_RISE: float = 92.0
-## A node's size on the map (map pixels): a fight's, and a place's.
-const NODE_SIDE: float = 80.0
-const PLACE_SIDE: float = 58.0
-const TIER_NODES: Dictionary[String, String] = {"easier": "fight", "harder": "fight_harder", "elite": "elite", "boss": "boss"}
-const PAST_ALPHA: float = 0.5
+	Vector2(1252, 902), Vector2(1408, 778), Vector2(1344, 706), Vector2(1220, 654),
+	Vector2(1262, 592), Vector2(1190, 546), Vector2(1500, 512)]
+## How near each shelf is: the size of what stands on it.
+const NEAR: Array[float] = [1.0, 0.86, 0.68, 0.56, 0.48, 0.42, 0.46]
+## How the near corner of the first shelf runs: up to the right.
+const LEAN: Array[float] = [-0.30, 0.08, 0.05, 0.1, -0.1, 0.1, 0.0]
+## How far apart a day's fights stand on the nearest shelf (map pixels):
+## today's, and the dabs; and how far over them its place is.
+const FIGHT_GAP: float = 168.0
+const DAB_GAP: float = 96.0
+const PLACE_RISE: float = 74.0
+## Sizes on the nearest shelf: whoever stands on today's, a dab, a place.
+const LEADER_SIDE: float = 216.0
+const DAB_SIDE: float = 88.0
+const PLACE_SIDE: float = 74.0
+const TIER_DABS: Dictionary[String, Color] = {
+	"easier": Color("cbbda4"), "harder": Color("c98a63"), "elite": Color("d8552f"), "boss": Color("f3d9b8")}
+## A bigger dab for what's worse.
+const TIER_SIZES: Dictionary[String, float] = {"easier": 0.8, "harder": 0.95, "elite": 1.2, "boss": 1.7}
+const PAST_ALPHA: float = 0.45
 const WON_RING := Color("ece0c2")
 const LOST_RING := Color("c9402c")
 const TODAY_GLOW := Color(0.95, 0.62, 0.45, 0.6)
@@ -63,13 +74,20 @@ static func make(run_session: RunSession) -> ActMap:
 func _build() -> void:
 	var state: RunState = session.state()
 	var content: ContentDb = session.content
-	for day: int in range(1, state.options.size() + 1):
+	# The farthest first, so what's near stands before what's behind it.
+	for day: int in range(state.options.size(), 0, -1):
 		var nodes: Array[TextureButton] = []
 		var options: Array = state.options[day - 1]
 		for i: int in options.size():
 			var encounter: EncounterDef = content.encounters[options[i]]
 			var node := TextureButton.new()
-			node.texture_normal = ArtFile.texture(NODES % TIER_NODES.get(encounter.tier, "fight"))
+			if day == state.day:
+				node.texture_normal = FigureArt.texture("enemies/" + ActMap.leader(encounter, content))
+				node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			else:
+				node.texture_normal = ArtFile.texture(UiStyle.FRAMES % "dab")
+				node.self_modulate = TIER_DABS.get(encounter.tier, TIER_DABS["easier"])
+			node.set_meta("tier", encounter.tier)
 			node.ignore_texture_size = true
 			node.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 			node.tooltip_text = "Day %d · %s (%s)" % [day, encounter.name, encounter.tier]
@@ -97,16 +115,22 @@ func _build() -> void:
 
 ## The day's heading and its line, at the map's top left.
 func set_title(text: String, line: String) -> void:
-	var plate := PanelContainer.new()
-	plate.add_theme_stylebox_override("panel", UiStyle.frame("panel_plain", 26, 14))
-	plate.position = Vector2(34, 86)
-	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(plate)
 	_title = VBoxContainer.new()
+	_title.position = Vector2(44, 92)
 	_title.add_theme_constant_override("separation", 0)
-	plate.add_child(_title)
-	_title.add_child(UiStyle.heading(text, 34))
-	_title.add_child(UiStyle.label(line, 19, UiStyle.BONE_300))
+	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_title)
+	_title.add_child(UiStyle.over_scene(UiStyle.heading(text, 28, UiStyle.BONE_300), 6))
+	_title.add_child(UiStyle.over_scene(UiStyle.label(line, 18, UiStyle.TEXT_DIM), 6))
+
+
+## Who stands for a fight: its strongest enemy.
+static func leader(encounter: EncounterDef, content: ContentDb) -> String:
+	var best: String = encounter.enemies[0].enemy
+	for placed: EncounterDef.Placed in encounter.enemies:
+		if content.enemies[placed.enemy].kit.stats.values[UnitStats.Stat.HP] > content.enemies[best].kit.stats.values[UnitStats.Stat.HP]:
+			best = placed.enemy
+	return best
 
 
 ## Selects today's fight `index` (a node click, or the screen's default).
@@ -160,10 +184,20 @@ func to_view(point: Vector2) -> Vector2:
 	return _origin + point * _scale
 
 
-## Where day `day`'s fight `index` of `count` stands on the map.
-static func fight_point(day: int, index: int, count: int) -> Vector2:
+## How near day `day`'s shelf is (1.0: the nearest).
+static func near(day: int) -> float:
+	return NEAR[mini(day - 1, NEAR.size() - 1)]
+
+
+## Where day `day`'s fight `index` of `count` stands on the map, `gap` apart.
+static func fight_point(day: int, index: int, count: int, gap: float = DAB_GAP) -> Vector2:
 	var middle: Vector2 = ISLANDS[mini(day - 1, ISLANDS.size() - 1)]
-	return middle + Vector2((index - (count - 1) / 2.0) * FIGHT_GAP, 0.0)
+	var over: float = index - (count - 1) / 2.0
+	return middle + Vector2(over * gap, over * gap * LEAN[mini(day - 1, LEAN.size() - 1)]) * near(day)
+
+
+func _gap(day: int) -> float:
+	return FIGHT_GAP if day == session.state().day else DAB_GAP
 
 
 func _notification(what: int) -> void:
@@ -181,14 +215,22 @@ func _layout() -> void:
 		var nodes: Array = fights[day]
 		for i: int in nodes.size():
 			var node: TextureButton = nodes[i]
-			var side: float = NODE_SIDE * _scale
-			node.size = Vector2(side, side)
-			node.position = to_view(fight_point(day, i, nodes.size())) - node.size / 2.0
+			var at: Vector2 = to_view(fight_point(day, i, nodes.size(), _gap(day)))
+			if day == session.state().day:
+				# Standing there, feet on the shelf; never too small to read.
+				var side: float = LEADER_SIDE * _scale * maxf(ActMap.near(day), 0.62)
+				node.size = Vector2(side, side)
+				node.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+				node.position = at - Vector2(side * 0.5, side * 0.94)
+			else:
+				var side: float = DAB_SIDE * _scale * ActMap.near(day) * TIER_SIZES.get(node.get_meta("tier"), 1.0)
+				node.size = Vector2(side, side * 0.5)
+				node.position = at - node.size / 2.0
 	for day: int in places:
 		var place: TextureRect = places[day]
-		var side: float = PLACE_SIDE * _scale
+		var side: float = PLACE_SIDE * _scale * maxf(ActMap.near(day), 0.6)
 		place.size = Vector2(side, side)
-		place.position = to_view(ISLANDS[mini(day - 1, ISLANDS.size() - 1)] - Vector2(0.0, PLACE_RISE)) - place.size / 2.0
+		place.position = to_view(ISLANDS[mini(day - 1, ISLANDS.size() - 1)] - Vector2(0.0, PLACE_RISE * ActMap.near(day))) - place.size / 2.0
 	queue_redraw()
 
 
@@ -199,19 +241,20 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var state: RunState = session.state()
-	var radius: float = NODE_SIDE * _scale * 0.62
 	_draw_road(state.day)
-	# Today's fights glow, the selected one most.
+	# Today's fights stand in light, the selected one most.
 	var today: Array = fights.get(state.day, [])
 	for i: int in today.size():
-		var at: Vector2 = to_view(fight_point(state.day, i, today.size()))
+		var at: Vector2 = to_view(fight_point(state.day, i, today.size(), FIGHT_GAP))
+		var radius: float = LEADER_SIDE * _scale * maxf(ActMap.near(state.day), 0.62) * 0.36
 		var glow: Color = TODAY_GLOW
-		glow.a *= (1.0 if i == selected else 0.45) * (0.82 + 0.18 * sin(_time * 2.6))
-		for ring: int in 4:
-			draw_circle(at, radius * (1.5 - ring * 0.14), Color(glow, glow.a * 0.3))
-		if i == selected:
-			draw_arc(at, radius, 0.0, TAU, 40, WON_RING, 3.0, true)
-	# A past day's fight fought there: ringed, gold won or red lost.
+		glow.a *= (1.0 if i == selected else 0.35) * (0.82 + 0.18 * sin(_time * 2.6))
+		draw_set_transform(at, 0.0, Vector2(1.0, 0.34))
+		for ring: int in 5:
+			draw_circle(Vector2.ZERO, radius * (1.5 - ring * 0.2), Color(glow, glow.a * 0.24))
+		draw_set_transform(Vector2.ZERO)
+		(today[i] as TextureButton).self_modulate = Color.WHITE if i == selected else Color(0.62, 0.58, 0.56)
+	# A past day's fight fought there: ringed, bone won or red lost.
 	for day: int in range(1, state.day):
 		var index: int = _fought_there(day)
 		if index < 0:
@@ -220,24 +263,24 @@ func _draw() -> void:
 		for fought: RunState.Fought in state.fought:
 			if fought.day == day and fought.act == state.act and fought.attempt == _attempt(day):
 				won = fought.outcome != FightResult.Outcome.DEFEAT
-		draw_arc(to_view(fight_point(day, index, (fights[day] as Array).size())), radius, 0.0, TAU, 40, WON_RING if won else LOST_RING, 3.0, true)
+		draw_set_transform(to_view(fight_point(day, index, (fights[day] as Array).size())), 0.0, Vector2(1.0, 0.42))
+		draw_arc(Vector2.ZERO, DAB_SIDE * _scale * ActMap.near(day) * 0.66, 0.4, TAU + 0.1, 40, WON_RING if won else LOST_RING, 5.0 * _scale, true)
+		draw_set_transform(Vector2.ZERO)
 
 
-## The road from day to day: a line of light in dashes, gold up to today and
-## dim past it.
+## The road from day to day: a dragged stroke, bright up to today and dim
+## past it, thinner as it goes away.
 func _draw_road(today: int) -> void:
 	for i: int in fights.size() - 1:
 		var from: Vector2 = to_view(ISLANDS[mini(i, ISLANDS.size() - 1)])
 		var to: Vector2 = to_view(ISLANDS[mini(i + 1, ISLANDS.size() - 1)])
 		if from.is_equal_approx(to):
 			continue
-		var bend: Vector2 = (from + to) / 2.0 + Vector2(0.0, 46.0 * _scale)
+		var bend: Vector2 = (from + to) / 2.0 + Vector2(0.0, 30.0 * _scale * ActMap.near(i + 1))
 		var walked: bool = i + 1 < today
-		var points: PackedVector2Array = PackedVector2Array()
-		for step: int in 25:
-			var t: float = lerpf(0.24, 0.76, step / 24.0)
-			points.append(from.lerp(bend, t).lerp(bend.lerp(to, t), t))
-		for step: int in range(0, 24, 2):
-			if walked:
-				draw_line(points[step], points[step + 1], Color(WON_RING, 0.28), 9.0 * _scale, true)
-			draw_line(points[step], points[step + 1], Color(WON_RING, 0.95) if walked else Color(0.93, 0.88, 0.8, 0.4), 3.5 * _scale, true)
+		var color: Color = Color(WON_RING, 0.85) if walked else Color(0.80, 0.62, 0.50, 0.34)
+		for step: int in range(0, 14, 2):
+			var t: float = lerpf(0.26, 0.74, step / 13.0)
+			var end: float = t + 0.026
+			var wide: float = 9.0 * _scale * lerpf(ActMap.near(i + 1), ActMap.near(i + 2), t)
+			draw_line(from.lerp(bend, t).lerp(bend.lerp(to, t), t), from.lerp(bend, end).lerp(bend.lerp(to, end), end), color, wide, true)

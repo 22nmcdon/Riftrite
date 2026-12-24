@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Turns painted pictures into the game's: lifts a figure off its plain
-backdrop, goes over it with our own brush so every picture is one hand's, and
-puts it in an art pack with its numbers (`figures.json`).
+backdrop, breaks it into slabs with the palette knife (knife.py) so it's
+painted the way the rocks behind it are, and puts it in an art pack with its numbers (`figures.json`).
 
   python3 cut.py figure <picture> <key> [height]   # figures/<key>
   python3 cut.py portrait <picture> <key>          # portraits/<key>, 512 across
+  python3 cut.py bust <key>                        # an enemy's portrait, from its figure
   python3 cut.py scene <picture> <path>            # ui/<path>, 1920 by 1080
   python3 cut.py rub <picture> <x0> <y0> <x1> <y1>  # paint a signature out
 
@@ -22,7 +23,7 @@ import sys
 import cv2
 import numpy as np
 
-import brush
+import knife
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 PACK = ROOT / "art" / "packs" / "painted"
@@ -77,26 +78,16 @@ def lift(picture):
     return np.clip(own * k + near * (1 - k), 0, 1), a
 
 
-def finish(picture, alpha=None, seed=1, much=0.55, sizes=(26, 13, 7)):
-    """Our brush over a picture: `much` of what shows is its strokes."""
-    if alpha is None:
-        over = brush.paint(picture, sizes=sizes, seed=seed)
-        return np.clip(picture * (1 - much) + over * much, 0, 1), None
-    over, cover = brush.paint(picture, sizes=sizes, seed=seed, alpha=alpha)
-    # A few strokes run just past the figure's edge, and no further.
-    past = np.clip((cover - 0.5) / 0.35, 0, 1) * cv2.GaussianBlur(cv2.dilate((alpha > 0.5).astype(np.float32), np.ones((9, 9), np.uint8)), (0, 0), 1.5)
-    cover = np.maximum(alpha, past * 0.85)
-    return np.clip(picture * (1 - much) + over * much, 0, 1), np.clip(cover, 0, 1)
-
-
 def grade(picture, contrast=1.06, warm=0.02):
     """The same light for every picture: warm lights, brown darks."""
     y = picture.mean(2, keepdims=True)
     toned = (picture - 0.45) * contrast + 0.45
+    # White cloth isn't a lamp: the brightest paint comes down a little.
+    toned = toned * (1 - 0.34 * np.clip((y - 0.60) / 0.40, 0, 1) * np.clip(1 - np.ptp(picture, axis=2)[..., None] * 3, 0, 1))
     return np.clip(toned + np.array([warm, 0.0, -warm]) * (0.4 + y), 0, 1)
 
 
-def figure(source, key, height=None, much=0.85, flip=False):
+def figure(source, key, height=None, flip=False):
     picture = load(source)
     picture, alpha = lift(picture[:, ::-1].copy() if flip else picture)
     alpha[alpha < 0.03] = 0
@@ -108,8 +99,8 @@ def figure(source, key, height=None, much=0.85, flip=False):
     big = stats[1:, 4].max()
     keep = np.isin(marks, [i for i in range(1, n) if stats[i, 4] > big * 0.004])
     alpha = alpha * cv2.dilate(keep.astype(np.uint8), np.ones((5, 5), np.uint8))
-    picture, alpha = finish(grade(picture), alpha, much=much, sizes=(58, 30, 16, 9))
-    ys, xs = np.nonzero(alpha > 0.08)
+    picture, alpha = knife.paint(grade(picture), alpha, sizes=(50, 28, 15))
+    ys, xs = np.nonzero(alpha > 0.2)
     x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     was = json.loads((OLD / "figures" / "figures.json").read_text()).get(key, {})
     tall = height or (was["bounds"][3] - 12 if was else 390)
@@ -142,11 +133,15 @@ def figure(source, key, height=None, much=0.85, flip=False):
     print(key, entry, out.shape)
 
 
-def portrait(source, key, flip=False, much=0.75):
+def portrait(source, key, flip=False):
     """Head and shoulders, lifted off its backdrop: the game lays it on a card."""
     picture = load(source)
     picture, alpha = lift(picture[:, ::-1].copy() if flip else picture)
-    picture, alpha = finish(grade(picture), alpha, much=much, sizes=(64, 34, 18, 10))
+    # Narrower drags where the face is, or there's nobody there.
+    h, w = alpha.shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    face = np.exp(-(((xx / w - 0.55) / 0.20) ** 2 + ((yy / h - 0.38) / 0.22) ** 2))
+    picture, alpha = knife.paint(grade(picture), alpha, sizes=(56, 29, 15, 10), fine=face)
     crop = cv2.resize(np.dstack([picture * alpha[..., None], alpha]), (512, 512), interpolation=cv2.INTER_AREA).clip(0, 1)
     color = np.where(crop[..., 3:] > 0.004, crop[..., :3] / np.maximum(crop[..., 3:], 0.004), 0)
     to = PACK / "portraits" / (key + ".webp")
@@ -155,12 +150,35 @@ def portrait(source, key, flip=False, much=0.75):
     print("portrait", key)
 
 
-def thing(source, path, flip=False, much=0.5):
+def bust(key):
+    """An enemy's portrait: its own figure's head and shoulders, cut from the
+    pack. It faces right, so its head is at the top, or the right of a beast."""
+    whole = cv2.imread(str(PACK / "figures" / (key + ".webp")), cv2.IMREAD_UNCHANGED)
+    h, w = whole.shape[:2]
+    side = int(max(h * 0.62, min(h, w * 0.46)))
+    solid = whole[..., 3] > 128
+    if w > h * 1.15:
+        x0, y0 = w - side + int(side * 0.06), 0
+    else:
+        # Round the middle of what's in its top quarter.
+        middle = np.nonzero(solid[: h // 4].any(0))[0].mean()
+        x0, y0 = int(middle - side / 2), 0
+    y0 -= int(side * 0.05)
+    sheet = np.zeros((h + 2 * side, w + 2 * side, 4), np.uint8)
+    sheet[side:side + h, side:side + w] = whole
+    crop = sheet[side + y0:2 * side + y0, side + x0:2 * side + x0]
+    to = PACK / "portraits" / (key + ".webp")
+    to.parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(to), cv2.resize(crop, (512, 512), interpolation=cv2.INTER_CUBIC), [cv2.IMWRITE_WEBP_QUALITY, 92])
+    print("bust", key)
+
+
+def thing(source, path, flip=False):
     """Something that stands in a scene (a keeper, a rock), at the size of the
     picture it replaces."""
     picture = load(source)
     picture, alpha = lift(picture[:, ::-1].copy() if flip else picture)
-    picture, alpha = finish(grade(picture), alpha, much=much)
+    picture, alpha = knife.paint(grade(picture), alpha, sizes=(44, 24, 13))
     ys, xs = np.nonzero(alpha > 0.08)
     crop = np.dstack([picture * alpha[..., None], alpha])[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
     was = OLD / "ui" / (path + ".webp")
@@ -184,14 +202,16 @@ def thing(source, path, flip=False, much=0.5):
     print("thing", path)
 
 
-def scene(source, path, size=(1920, 1080), much=0.6):
+def scene(source, path, size=(1920, 1080), much=0.55):
     picture = load(source)
     h, w = picture.shape[:2]
     k = max(size[0] / w, size[1] / h)
     picture = cv2.resize(picture, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
     y, x = (picture.shape[0] - size[1]) // 2, (picture.shape[1] - size[0]) // 2
     picture = np.clip(picture[y:y + size[1], x:x + size[0]], 0, 1)
-    picture, _ = finish(grade(picture), much=much, sizes=(44, 20, 10))
+    picture = grade(picture, 1.16)
+    over, _ = knife.paint(picture, np.ones(picture.shape[:2], np.float32), sizes=(64, 34, 18, 10))
+    picture = np.clip(picture * (1 - much) + over * much, 0, 1)
     to = PACK / "ui" / (path + ".webp")
     to.parent.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(to), (picture[..., ::-1] * 255).round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 90])
@@ -207,5 +227,7 @@ if __name__ == "__main__":
         rub_out(args[1], [int(a) for a in args[2:6]])
     elif args[0] == "portrait":
         portrait(args[1], args[2], flip=turned)
+    elif args[0] == "bust":
+        bust(args[1])
     else:
         scene(args[1], args[2])

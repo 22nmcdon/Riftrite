@@ -17,12 +17,13 @@ tools/art/pack_imports.sh
 | --- | --- |
 | `brush.py` | Our brush: repaints any picture stroke by stroke, the strokes following its forms. |
 | `cast.py` | Every hero form, companion, and enemy in its own words. |
-| `cut.py` | Lifts figures and portraits off their backdrops, brushes and grades every picture, and writes them and their numbers into the pack. |
+| `cut.py` | Lifts figures and portraits off their backdrops, puts the palette knife over every picture, grades it, and writes it and its numbers into the pack. |
 | `everything.py` | The list of every picture, and the way to paint and finish all of them or a few. |
-| `frames.py` | The UI's strokes: panels, cards, buttons, toggles, and shades. |
-| `grounds.py` | Paints the acts' grounds and the water with our brush alone, to repeat without a seam. |
+| `frames.py` | The UI's slabs of rock and strokes: panels, cards, buttons, bars, toggles, and shades. |
+| `grounds.py` | Paints Act 2's water with our brush alone, to repeat without a seam. |
 | `icons.py` | Paints the signs (items, nodes, camp, statuses): their old shapes in the new colors and strokes. |
-| `island.py` | What the board stands on, and the strokes over its edges, in the ground's colors. |
+| `knife.py` | The palette knife: rebuilds any picture out of flat slabs, the way the rocks are painted. |
 | `model.py` | Runs the image model on a list of prompts: reads all the words first, then paints. |
 | `recipe.py` | What every prompt shares: the light, the hand, and each act's colors. |
 | `settings.py` | Every scene, shopkeeper, and rock in its own words. |
+| `stage.py` | The rock shelf each act's fights stand on, from its backdrop, and the act map in Acts 2 and 3's colors. |

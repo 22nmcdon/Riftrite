@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dn7bm08ufmits"
-path="res://.godot/imported/ground_tile_act2.webp-0da06445aea171bda7667ddc7dbb42e5.ctex"
+uid="uid://bsmii1x0erq28"
+path="res://.godot/imported/ashling.webp-48b40249055e6322e1c657e693d687b6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/packs/painted/ui/arena/ground_tile_act2.webp"
-dest_files=["res://.godot/imported/ground_tile_act2.webp-0da06445aea171bda7667ddc7dbb42e5.ctex"]
+source_file="res://art/packs/painted/portraits/enemies/ashling.webp"
+dest_files=["res://.godot/imported/ashling.webp-48b40249055e6322e1c657e693d687b6.ctex"]
 
 [params]
 

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Paints what the fights stand on, with our brush alone: each act's ground
-and Act 2's water, in broad quiet strokes that repeat without a seam. They
-stay in the middle of the light, so dark beasts and pale robes both show.
+"""Paints Act 2's water with our brush alone, in broad quiet strokes that
+repeat without a seam. (What the fights stand on is stage.py's.)
 
   python3 grounds.py
 """
@@ -13,9 +12,6 @@ from cut import PACK
 
 SIDE = 1024
 GROUNDS = {
-    "ground_tile": ("5f4e40", "6d5a49", "7b6652", "51433a", "857059", "6a5346"),
-    "ground_tile_act2": ("48544a", "566253", "3d4841", "667060", "59604f"),
-    "ground_tile_act3": ("544d5c", "625869", "474150", "6f6474", "5b4c5a"),
     "water_tile": ("2b3b38", "34463f", "24322f", "3f544b"),
 }
 
@@ -56,4 +52,4 @@ def paint(name, colors, seed):
 
 if __name__ == "__main__":
     for i, (name, colors) in enumerate(GROUNDS.items()):
-        paint(name, colors, i + 3)
+        paint(name, colors, i + 6)

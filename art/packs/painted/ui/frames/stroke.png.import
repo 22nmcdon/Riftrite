@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3hf6mvaogk6u"
-path="res://.godot/imported/ground_tile.webp-563dc71bc9c3fcbb7db589c769bf6918.ctex"
+uid="uid://cwnvot2osh1nn"
+path="res://.godot/imported/stroke.png-89bbf0f3bdca93b30f4deb35e86d4bbe.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/packs/painted/ui/arena/ground_tile.webp"
-dest_files=["res://.godot/imported/ground_tile.webp-563dc71bc9c3fcbb7db589c769bf6918.ctex"]
+source_file="res://art/packs/painted/ui/frames/stroke.png"
+dest_files=["res://.godot/imported/stroke.png-89bbf0f3bdca93b30f4deb35e86d4bbe.ctex"]
 
 [params]
 

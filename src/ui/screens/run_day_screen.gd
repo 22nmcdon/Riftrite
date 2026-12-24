@@ -51,7 +51,7 @@ const RELIC_NAMES: int = 4
 const CARD_WIDTH: float = 400.0
 const WARE_WIDTH: float = 318.0
 ## The column at the right of the act map (the selected fight's card).
-const ROUTE_CARD_WIDTH: float = 440.0
+const ROUTE_CARD_WIDTH: float = 600.0
 ## A line of text over a scene is never wider than this.
 const LINE_WIDTH: float = 1100.0
 ## The share of the screen the wares take beside the shop's keeper.
@@ -141,11 +141,11 @@ func escape() -> bool:
 	return false
 
 
-## The top bar, as in the mock: the day in gold, the act and place, and (on
-## the right) shards and relics. fill_top_bar fills it.
+## The top of every day's screen, on the picture: the day, the act and
+## place, and (on the right) shards and relics. fill_top_bar fills it.
 static func top_bar() -> PanelContainer:
 	var bar := PanelContainer.new()
-	bar.add_theme_stylebox_override("panel", UiStyle.frame("bar", 38, 10))
+	bar.add_theme_stylebox_override("panel", UiStyle.room_box(44, 16))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 28)
 	bar.add_child(row)
@@ -161,19 +161,35 @@ static func fill_top_bar(row: HBoxContainer, run_session: RunSession, where: Str
 	var state: RunState = run_session.state()
 	var floor_now: int = run_session.flow.floor_number()
 	var title: String = "Floor %d" % floor_now if floor_now > 0 else "Day %d of %d" % [state.day, run_session.flow.act.days.size()]
-	row.add_child(UiStyle.heading(title, 34, UiStyle.HIGHLIGHT))
+	row.add_child(UiStyle.over_scene(UiStyle.heading(title, 34, UiStyle.HIGHLIGHT), 6))
 	var place: String = where
 	if place.is_empty():
 		place = RunDayScreen.place_name(run_session)
 	var said: String = "%s · %s" % ["Endless" if floor_now > 0 else "Act %d" % state.act, place]
 	if state.tier > 0 and state.tier < run_session.run.tiers.size():
 		said += " · %s" % run_session.run.tiers[state.tier].name
-	var at: Label = UiStyle.label(said, 20, UiStyle.TEXT_DIM)
+	var at: Label = UiStyle.over_scene(UiStyle.label(said, 20, UiStyle.BONE_300), 6)
 	at.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(at)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(gap)
+	fill_purse(row, run_session)
+
+
+## When it is in the run: "Day 3 of 7 · Act 1", or "Floor 12 · Endless".
+static func when(run_session: RunSession) -> String:
+	var state: RunState = run_session.state()
+	var floor_now: int = run_session.flow.floor_number()
+	var said: String = "Floor %d · Endless" % floor_now if floor_now > 0 else "Day %d of %d · Act %d" % [state.day, run_session.flow.act.days.size(), state.act]
+	if state.tier > 0 and state.tier < run_session.run.tiers.size():
+		said += " · %s" % run_session.run.tiers[state.tier].name
+	return said
+
+
+## Adds what the run carries to `row`: its relics, then its shards.
+static func fill_purse(row: HBoxContainer, run_session: RunSession) -> void:
+	var state: RunState = run_session.state()
 	for id: String in state.relics:
 		var relic: RelicDef = run_session.run.relics[id]
 		# By name while they fit, then by icon alone.
@@ -184,7 +200,7 @@ static func fill_top_bar(row: HBoxContainer, run_session: RunSession, where: Str
 			chip.tooltip_text += "\n" + ModInfo.growth_now(relic.grows, state.growth.get(id, 0), null, run_session.content)
 		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(chip)
-	var shards: Label = UiStyle.strong("%d shards" % state.shards, 20, UiStyle.HIGHLIGHT)
+	var shards: Label = UiStyle.over_scene(UiStyle.strong("%d shards" % state.shards, 20, UiStyle.HIGHLIGHT), 6)
 	shards.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(shards)
 
@@ -306,13 +322,15 @@ func _lay_out(state: RunState) -> void:
 	var waiting: bool = not state.pick.is_empty() or not state.relic_choice.is_empty()
 	var beside: float = 0.0
 	var low: bool = false
+	# The act map's words are on its left, under its title.
+	var on_map: bool = state.phase == RunState.Phase.ROUTE and session.flow.floor_number() == 0
 	var act_scene: String = "backgrounds/route_act%d" % clampi(state.act, 1, 3)
 	match state.phase:
 		RunState.Phase.ROUTE:
-			if session.flow.floor_number() > 0:
+			if not on_map:
 				set_scene(act_scene, "soft")
 			else:
-				set_scene("map/act_map" + ("_act%d" % state.act if state.act > 1 else ""), "")
+				set_scene("map/act_map" + ("_act%d" % state.act if state.act > 1 else ""), "route")
 				beside = ROUTE_CARD_WIDTH
 		RunState.Phase.LOADOUT:
 			set_scene("backgrounds/loadout", "all")
@@ -343,12 +361,12 @@ func _lay_out(state: RunState) -> void:
 			set_scene(act_scene, "all" if waiting else "soft")
 	var width: float = get_viewport_rect().size.x if is_inside_tree() else 1920.0
 	if beside > 0.0:
-		_scroll.size_flags_horizontal = Control.SIZE_SHRINK_END
+		_scroll.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if on_map else Control.SIZE_SHRINK_END
 		_scroll.custom_minimum_size.x = beside if beside > 1.0 else width * beside
 	else:
 		_scroll.size_flags_horizontal = Control.SIZE_FILL
 		_scroll.custom_minimum_size.x = 0.0
-	for side: Array in [["left", 12 if beside > 0.0 else 60], ["right", 28 if beside > 0.0 else 60], ["top", 24], ["bottom", 18]]:
+	for side: Array in [["left", 44 if on_map else (12 if beside > 0.0 else 60)], ["right", 28 if beside > 0.0 else 60], ["top", 106 if on_map else 24], ["bottom", 18]]:
 		_margin.add_theme_constant_override("margin_" + String(side[0]), int(side[1]))
 	body.alignment = BoxContainer.ALIGNMENT_END if low else (BoxContainer.ALIGNMENT_BEGIN if beside > 0.0 else BoxContainer.ALIGNMENT_CENTER)
 	_scroll.scroll_vertical = 0
@@ -1060,8 +1078,10 @@ func _fill_route() -> void:
 	_show_route_card(0, beside)
 
 
-## Today's fight `index`'s card: tier and pay, what it tests, its enemies,
-## where they stand once Scouted, and Fight this.
+## Today's fight `index` in words, on the dark side of the map: its name,
+## what it tests, who's in it, what they carry, where they stand once
+## Scouted, and Fight this. Under it, the day's other fight, to look at
+## instead.
 func _show_route_card(index: int, holder: Container) -> void:
 	for child: Node in holder.get_children():
 		holder.remove_child(child)
@@ -1074,23 +1094,38 @@ func _show_route_card(index: int, holder: Container) -> void:
 		act_map.selected = index
 		act_map.queue_redraw()
 	var encounter: EncounterDef = session.content.encounters[options[index]]
-	var card: VBoxContainer = _card(holder, ROUTE_CARD_WIDTH - 48.0, {"elite": UiStyle.EMBER_500, "boss": UiStyle.RIFT_300}.get(encounter.tier, UiStyle.CLAY_500))
-	var node: String = ActMap.TIER_NODES.get(encounter.tier, "fight")
-	_card_head(card, RunDayScreen.art_icon("nodes/%s" % node, CARD_ICON), UiStyle.caps("%s · %d shards" % [encounter.tier.to_upper(), session.flow.act.pay[encounter.tier]], 14, UiStyle.HIGHLIGHT),
-		UiStyle.heading(encounter.name, 26, UiStyle.TEXT))
-	card.add_child(UiStyle.wrapped("It tests %s." % encounter.tests, 16, UiStyle.TEXT_DIM))
+	var card := VBoxContainer.new()
+	card.add_theme_constant_override("separation", 8)
+	holder.add_child(card)
+	var tier_color: Color = {"elite": UiStyle.EMBER_500, "boss": UiStyle.RIFT_300}.get(encounter.tier, UiStyle.HIGHLIGHT)
+	card.add_child(UiStyle.over_scene(UiStyle.heading(encounter.name, 50, UiStyle.TEXT), 6))
+	card.add_child(UiStyle.over_scene(UiStyle.strong("%s · %d shards" % [encounter.tier.capitalize(), session.flow.act.pay[encounter.tier]], 20, tier_color), 6))
+	card.add_child(UiStyle.over_scene(UiStyle.wrapped("It tests %s." % encounter.tests, 19, UiStyle.BONE_300), 6))
 	_enemies(card, encounter)
 	if session.run.veiled(state):
-		card.add_child(UiStyle.wrapped("What they carry is veiled until the fight starts.", 16, UiStyle.RIFT_300))
+		card.add_child(UiStyle.wrapped("What they carry is veiled until the fight starts.", 17, UiStyle.RIFT_300))
 	else:
 		_carried(card, encounter, index)
 	if state.scouted.has(state.day) or session.run.relic_rule(state, "always_scout"):
-		card.add_child(UiStyle.wrapped("Scouted: " + RunDayScreen.placements(encounter, session.content), 15, UiStyle.ACCENT_TEXT))
+		card.add_child(UiStyle.wrapped("Scouted: " + RunDayScreen.placements(encounter, session.content), 16, UiStyle.ACCENT_TEXT))
 	if not state.rift_depth.is_empty():
-		card.add_child(UiStyle.wrapped(RunDayScreen.rift_line(session.run, state), 15, UiStyle.RIFT_300))
+		card.add_child(UiStyle.wrapped(RunDayScreen.rift_line(session.run, state), 16, UiStyle.RIFT_300))
 	if session.flow.floor_number() > 0:
-		card.add_child(UiStyle.wrapped(RunDayScreen.floor_line(session.flow), 15, UiStyle.RIFT_300))
-	_act(card, UiStyle.primary(UiStyle.button("Fight this", _do.bind(session.flow.choose_fight.bind(index)))))
+		card.add_child(UiStyle.wrapped(RunDayScreen.floor_line(session.flow), 16, UiStyle.RIFT_300))
+	for line: Node in card.find_children("*", "Label", true, false):
+		UiStyle.over_scene(line as Label, 6)
+	var ways := HBoxContainer.new()
+	ways.add_theme_constant_override("separation", 14)
+	card.add_child(ways)
+	var fight: Button = UiStyle.primary(UiStyle.button("Fight this", _do.bind(session.flow.choose_fight.bind(index))))
+	fight.custom_minimum_size = Vector2(250, 66)
+	fight.add_theme_font_size_override("font_size", 25)
+	ways.add_child(fight)
+	for other: int in options.size():
+		if other != index and act_map != null:
+			var look: Button = UiStyle.quiet(UiStyle.button("Or %s" % session.content.encounters[options[other]].name, act_map.select.bind(other)))
+			look.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			ways.add_child(look)
 	Glossary.explain_cards(holder, session.content)
 
 
@@ -1197,7 +1232,8 @@ func _enemies(card: Container, encounter: EncounterDef) -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		card.add_child(row)
-		var portrait: Portrait = Portrait.make("enemies/" + id, Vector2(58, 58), 0.8)
+		var portrait: Portrait = Portrait.make("enemies/" + id, Vector2(84, 74), 0.8)
+		portrait.fill = Color(0, 0, 0, 0)
 		portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(portrait)
 		var words := VBoxContainer.new()

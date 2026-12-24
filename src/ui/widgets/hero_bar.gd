@@ -1,34 +1,35 @@
 class_name HeroBar
 extends PanelContainer
-## The hero bar along the bottom of the screen, from the playtester's mock
-## (docs/mockups/hero-panel-layout.pdf, page 1): one card per hero, in
-## heroes.json's order. Clicking a card opens that hero's panel (card_clicked);
-## the open hero's card has a gold rim. Each card shows:
-##   - the hero's figure, head and shoulders (its path's once transformed);
-##   - its name, and its path in gold ("Deadeye · vowed") or teal once
+## The team, in the painting's near edge: each hero's painted head and
+## shoulders with the few things that matter beside it, straight on the
+## picture, no cards. In heroes.json's order, across the bottom or, `upright`,
+## down the left side. Clicking a hero opens its panel (card_clicked). Each
+## shows:
+##   - its portrait (its path's once transformed);
+##   - its name, and its path in clay ("Deadeye · vowed") or moss once
 ##     transformed ("Hearthwall");
-##   - the HP bar (live in a fight), "HP 270 / 270", and its wounds (none in
-##     Practice);
-##   - its vowed deed, a bar and a share in a run (the numbers with the
-##     testing tools on); in Practice, what the last fight put into it, or in a fight what
-##     this one has so far (Practice has no thresholds, so no bar yet);
-##   - its three slots as chips: Charm, Tactic, Sigil. A filled slot is
-##     outlined in its kind's color (the tactic it took, by name on hover);
-##     charms and sigils come with the run, so theirs are empty.
-## In a run (RunSession): wounds (a greyed chunk of the HP bar, and a count),
-## the deed toward its threshold ("Deadeye 1,240 / 2,000"), and each slot's
-## item by name.
+##   - its HP, a stroke of paint with the numbers on it (live in a fight),
+##     and its wounds when it has any;
+##   - its vowed deed: in a run a thin stroke that fills, with its share (the
+##     numbers with the testing tools on); in Practice, what the last fight
+##     put into it, or in a fight what this one has so far;
+##   - its slots, out of the fight or under the pointer: Charm, Tactic, and
+##     Sigil in Practice, each item by its sign in a run (its name and what
+##     it does on hover).
 
 signal card_clicked(hero_id: String)
 
-const CARD_SIZE := Vector2(525, 162)
+const CARD_SIZE := Vector2(372, 164)
+const PORTRAIT_SIZE := Vector2(140, 164)
 ## An item's icon on a slot's chip (ItemIcon; phase 5b): the item's own, or
 ## in Practice the slot's bare frame.
-const CHIP_ICON: float = 22.0
+const CHIP_ICON: float = 30.0
 
 var session: PracticeSession
 var cards: Dictionary[String, Card] = {}
-var _row: HBoxContainer
+## Down the left side, not across the bottom.
+var upright: bool = false
+var _row: BoxContainer
 
 
 ## One hero's card.
@@ -45,6 +46,8 @@ class Card:
 	var deed_bar: UiStyle.Meter
 	var chips: HBoxContainer
 	var selected: bool = false
+	## In a fight its slots only show under the pointer.
+	var fighting: bool = false
 	var _hovered: bool = false
 
 	func _init() -> void:
@@ -58,16 +61,24 @@ class Card:
 			restyle())
 
 	func restyle() -> void:
-		add_theme_stylebox_override("panel", UiStyle.card_frame(UiStyle.CLAY_500 if selected else UiStyle.LINE_500, selected or _hovered, 12.0, 11.0))
+		var lit: bool = selected or _hovered
+		add_theme_stylebox_override("panel", UiStyle.frame("stroke_lit" if lit else "stroke", 0.0, 0.0))
+		if name_label != null:
+			name_label.add_theme_color_override("font_color", UiStyle.HIGHLIGHT if lit else UiStyle.TEXT)
+		if chips != null:
+			chips.visible = lit or not fighting
 
 
-static func make(practice: PracticeSession) -> HeroBar:
+static func make(practice: PracticeSession, upright_bar: bool = false) -> HeroBar:
 	var bar := HeroBar.new()
 	bar.session = practice
-	bar.add_theme_stylebox_override("panel", UiStyle.frame("bar", 0, 14))
-	bar._row = HBoxContainer.new()
-	bar._row.alignment = BoxContainer.ALIGNMENT_CENTER
-	bar._row.add_theme_constant_override("separation", 26)
+	bar.upright = upright_bar
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_theme_stylebox_override("panel", UiStyle.room_box(24, 10))
+	bar._row = BoxContainer.new()
+	bar._row.vertical = upright_bar
+	bar._row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar._row.add_theme_constant_override("separation", 22 if upright_bar else 14)
 	bar.add_child(bar._row)
 	for hero_id: String in HeroTeam.ordered(practice.content, practice.team):
 		var card := Card.new()
@@ -77,49 +88,48 @@ static func make(practice: PracticeSession) -> HeroBar:
 		bar._row.add_child(card)
 		bar.cards[hero_id] = card
 		bar._build_card(card)
+		card.restyle()
 	bar.refresh()
 	return bar
 
 
 func _build_card(card: Card) -> void:
-	card.restyle()
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
+	row.add_theme_constant_override("separation", 2)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(row)
 	card.portrait_holder = Control.new()
-	card.portrait_holder.custom_minimum_size = Vector2(118, 142)
+	card.portrait_holder.custom_minimum_size = PORTRAIT_SIZE
 	card.portrait_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(card.portrait_holder)
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation", 3)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 1)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(column)
-	var title := HBoxContainer.new()
-	title.add_theme_constant_override("separation", 12)
-	column.add_child(title)
-	card.name_label = UiStyle.heading("", 28, UiStyle.TEXT)
-	title.add_child(card.name_label)
-	card.path_label = UiStyle.strong("", 16, UiStyle.HIGHLIGHT)
-	card.path_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	title.add_child(card.path_label)
-	card.hp_bar = UiStyle.bar(1.0, UiStyle.GOOD, 14) as UiStyle.Meter
+	card.name_label = UiStyle.over_scene(UiStyle.heading("", 31, UiStyle.TEXT), 5)
+	column.add_child(card.name_label)
+	card.path_label = UiStyle.over_scene(UiStyle.strong("", 16, UiStyle.HIGHLIGHT), 5)
+	card.path_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	column.add_child(card.path_label)
+	card.hp_bar = UiStyle.bar(1.0, UiStyle.GOOD, 24) as UiStyle.Meter
 	column.add_child(card.hp_bar)
-	var hp_row := HBoxContainer.new()
-	column.add_child(hp_row)
-	card.hp_text = UiStyle.label("", 15, UiStyle.TEXT_DIM)
-	card.hp_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hp_row.add_child(card.hp_text)
-	card.wounds_text = UiStyle.label("No wounds", 15, UiStyle.TEXT_DIM)
-	hp_row.add_child(card.wounds_text)
-	card.deed_text = UiStyle.label("", 15, UiStyle.ACCENT_TEXT)
+	card.hp_text = UiStyle.over_scene(UiStyle.strong("", 16, UiStyle.TEXT), 5)
+	card.hp_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	card.hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card.hp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	card.hp_bar.add_child(card.hp_text)
+	card.wounds_text = UiStyle.over_scene(UiStyle.label("", 15, UiStyle.BAD), 5)
+	card.wounds_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	column.add_child(card.wounds_text)
+	card.deed_text = UiStyle.over_scene(UiStyle.label("", 15, UiStyle.ACCENT_TEXT), 5)
 	card.deed_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	card.deed_bar = UiStyle.bar(0.0, UiStyle.MOSS_400, 8) as UiStyle.Meter
+	card.deed_bar = UiStyle.bar(0.0, UiStyle.MOSS_400, 10) as UiStyle.Meter
 	column.add_child(card.deed_bar)
 	column.add_child(card.deed_text)
 	card.chips = HBoxContainer.new()
-	card.chips.add_theme_constant_override("separation", 8)
+	card.chips.add_theme_constant_override("separation", 6)
 	column.add_child(card.chips)
 	for node: Node in column.find_children("*", "Control", true, false):
 		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -146,6 +156,9 @@ func refresh(sim: CombatSim = null) -> void:
 		amounts = sim.deed_amounts()
 	for hero_id: String in cards:
 		var card: Card = cards[hero_id]
+		if card.fighting != (sim != null):
+			card.fighting = sim != null
+			card.restyle()
 		var hero: HeroDef = session.content.heroes[hero_id]
 		var path: PathDef = session.path_of(hero_id)
 		var stage: PathDef.Stage = session.stage_of(hero_id)
@@ -157,9 +170,9 @@ func refresh(sim: CombatSim = null) -> void:
 			for child: Node in card.portrait_holder.get_children():
 				card.portrait_holder.remove_child(child)
 				child.free()
-			var portrait: Portrait = Portrait.make(key, Vector2(118, 142), 0.5)
+			var portrait: Portrait = Portrait.make(key, PORTRAIT_SIZE, 0.5)
 			portrait.headroom = 0.36
-			portrait.fill = UiStyle.UMBER_700
+			portrait.fill = Color(0, 0, 0, 0)
 			portrait.set_meta("key", key)
 			portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			card.portrait_holder.add_child(portrait)
@@ -182,17 +195,21 @@ func refresh(sim: CombatSim = null) -> void:
 			card.hp_bar.lost = run_session.wound_share(hero_id)
 			max_hp = FixedMath.apply_bp(max_hp, FixedMath.BP_ONE - int(round(card.hp_bar.lost * FixedMath.BP_ONE)))
 			hp = max_hp
-			card.wounds_text.text = "No wounds" if wounds == 0 else ("1 wound" if wounds == 1 else "%d wounds" % wounds)
+			card.wounds_text.text = "" if wounds == 0 else ("1 wound" if wounds == 1 else "%d wounds" % wounds)
 			# An oath's burden and the fights it has left (phase 5c step 8c).
 			var run_hero: RunState.Hero = run_session.state().hero(hero_id)
 			var oath: EventDef.Oath = run_session.flow.oath_of(run_hero)
 			if oath != null:
-				card.wounds_text.text += " · %s (%d fight%s)" % [oath.name, run_hero.oath_fights, "" if run_hero.oath_fights == 1 else "s"]
+				card.wounds_text.text += "%s%s (%d fight%s)" % ["" if wounds == 0 else " · ", oath.name, run_hero.oath_fights, "" if run_hero.oath_fights == 1 else "s"]
 				card.wounds_text.tooltip_text = "%s %s" % [oath.burden, oath.reward]
+		card.path_label.visible = not card.path_label.text.is_empty()
+		card.wounds_text.visible = not card.wounds_text.text.is_empty()
 		card.hp_bar.set_share(float(hp) / maxf(max_hp, 1))
 		card.portrait_holder.modulate = Color(0.42, 0.39, 0.37) if hp <= 0 else Color.WHITE
-		card.hp_text.text = "HP %d / %d" % [hp, max_hp]
+		card.hp_text.text = "%d / %d" % [hp, max_hp]
 		card.deed_text.text = _deed_text(hero_id, path, sim, amounts)
+		card.deed_text.visible = run_session == null or Settings.testing_tools()
+		card.deed_bar.tooltip_text = card.deed_text.text
 		card.deed_bar.visible = run_session != null
 		if run_session != null:
 			card.deed_bar.set_share(_deed_share(run_session, hero_id, amounts))
@@ -265,13 +282,14 @@ func _fill_chips(card: Card, hero_id: String) -> void:
 		["Tactic", UiStyle.TACTIC, tactic != null, tactic.name if tactic != null else "No tactic"],
 		["Sigil", UiStyle.SIGIL, false, "No sigil (sigils come with the run)"]]
 	for slot: Array in slots:
-		var chip: PanelContainer = UiStyle.chip(slot[0], slot[1], slot[2], 14, ItemIcon.make(String(slot[0]).to_lower(), "", CHIP_ICON))
+		var chip: ItemIcon = ItemIcon.make(String(slot[0]).to_lower(), "", CHIP_ICON)
+		chip.modulate.a = 1.0 if slot[2] else 0.45
 		chip.tooltip_text = slot[3]
 		chip.mouse_filter = Control.MOUSE_FILTER_PASS
 		card.chips.add_child(chip)
 
 
-## A run's slots: each item by name in its kind's color, or "Empty".
+## A run's slots: each item by its sign.
 func _fill_run_chips(card: Card, run_session: RunSession, hero_id: String) -> void:
 	var slots: Array[String] = run_session.state().hero(hero_id).slots
 	var key: String = ",".join(slots.map(func(id: String) -> String: return "%s%d" % [id, run_session.state().item_ranks.get(id, 0)]))
@@ -281,12 +299,12 @@ func _fill_run_chips(card: Card, run_session: RunSession, hero_id: String) -> vo
 	for child: Node in card.chips.get_children():
 		card.chips.remove_child(child)
 		child.free()
-	var colors: Array[Color] = [UiStyle.CHARM, UiStyle.TACTIC, UiStyle.SIGIL, UiStyle.EMBER]
 	for id: String in slots:
 		var item: ItemDef = run_session.run.items.get(id, null)
-		var chip: PanelContainer = UiStyle.chip(item.name if item != null else "Empty", colors[item.kind] if item != null else UiStyle.LINE_500, item != null, 14,
-			ItemIcon.for_item(item, CHIP_ICON) if item != null else null)
+		if item == null:
+			continue
+		var chip: ItemIcon = ItemIcon.for_item(item, CHIP_ICON)
 		var rank: int = run_session.state().item_ranks.get(id, 1)
-		chip.tooltip_text = ("%s · rank %s\n%s\n%s" % [item.name, ItemDef.RANK_NAMES[rank - 1], item.text, ModInfo.item_numbers(item, null, run_session.content, rank)]).strip_edges() if item != null else "An empty slot"
+		chip.tooltip_text = ("%s · rank %s\n%s\n%s" % [item.name, ItemDef.RANK_NAMES[rank - 1], item.text, ModInfo.item_numbers(item, null, run_session.content, rank)]).strip_edges()
 		chip.mouse_filter = Control.MOUSE_FILTER_PASS
 		card.chips.add_child(chip)

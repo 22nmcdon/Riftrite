@@ -388,8 +388,7 @@ func test_clicking_a_hero_on_the_board_opens_the_popup_in_a_fight() -> void:
 	assert_true(Rect2(Vector2.ZERO, screen.view.size).encloses(rect), "inside the board")
 	assert_false(rect.has_point(token.center()), "beside the hero, not over it")
 	assert_gte(token.size.x, UnitToken.HIT_PX * 2.0, "a small unit still has a grabbable rect")
-	assert_lt(token.radius_px, UnitToken.HIT_PX, "0.2 hex units draw smaller than that")
-	assert_eq(screen.view.token_at(token.center() + Vector2(UnitToken.HIT_PX - 1.0, 0.0)), token, "a click just off its circle still finds it")
+	assert_eq(screen.view.token_at(token.center() + Vector2(maxf(token.radius_px, UnitToken.HIT_PX) - 1.0, 0.0)), token, "a click just off its circle still finds it")
 	_click(screen, "")
 	assert_false(screen.hero_popup.visible, "a click on the board closes it")
 	_click(screen, "maren")
@@ -444,8 +443,10 @@ func test_the_popup_opens_on_the_left_near_the_right_edge() -> void:
 	await wait_process_frames(2)
 	var token: UnitToken = screen.view.token("vell")
 	assert_gt(screen.hero_popup.position.x, token.center().x, "to the right of a hero with room there")
-	# A hero who walked to the board's right edge: no room to the right.
-	token.place_at(screen.view, Vector2(screen.view.grid.center(7, 3)))
+	# A hero who walked to the board's right edge (the enemies' last row): no
+	# room to the right.
+	screen.view.size.x = screen.view.to_pixel(screen.view.grid.center(3, 7)).x + 120.0
+	token.place_at(screen.view, Vector2(screen.view.grid.center(3, 7)))
 	screen._place_popup()
 	assert_lt(screen.hero_popup.position.x + screen.hero_popup.size.x, token.center().x, "to the left of the hero")
 	assert_gte(screen.hero_popup.position.x, 0.0, "on the board")

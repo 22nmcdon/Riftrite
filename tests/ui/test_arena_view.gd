@@ -25,10 +25,10 @@ func test_the_plane_maps_to_pixels_and_back() -> void:
 	for point: Vector2i in [Vector2i(0, 0), Vector2i(3098, 3000), Vector2i(6562, 7500), Vector2i(1234, 5678)]:
 		var back: Vector2i = view.to_plane(view.to_pixel(point))
 		assert_lte((back - point).length(), 1.0 / view.scale_px + 1.0, "%s comes back as %s" % [point, back])
-	assert_gt(view.to_pixel(view.grid.center(3, 0)).y, view.to_pixel(view.grid.center(3, 6)).y, "the heroes' rows are at the bottom (phase 5b)")
-	assert_almost_eq(view.to_pixel(view.grid.center(2, 0)).x, view.to_pixel(view.grid.center(2, 6)).x, 0.01, "a column runs up")
-	assert_almost_eq(view.to_pixel(view.grid.center(2, 3)).y, view.to_pixel(view.grid.center(4, 3)).y, 0.01, "a row runs across")
-	assert_lt(view.to_pixel(view.grid.center(0, 3)).x, view.to_pixel(view.grid.center(7, 3)).x, "the first column on the left")
+	assert_lt(view.to_pixel(view.grid.center(3, 0)).x, view.to_pixel(view.grid.center(3, 6)).x, "the heroes' rows are on the left")
+	assert_almost_eq(view.to_pixel(view.grid.center(2, 0)).y, view.to_pixel(view.grid.center(2, 6)).y, 0.01, "a column runs across")
+	assert_almost_eq(view.to_pixel(view.grid.center(2, 3)).x, view.to_pixel(view.grid.center(4, 3)).x, 0.01, "a row runs toward the viewer")
+	assert_lt(view.to_pixel(view.grid.center(0, 3)).y, view.to_pixel(view.grid.center(7, 3)).y, "the first column is the farthest")
 
 
 func test_every_hex_is_found_under_its_center_and_near_its_edge() -> void:
@@ -37,27 +37,42 @@ func test_every_hex_is_found_under_its_center_and_near_its_edge() -> void:
 		var hex := Vector2i(view.grid.col_of(index), view.grid.row_of(index))
 		var middle: Vector2 = view.to_pixel(view.grid.center(hex.x, hex.y))
 		assert_eq(view.hex_at(middle), hex)
-		assert_eq(view.hex_at(middle + Vector2(0.0, view.hex_px() * 0.45)), hex, "just inside its flat edge")
+		assert_eq(view.hex_at(middle + Vector2(view.hex_px() * 0.45, 0.0)), hex, "just inside its flat edge")
 	assert_eq(view.hex_at(Vector2(-50, -50)), Vector2i(-1, -1), "off the board")
 
 
-func test_the_whole_board_fits_the_view_centered() -> void:
-	for view_size: Vector2 in [Vector2(1200, 900), Vector2(600, 1000), Vector2(1600, 400)]:
-		var view: ArenaView = _view("sentinel_gate", view_size)
-		var inside := Rect2(Vector2(ArenaView.MARGIN, ArenaView.MARGIN), view_size - Vector2(ArenaView.MARGIN, ArenaView.MARGIN) * 2.0).grow(0.5)
-		for index: int in view.grid.size():
-			for corner: Vector2 in view.hex_corners(view.grid.center(view.grid.col_of(index), view.grid.row_of(index))):
-				assert_true(inside.has_point(corner), "%s: a corner at %s" % [view_size, corner])
-		var drawn: Rect2 = view.rect_to_pixels(view.drawn_rect)
-		var left: float = drawn.position.x
-		var right: float = drawn.end.x
-		var top: float = drawn.position.y
-		var bottom: float = drawn.end.y
-		assert_almost_eq(left, view_size.x - right, 1.0, "centered across")
-		var top_room: float = ArenaView.TOP_ROOM_HEXES * view.hex_px()
-		assert_almost_eq(top - top_room, view_size.y - bottom, 1.0, "centered up and down, with room over it for bars")
-		assert_true(is_equal_approx(right - left, view_size.x - 2 * ArenaView.MARGIN) or is_equal_approx(bottom - top + top_room, view_size.y - 2 * ArenaView.MARGIN),
-			"it fills one way")
+func test_the_whole_board_lies_on_the_shelf() -> void:
+	for layout: ArenaView.Layout in [ArenaView.Layout.ACROSS, ArenaView.Layout.AWAY]:
+		ArenaView.layout = layout
+		for view_size: Vector2 in [Vector2(1920, 1080), Vector2(1280, 800), Vector2(1600, 700)]:
+			var view: ArenaView = _view("sentinel_gate", view_size)
+			var seat: Rect2 = view.seat().grow(0.5)
+			for index: int in view.grid.size():
+				for corner: Vector2 in view.hex_corners(view.grid.center(view.grid.col_of(index), view.grid.row_of(index))):
+					assert_true(seat.has_point(corner), "%s, %s: a corner at %s" % [layout, view_size, corner])
+			var drawn: Rect2 = view.rect_to_pixels(view.drawn_rect)
+			assert_almost_eq(drawn.get_center(), view.seat().get_center(), Vector2(1.0, 1.0), "in the middle of it")
+			assert_true(is_equal_approx(drawn.size.x, view.seat().size.x) or is_equal_approx(drawn.size.y, view.seat().size.y), "it fills one way")
+	ArenaView.layout = ArenaView.Layout.ACROSS
+
+
+## The heroes on the left and the enemies on the right, or near and far; and
+## a pixel finds its way back to the plane in both.
+func test_the_two_layouts() -> void:
+	for layout: ArenaView.Layout in [ArenaView.Layout.ACROSS, ArenaView.Layout.AWAY]:
+		ArenaView.layout = layout
+		var view: ArenaView = _view()
+		var ours: Vector2 = view.to_pixel(view.grid.center(3, 0))
+		var theirs: Vector2 = view.to_pixel(view.grid.center(3, 7))
+		if layout == ArenaView.Layout.ACROSS:
+			assert_lt(ours.x, theirs.x, "ours on the left")
+		else:
+			assert_gt(ours.y, theirs.y, "ours nearer")
+		for hex: Vector2i in [Vector2i(0, 0), Vector2i(5, 2), Vector2i(3, 7)]:
+			var point: Vector2i = view.grid.center(hex.x, hex.y)
+			var back: Vector2i = view.to_plane(view.to_pixel(point))
+			assert_almost_eq(Vector2(back), Vector2(point), Vector2(2.0, 2.0))
+	ArenaView.layout = ArenaView.Layout.ACROSS
 
 
 func test_every_unit_gets_a_token_on_its_hex() -> void:
@@ -118,16 +133,11 @@ func test_modes_switch() -> void:
 	assert_eq(view.mode, ArenaView.Mode.FIGHT)
 
 
-## The island (docs/plans/phases/rebuild-phase5b-art.md, section 3): its frame's
-## inner square covers the board, and each rock is a ruin picked by its hex.
-func test_the_board_stands_on_the_island() -> void:
+## The painting the fight stands in (docs/plans/art/painted-look.md, section
+## 5), and each rock is a ruin picked by its hex.
+func test_the_board_has_its_ground_and_ruins() -> void:
 	var view: ArenaView = _view()
-	var board_px: Rect2 = view.rect_to_pixels(view.drawn_rect)
-	var frame: Rect2 = view.frame_rect()
-	var inner := Rect2(frame.position + ArenaView.FRAME_INNER.position * frame.size / ArenaView.FRAME_SIZE, ArenaView.FRAME_INNER.size * frame.size / ArenaView.FRAME_SIZE)
-	assert_almost_eq(inner.position, board_px.position, Vector2(0.01, 0.01))
-	assert_almost_eq(inner.size, board_px.size, Vector2(0.01, 0.01))
-	for name: String in ["island_frame", "ground_tile", "collapse_tile", "collapse_warn_tile", "backdrop"]:
+	for name: String in ["stage", "collapse_tile", "collapse_warn_tile", "backdrop"]:
 		assert_not_null(ArtFile.texture(ArenaView.ART_DIR + name), name)
 	assert_eq(view.rock_props.size(), view.rocks.size())
 	for i: int in view.rocks.size():

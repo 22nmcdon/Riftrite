@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dqbqkf0edwgmc"
-path="res://.godot/imported/ground_tile_act3.webp-40e498fd99492daf5425d565d8d1592c.ctex"
+uid="uid://dxx8eu5suowny"
+path="res://.godot/imported/act_map_act3.webp-cac08ffa19b65ce66f079413db5e1319.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/packs/painted/ui/arena/ground_tile_act3.webp"
-dest_files=["res://.godot/imported/ground_tile_act3.webp-40e498fd99492daf5425d565d8d1592c.ctex"]
+source_file="res://art/packs/painted/ui/map/act_map_act3.webp"
+dest_files=["res://.godot/imported/act_map_act3.webp-cac08ffa19b65ce66f079413db5e1319.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dkp48y041uq0j"
-path="res://.godot/imported/island_edge_act2.webp-914f3ff024fdb29495354ea139768bb7.ctex"
+uid="uid://ee4nk3kvjald"
+path="res://.godot/imported/rift_pup.webp-1beb3e2f9cbd8e11c8f11c83c6ca46b7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/packs/painted/ui/arena/island_edge_act2.webp"
-dest_files=["res://.godot/imported/island_edge_act2.webp-914f3ff024fdb29495354ea139768bb7.ctex"]
+source_file="res://art/packs/painted/portraits/enemies/rift_pup.webp"
+dest_files=["res://.godot/imported/rift_pup.webp-1beb3e2f9cbd8e11c8f11c83c6ca46b7.ctex"]
 
 [params]
 

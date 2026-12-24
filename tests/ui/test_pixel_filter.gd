@@ -1,7 +1,7 @@
 extends GutTest
 ## Pixel art, for testing (PixelFilter; docs/plans/art/art-style-guide.md,
 ## Question SF): the toggle is off by default and remembered, the filter
-## covers the board and the sky to its left but not the side column, it sits
+## covers the painting and the fight but not the heroes along its edge, it sits
 ## above the board's units and effects and under what must stay sharp, it
 ## takes no input, and the fight is the same with it on (rule 2).
 
@@ -40,7 +40,7 @@ func test_only_testers_see_it() -> void:
 	assert_false(screen.pixel_toggle.visible)
 
 
-func test_it_covers_the_board_not_the_side_column() -> void:
+func test_it_covers_the_fight_not_the_hero_bar() -> void:
 	var screen: ArenaScreen = await _screen(PracticeSession.make(_content))
 	screen.pixel_toggle.button_pressed = true
 	await wait_process_frames(2)
@@ -48,8 +48,8 @@ func test_it_covers_the_board_not_the_side_column() -> void:
 	var board: Rect2 = screen.view.get_global_rect()
 	assert_true(screen.pixel_filter.visible)
 	assert_true(covered.encloses(board), "the whole board")
-	assert_lt(covered.position.x, board.position.x, "and the sky to its left")
-	assert_lt(covered.end.x, screen.enemy_panel.get_global_rect().position.x, "not the side column")
+	assert_gt(screen.hero_bar.get_index(), screen.pixel_filter.get_index(), "the heroes along the edge stay sharp, over it")
+	assert_gt(screen.enemy_panel.get_index(), screen.pixel_filter.get_index(), "and an enemy's details")
 	assert_eq(screen.pixel_filter.mouse_filter, Control.MOUSE_FILTER_IGNORE, "it takes no input")
 
 

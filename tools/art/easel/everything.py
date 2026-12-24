@@ -24,6 +24,8 @@ WIDE = {"enemies/heart_of_the_rift", "enemies/mournwater"}
 SEEDS = {"ui/arena/backdrop": 5, "ui/backgrounds/title": 11}
 # Came out facing left.
 TURNED = set()
+# The scenes the others are painted after, and the title.
+FIRST = {"backgrounds/title", "arena/backdrop", "arena/backdrop_act2", "arena/backdrop_act3"}
 
 
 def jobs():
@@ -36,13 +38,20 @@ def jobs():
     for key, (kind, look, act) in cast.figures().items():
         light = (" " + recipe.ACTS[act]) if act else ""
         add("figures/" + key, kind, recipe.prompt(kind, look + light))
+        if key.startswith("enemies/"):
+            continue  # its portrait is cut from its figure
         if key.startswith("heroes/") and key not in cast.BEASTS:
             hero, form = key.split("/")[1:]
             face = cast.WHO[hero][1]
             look = face + "." if form == "base" else "%s, as they are now: %s" % (face, cast.FORMS[hero][form])
         add("portraits/" + key, "PORTRAIT", recipe.prompt("PORTRAIT", look + light))
     for path, (act, words) in settings.SCENES.items():
-        add("ui/" + path, "SCENE", recipe.prompt("SCENE", words + " " + recipe.ACTS[act]))
+        if path in FIRST:
+            add("ui/" + path, "SCENE", recipe.prompt("SCENE", words + " " + recipe.ACTS[act]))
+        else:
+            # Everywhere else is painted after its act's backdrop.
+            add("ui/" + path, "SCENE", recipe.prompt("AFTER", words))
+            out[-1]["refs"] = ["ui/arena/backdrop%s.png" % ("" if act == 1 else "_act%d" % act)]
     for path, words in settings.KEEPERS.items():
         add("ui/" + path, "FIGURE", recipe.prompt("FIGURE", words))
     for id_, words in settings.PROPS.items():
@@ -74,6 +83,8 @@ def finish(job, raw):
     source, turned = raw / (name + ".png"), name in TURNED
     if name.startswith("figures/"):
         cut.figure(source, name.removeprefix("figures/"), flip=turned)
+        if name.startswith("figures/enemies/"):
+            cut.bust(name.removeprefix("figures/"))
     elif kind == "PORTRAIT":
         cut.portrait(source, name.removeprefix("portraits/"), flip=turned)
     elif kind in ("PROP", "FIGURE"):
@@ -93,6 +104,8 @@ def main():
     mine = chosen(rest[1:])
     if what == "paint":
         import model
+        for job in mine:
+            job["refs"] = [str(raw / r) for r in job.get("refs", [])]
         model.read([j for j in mine if not (raw / (j["name"] + ".png")).exists()], raw / ".words")
         model.paint(mine, raw)
     else:
