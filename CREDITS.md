@@ -23,6 +23,18 @@ All four are under the SIL Open Font License 1.1; each license is beside its fon
 | KayKit Medieval Hexagon Pack 1.0 | the scenes' far trees and rocks, the same way | Kay Lousberg (kaylousberg.com) | https://github.com/KayKit-Game-Assets | CC0 1.0 |
 | KayKit Halloween Bits 1.0 | the scenes' graves, fences, and dead trees, the same way | Kay Lousberg (kaylousberg.com) | https://github.com/KayKit-Game-Assets | CC0 1.0 |
 
+## Icons
+
+| Asset | Used for | Author | Source | License |
+| --- | --- | --- | --- | --- |
+| Status icons (`art/ui/statuses/`), recolored and outlined by `tools/art/studio/scenes/status_icons.py` | the statuses over a unit in a fight | Lorc, Delapouite, Skoll, Sbed, and Carl Olsen, of game-icons.net | https://github.com/game-icons/icons | CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) |
+
+## Engine
+
+| Asset | Used for | Author | Source | License |
+| --- | --- | --- | --- | --- |
+| Godot Engine 4.7 | the game runs on it | Juan Linietsky, Ariel Manzur, and the Godot Engine contributors | https://godotengine.org | MIT (its text is on the game's Credits page) |
+
 ## Tools (not in the builds)
 
 - GUT, the test framework in `addons/gut/`: MIT License.

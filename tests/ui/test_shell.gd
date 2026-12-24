@@ -174,6 +174,25 @@ func test_a_veiled_rift_tells_nothing_before_the_fight() -> void:
 	await wait_physics_frames(1)
 
 
+## The Credits page names everyone CREDITS.md does, and the engine's license.
+func test_the_credits() -> void:
+	var sections: Array[Array] = Credits.read()
+	var names: Array = sections.map(func(section: Array) -> String: return section[0])
+	assert_eq(names, ["Fonts", "Figures", "Icons", "Engine"], "the tools aren't in the game")
+	for section: Array in sections:
+		assert_gt((section[1] as Array).size(), 0)
+		for row: Dictionary in section[1]:
+			for column: String in ["Asset", "Author", "Source", "License"]:
+				assert_false(String(row.get(column, "")).is_empty(), "%s: %s" % [section[0], column])
+	var main: Main = _main()
+	main.show_guide(main.show_title)
+	(main.screen as GuideScreen).show_page(GuideScreen.PAGES.size() + 1)
+	var text: String = U.text_of(main.screen)
+	for word: String in ["Kay Lousberg", "Delapouite", "CC BY 3.0", "Permission is hereby granted"]:
+		assert_string_contains(text, word)
+	await wait_physics_frames(1)
+
+
 func test_the_codex_and_the_guide() -> void:
 	var main: Main = _main()
 	assert_true(U.press(main.screen, "Codex"))

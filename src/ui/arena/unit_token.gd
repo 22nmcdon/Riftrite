@@ -369,7 +369,26 @@ static func status_tag(state: StatusState) -> Array:
 		stacks = "%d" % state.timed_stacks()
 	if not stacks.is_empty():
 		tag = "%s %s" % [tag, stacks]
-	return [tag, color, ArtFile.texture(STATUS_ART % state.def.id), stacks]
+	elif weakens(state.def):
+		tag = "DOWN"
+		color = STATUS_COLORS[StatusDef.Kind.MARKED]
+	return [tag, color, status_art(state.def), stacks]
+
+
+## A status's icon: its own, or its kind's (null without either).
+static func status_art(def: StatusDef) -> Texture2D:
+	var own: Texture2D = ArtFile.texture(STATUS_ART % def.id)
+	return own if own != null else ArtFile.texture(STATUS_ART % ("weakened" if weakens(def) else StatusDef.KIND_NAMES[def.kind]))
+
+
+## If a "boost" is one its holder would rather not have: it lowers a stat, or
+## makes it miss.
+static func weakens(def: StatusDef) -> bool:
+	for i: int in def.boost_stats.size():
+		var stat: String = AuraDef.STAT_NAMES[def.boost_stats[i]]
+		if stat == "miss_bp" or def.boost_values[i] < (FixedMath.BP_ONE if stat in ["damage_bp", "healing_taken_bp"] else 0):
+			return true
+	return false
 
 
 func _get_drag_data(_at_position: Vector2) -> Variant:

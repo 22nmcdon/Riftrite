@@ -5,8 +5,9 @@ All art. The game is asset-driven: every file follows `docs/plans/art/asset-cont
 - `figures/`: what the arena draws for each unit (see its README).
 - `portraits/`: head-and-shoulders portraits, as they're commissioned (`art/portraits/heroes/<hero>/<form>`, `art/portraits/enemies/<enemy>`).
 - `fonts/`: Cinzel, Alegreya, Work Sans, and Young Serif, each with its license.
-- `ui/`: the screens' art: `arena/` (the island, ground, Rift Collapse's tiles, ruins, the sky), `backgrounds/` (the title), `camp/` (camp options' icons), `items/` (each kind's frame and the glyphs), `map/` (the act map), `nodes/` (the day's nodes), `shops/` (the keepers and their scenes), and `statuses/` (status icons, as they're drawn).
+- `ui/`: the screens' art: `arena/` (the island, ground, Rift Collapse's tiles, ruins, the sky), `backgrounds/` (the title), `camp/` (camp options' icons), `items/` (each kind's frame and the glyphs), `map/` (the act map), `nodes/` (the day's nodes), `shops/` (the keepers and their scenes), and `statuses/` (each status's icon, or its kind's).
 - `look-tests/`: style tests, left out of builds.
+- `icon.png`: the game's icon (`tools/art/studio/scenes/icon.py`).
 
 ## Folders
 

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 -26 564 564" width="128" height="128">
+<!-- shield, by Sbed, game-icons.net, CC BY 3.0 (changed: recolored and outlined) -->
+<path fill="#0c0a1a" stroke="#0c0a1a" stroke-width="44" stroke-linejoin="round" d="M256 16c25 24 100 72 150 72v96c0 96-75 240-150 312-75-72-150-216-150-312V88c50 0 125-48 150-72z"/>
+<path fill="#ffffff" d="M256 16c25 24 100 72 150 72v96c0 96-75 240-150 312-75-72-150-216-150-312V88c50 0 125-48 150-72z"/>
+</svg>

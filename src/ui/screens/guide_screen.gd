@@ -2,7 +2,7 @@ class_name GuideScreen
 extends UiScreen
 ## How to play (docs/plans/phases/finish-plan.md, F-5), from the title and the
 ## Escape menu: the game in six short pages, then every word cards use
-## (Glossary), with the content's own numbers.
+## (Glossary), with the content's own numbers, and the credits.
 
 signal back_requested
 
@@ -64,8 +64,8 @@ func build() -> void:
 	tabs.custom_minimum_size = Vector2(300, 0)
 	tabs.add_theme_constant_override("separation", 10)
 	row.add_child(tabs)
-	for i: int in PAGES.size() + 1:
-		var tab: Button = UiStyle.button(PAGES[i][0] if i < PAGES.size() else "Words", show_page.bind(i))
+	for i: int in PAGES.size() + 2:
+		var tab: Button = UiStyle.button(PAGES[i][0] if i < PAGES.size() else ["Words", "Credits"][i - PAGES.size()], show_page.bind(i))
 		tab.size_flags_horizontal = Control.SIZE_FILL
 		tab.custom_minimum_size = Vector2(0, 54)
 		_tabs.append(tab)
@@ -101,8 +101,11 @@ func show_page(index: int) -> void:
 	for child: Node in _page.get_children():
 		_page.remove_child(child)
 		child.queue_free()
-	if index >= PAGES.size():
+	if index == PAGES.size():
 		_words()
+		return
+	if index > PAGES.size():
+		_credits()
 		return
 	_page.add_child(UiStyle.heading(PAGES[index][0], 34))
 	for part: Array in PAGES[index][1]:
@@ -127,6 +130,23 @@ func _words() -> void:
 		grid.add_child(entry)
 		entry.add_child(UiStyle.strong(term[0], 20, UiStyle.HIGHLIGHT))
 		entry.add_child(UiStyle.wrapped(Glossary.line(term, content), 18, UiStyle.TEXT))
+
+
+## Whose work the game is built from (CREDITS.md, shipped with the game), and
+## the engine's own license.
+func _credits() -> void:
+	_page.add_child(UiStyle.heading("Credits", 34))
+	_page.add_child(UiStyle.wrapped("Riftrite is built with these people's work, freely given.", 19, UiStyle.TEXT_DIM))
+	for section: Array in Credits.read():
+		_page.add_child(UiStyle.strong(section[0], 23, UiStyle.HIGHLIGHT))
+		for row: Dictionary in section[1]:
+			var entry := VBoxContainer.new()
+			entry.add_theme_constant_override("separation", 0)
+			_page.add_child(entry)
+			entry.add_child(UiStyle.wrapped("%s, by %s" % [row["Asset"], row["Author"]], 19, UiStyle.TEXT))
+			entry.add_child(UiStyle.wrapped("%s   %s" % [row["License"], row["Source"]], 16, UiStyle.TEXT_DIM))
+	_page.add_child(UiStyle.strong("Godot Engine's license", 23, UiStyle.HIGHLIGHT))
+	_page.add_child(UiStyle.wrapped(Engine.get_license_text(), 15, UiStyle.TEXT_DIM))
 
 
 func escape() -> bool:

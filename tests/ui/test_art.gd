@@ -82,3 +82,15 @@ func test_camp_and_the_shops() -> void:
 		assert_not_null(stage.figure, shop)
 		assert_true(ShopStage.STANDS.has(shop), shop)
 		stage.free()
+
+
+## Every status has its own icon or its kind's, and a "boost" its holder would
+## rather not have shows as one.
+func test_every_status_has_an_icon() -> void:
+	var content: ContentDb = ContentDb.load_dir("res://data")
+	for id: String in content.statuses:
+		assert_not_null(UnitToken.status_art(content.statuses[id]), id)
+	for id: String in ["cowed", "dazzled", "festering", "ember_blind"]:
+		assert_true(UnitToken.weakens(content.statuses[id]), id)
+	for id: String in ["surge", "storm_call", "purified", "blood_tide"]:
+		assert_false(UnitToken.weakens(content.statuses[id]), id)
