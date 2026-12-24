@@ -81,6 +81,8 @@ const BAR_WIDTH: float = 52.0
 const BAR_HEIGHT: float = 6.0
 const LABEL_SIZE: int = 15
 const TAG_SIZE: int = 13
+## A status icon's side; it has its own dark line, so it needs no plate.
+const ICON_SIDE: float = 25.0
 ## A status row's room for one tag, and how many fit before "+N".
 const TAG_GAP: float = 2.0
 const MAX_TAGS: int = 5
@@ -516,7 +518,7 @@ func _draw_bars(font: Font) -> void:
 ## `bottom`: an icon with its stacks, or the word where no icon is drawn.
 ## Past MAX_TAGS, "+N" says how many more.
 func _draw_tags(font: Font, bottom: float) -> void:
-	var icon_side: float = TAG_SIZE + 5.0
+	var icon_side: float = ICON_SIDE if status_tags.any(func(tag: Array) -> bool: return tag[2] != null) else TAG_SIZE + 5.0
 	var shown: Array[Array] = []
 	var width: float = -TAG_GAP
 	for i: int in mini(status_tags.size(), MAX_TAGS):
@@ -534,10 +536,13 @@ func _draw_tags(font: Font, bottom: float) -> void:
 		var tag: Array = each[0]
 		var icon: Texture2D = tag[2]
 		var room := Rect2(x, bottom - icon_side, each[2], icon_side)
-		draw_style_box(_name_plate(), room)
 		if icon != null:
-			draw_texture_rect(icon, Rect2(room.position + Vector2(1.0, 1.0), Vector2(icon_side - 2.0, icon_side - 2.0)), false, tag[1])
+			draw_texture_rect(icon, Rect2(room.position, Vector2(icon_side, icon_side)), false, tag[1])
+		else:
+			draw_style_box(_name_plate(), Rect2(x, bottom - TAG_SIZE - 5.0, each[2], TAG_SIZE + 5.0))
 		if not String(each[1]).is_empty():
-			var at := Vector2(x + (icon_side if icon != null else 2.0), bottom - icon_side / 2.0 + font.get_ascent(TAG_SIZE) / 2.0 - 1.0)
-			draw_string(font, at, each[1], HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_SIZE, tag[1])
+			var at := Vector2(x + (icon_side - 2.0 if icon != null else 2.0), bottom - (icon_side if icon != null else TAG_SIZE + 5.0) / 2.0 + font.get_ascent(TAG_SIZE) / 2.0 - 1.0)
+			if icon != null:
+				draw_string_outline(font, at, each[1], HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_SIZE, 5, UiStyle.NAVY_900)
+			draw_string(font, at, each[1], HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_SIZE, tag[1] if icon == null else UiStyle.TEXT)
 		x += float(each[2]) + TAG_GAP
