@@ -1,0 +1,12 @@
+; The figure studio: a separate Godot project that renders the game's figures
+; from free 3D kits. The game never loads it (.gdignore). See README.md.
+config_version=5
+
+[application]
+
+config/name="Riftrite figure studio"
+config/features=PackedStringArray("4.7")
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"

@@ -113,6 +113,30 @@ Built in phase 7a (`rebuild-phase7a-asset-loading.md`): every item below, with a
 - A test that every hero form and enemy has a figure (PNG or SVG), every manifest point is inside the canvas, and every PNG is the size this file says.
 - The import settings for figures and portraits: mipmaps on, linear filtering.
 
+## 11. Art packs
+
+Added for the finished game (`finish-plan.md`, F-1), so the look can be changed without code, a file at a time or all at once.
+
+- **A pack is a folder,** `art/packs/<pack>/`, that mirrors `art/`: `figures/`, `portraits/`, `ui/`, and so on. It may hold any part of them.
+- **`art/packs/packs.json` lists the packs, the top one first.** For any art path the game takes the first pack that has it, then `art/` itself. To try a new look, add a folder and put its name at the front; to replace one hero, put only that hero in it.
+- **In a layer, `<name>.png` wins over `<name>.webp`, and that over `<name>.svg`.**
+- **A pack's figures bring their own numbers** in the pack's `figures/figures.json`: section 3's points, and any of these.
+
+| Field | What it's for |
+| --- | --- |
+| `canvas`, `feet` | The figure's own canvas and where its feet are on it, in canvas units (a person stands about 400 tall); without them, section 3's |
+| `bounds` | What's drawn, `[x, y, width, height]` |
+| `sheet` | Moving frames: `unit` (canvas units to a pixel) and `moves`. Each move is a row of the picture `<key>.sheet`: `[frames, seconds, loops, the row's top, a frame's width, its height, its left and top from the feet]`, the first three plain numbers, sizes in pixels, the last two in canvas units |
+
+- **The moves** are `idle`, `walk`, `attack` (its hit lands 45% of the way in), `cast` (the signature leaves 55% of the way in), `hit`, and `fall`. A figure without a sheet is a still, and still works.
+- **A figure's numbers and frames always come from the pack its picture comes from.**
+
+The packs:
+
+| Pack | What it is |
+| --- | --- |
+| `riftkit` | Every figure and portrait, rendered by `tools/art/studio/` from Kay Lousberg's KayKit characters (CC0) and creatures made in code, in the style guide's ink line and light |
+
 ## Open questions
 
 - **Arena figure size:** about 100 px tall now. Painted detail would benefit from bigger figures (or a closer camera); that's for the overall UI redesign.

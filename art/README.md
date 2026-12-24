@@ -1,6 +1,6 @@
 # art/
 
-All art. The game is asset-driven: every file follows `docs/plans/art/asset-contract.md`, and a commissioned `<name>.png` replaces the placeholder `<name>.svg` beside it with no code change (`ArtPath`: a PNG before its SVG). Anything not made for the game is listed in `CREDITS.md`.
+All art. The game is asset-driven: every file follows `docs/plans/art/asset-contract.md`, and a commissioned `<name>.png` replaces the placeholder `<name>.svg` beside it with no code change (`ArtPath`: a PNG before its SVG). A whole new look is an art pack over it (`packs/`). Anything not made for the game is listed in `CREDITS.md`.
 
 - `figures/`: what the arena draws for each unit (see its README).
 - `portraits/`: head-and-shoulders portraits, as they're commissioned (`art/portraits/heroes/<hero>/<form>`, `art/portraits/enemies/<enemy>`).
@@ -15,4 +15,5 @@ All art. The game is asset-driven: every file follows `docs/plans/art/asset-cont
 | `figures/` | What the arena draws for each unit: `heroes/<hero>/<form>` and `enemies/<enemy>`. |
 | `fonts/` | The game's fonts, each with its license: Cinzel for headings and names, Alegreya for body text, Work Sans as the fallback, and Young Serif. |
 | `look-tests/` | Style tests: the look of the figures, the arena, the map, and the shops, tried before they were built. |
+| `packs/` | Art packs: looks laid over everything here, the top one first. |
 | `ui/` | The screens' art, by where it shows: `arena/`, `backgrounds/`, `camp/`, `items/`, `map/`, `nodes/`, and `shops/`. |

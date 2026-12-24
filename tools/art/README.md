@@ -18,3 +18,9 @@ The placeholder art's makers (Python, writing SVGs) and their Godot helpers: the
 | `maren_silhouette_test.py` | Silhouette-style look test for Maren: black ink figures, with only rift light, glowing accents, and status colors breaking the black. |
 | `pixel_look_tests.py` | Pixel art look tests: the luminous style as pixel art at the medium size (figures about 40 px tall, scaled 3x), Act 1 against its vector look, the three acts, and a lineup; needs Pillow. |
 | `render_svg.js` | Renders SVG look tests to PNGs beside them (transparent where nothing is drawn), in the preinstalled Chromium. |
+
+## Folders
+
+| Folder | What it holds |
+| --- | --- |
+| `studio/` | The figure studio: a Godot project that renders the animated figures and portraits of the art pack `riftkit`. |

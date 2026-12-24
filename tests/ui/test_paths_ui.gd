@@ -151,7 +151,7 @@ func test_practice_tries_an_apex() -> void:
 	assert_eq([session.stage_of("maren"), session.kit_of("maren")], [PathDef.Stage.APEX, _content.apexes["hailstorm"].apex_kit])
 	var setup: FightSetup = session.setup("hollow_line", PracticeSession.DEFAULT_FORMATION)
 	var maren: UnitSetup = setup.heroes.filter(func(hero: UnitSetup) -> bool: return hero.def.id == "maren")[0]
-	assert_eq([maren.stage, ArenaView.path_tag(maren), ArenaView.form_of(maren)], [PathDef.Stage.APEX, "Hailstorm", "volley"])
+	assert_eq([maren.stage, ArenaView.path_tag(maren), ArenaView.form_of(maren)], [PathDef.Stage.APEX, "Hailstorm", "hailstorm"])
 	session.set_apex("brannoc", "hailstorm", PathDef.Stage.APEX)
 	assert_false(session.vows.has("brannoc"), "another hero's apex is ignored")
 	session.set_path("maren", "volley", PathDef.Stage.TRANSFORMED)
@@ -174,8 +174,8 @@ func test_the_panel_offers_the_transformed_paths_apexes() -> void:
 	assert_eq(screen.view.token("maren").path_label, "Volley (Hailstorm vow)")
 	await _press_card(screen, "Hailstorm", "Reach apex")
 	assert_eq(screen.session.stage_of("maren"), PathDef.Stage.APEX)
-	assert_eq([screen.view.token("maren").path_label, screen.view.token("maren").art_key], ["Hailstorm", "heroes/maren/volley"],
-		"the apex stands as its path's figure until the art comes")
+	assert_eq([screen.view.token("maren").path_label, screen.view.token("maren").art_key], ["Hailstorm", "heroes/maren/hailstorm"],
+		"the apex stands as its own figure")
 	assert_eq(panel.form_tag.text, "Hailstorm form")
 	assert_string_contains(U.text_of(panel), HeroPanel.APEX_TEXT)
 	await _press_card(screen, "Volley", "No apex")

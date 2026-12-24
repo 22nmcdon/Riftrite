@@ -16,11 +16,20 @@ func _init() -> void:
 
 ## Every figure's covered rect, [x, y, width, height] in its canvas units,
 ## by key ("heroes/maren/base"): of its PNG where there is one, else its SVG.
+## Art packs keep their own numbers, so they're set aside here.
 static func measure_all() -> Dictionary:
+	var packs: Array[String] = ArtPath.packs().duplicate()
+	_use_packs([] as Array[String])
 	var bounds: Dictionary = {}
 	for folder: String in ["heroes", "enemies"]:
 		_measure_in(folder, bounds)
+	_use_packs(packs)
 	return bounds
+
+
+static func _use_packs(packs: Array[String]) -> void:
+	ArtPath.use_packs(packs)
+	FigureArt.use_root(FigureArt.root)
 
 
 static func _measure_in(folder: String, bounds: Dictionary) -> void:

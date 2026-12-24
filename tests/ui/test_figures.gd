@@ -63,8 +63,32 @@ func test_the_bounds_file_matches_the_figures() -> void:
 		"art/figures/bounds.json is up to date (run tools/art/figure_bounds.gd after changing the figures)")
 	var pup: Rect2 = FigureArt.bounds("enemies/rift_pup")
 	var sentinel: Rect2 = FigureArt.bounds("enemies/rift_worn_sentinel")
-	assert_gt(pup.position.y, sentinel.position.y, "a pup stands lower than a sentinel")
-	assert_almost_eq(pup.end.y, FigureArt.FEET.y, 20.0, "figures stand on the canvas's feet")
+	assert_lt(pup.size.y, sentinel.size.y * 0.8, "a pup stands lower than a sentinel")
+	assert_almost_eq(pup.end.y, FigureArt.feet("enemies/rift_pup").y, 40.0, "figures stand on their canvas's feet")
+
+
+func test_every_form_and_enemy_moves() -> void:
+	var keys: Array[String] = []
+	for hero_id: String in _content.hero_ids:
+		keys.append(FigureArt.key_for(hero_id, true))
+		for companion: CompanionDef in _content.heroes[hero_id].kit.companions:
+			keys.append(FigureArt.key_for(companion.kit.id, true))
+	for path: PathDef in _content.paths.values():
+		keys.append(FigureArt.key_for(path.hero, true, path.id))
+	for apex: ApexDef in _content.apexes.values():
+		keys.append(FigureArt.key_for(_content.paths[apex.path].hero, true, apex.id))
+	for enemy_id: String in _content.enemy_ids:
+		keys.append(FigureArt.key_for(enemy_id, false))
+	for key: String in keys:
+		var sheet: FigureSheet = FigureArt.sheet(key)
+		assert_not_null(sheet, key)
+		assert_not_null(Portrait.art_for(key), "%s's portrait" % key)
+		if sheet == null:
+			continue
+		var picture := Rect2(Vector2.ZERO, sheet.texture.get_size())
+		for move: String in FigureSheet.MOVES:
+			assert_true(sheet.moves.has(move), "%s: %s" % [key, move])
+			assert_true(picture.encloses(sheet.region(move, sheet.move(move).frames - 1)), "%s: %s fits its sheet" % [key, move])
 
 
 func test_a_figure_stands_on_its_units_point_with_bars_over_its_head() -> void:

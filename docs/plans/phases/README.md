@@ -7,6 +7,7 @@ Each phase's build plan, in the order they were built: what it built, step by st
 | File | What it is |
 | --- | --- |
 | `cleanup-and-layout.md` | The clean-up and the new layout |
+| `finish-plan.md` | Finishing Riftrite: the parts from here to a finished game |
 | `easy-start.md` | The easy start (Act 1, days 1 and 2) |
 | `playtest-ready.md` | Ready to play: a playtest-ready pass (a draft for approval) |
 | `rebuild-phase1-arena-sim.md` | Rebuild phase 1: the arena sim (build plan) |

@@ -4,7 +4,8 @@ extends GutTest
 ## a figure draws at its canvas size whatever its resolution, a boss's canvas
 ## is twice the size, the manifest's points place the bars and the shots,
 ## portraits fall back to the figure, and an apex or a specialization stands
-## as its own figure where it's drawn.
+## as its own figure where it's drawn. Art packs (section 11) stand over art/,
+## the top one first, and bring their own numbers and moving frames.
 
 const FigureBounds := preload("res://tools/art/figure_bounds.gd")
 const FIXTURES: String = "res://tests/fixtures/art/"
@@ -22,6 +23,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	ArtPath.use_packs(null)
 	FigureArt.use_root(FigureArt.DIR)
 
 
@@ -68,7 +70,7 @@ func test_the_manifest_places_the_bars_and_the_shots() -> void:
 
 func test_a_portrait_falls_back_to_the_figure() -> void:
 	assert_eq(Portrait.art_for("heroes/fix/base", FIXTURES + "portraits/").get_size(), Vector2(64, 64))
-	assert_null(Portrait.art_for("heroes/maren/base"), "no portraits are drawn yet")
+	assert_null(Portrait.art_for("heroes/fix/other", FIXTURES + "portraits/"), "no portrait drawn")
 	var portrait: Portrait = Portrait.make("heroes/fix/base", Vector2(100, 120))
 	assert_false(portrait.is_portrait)
 	assert_eq(portrait.texture, FigureArt.texture("heroes/fix/base"), "the figure, cropped")
@@ -81,8 +83,9 @@ func test_an_apex_and_a_specialization_stand_as_their_own_figures() -> void:
 	var setup: FightSetup = session.setup("hollow_line", PracticeSession.DEFAULT_FORMATION)
 	var maren: UnitSetup = setup.heroes.filter(func(hero: UnitSetup) -> bool: return hero.def.id == "maren")[0]
 	assert_eq(ArenaView.form_of(maren), "hailstorm", "the apex's figure where it's drawn")
+	ArtPath.use_packs([])
 	FigureArt.use_root(FigureArt.DIR)
-	assert_eq(ArenaView.form_of(maren), "volley", "else its path's")
+	assert_eq(ArenaView.form_of(maren), "volley", "else its path's (art/ alone draws no apexes)")
 	FigureArt.use_root(FIGURES)
 	var hound: UnitDef = _content.enemies["rift_hound"].kit
 	var ashback: UnitDef = _content.specializations["ashback_hound"].apply(hound)
@@ -90,6 +93,43 @@ func test_an_apex_and_a_specialization_stand_as_their_own_figures() -> void:
 	assert_eq(ArenaView.figure_for(ashback, EffectSource.Team.ENEMIES, "base", _content), "enemies/rift_hound_ashback")
 	assert_eq(ArenaView.figure_for(gloam, EffectSource.Team.ENEMIES, "base", _content), "enemies/rift_hound", "no Gloam figure: the hound's")
 	assert_eq(ArenaView.figure_for(ashback, EffectSource.Team.ENEMIES), "enemies/rift_hound", "without content, the enemy's")
+
+
+func test_packs_stand_over_the_art_folder() -> void:
+	var over: String = FIXTURES + "pack/"
+	assert_eq(ArtPath.packs(), ["res://art/packs/riftkit/"] as Array[String], "as packs.json lists them")
+	ArtPath.use_packs([over, "res://art/packs/riftkit/"])
+	assert_eq(ArtPath.resolve("res://art/figures/heroes/maren/base"), over + "figures/heroes/maren/base.png", "the top pack's")
+	assert_eq(ArtPath.resolve("res://art/figures/heroes/vell/base.svg"), "res://art/packs/riftkit/figures/heroes/vell/base.webp", "the next pack that has it")
+	assert_eq(ArtPath.resolve("res://art/ui/arena/island.svg"), "res://art/ui/arena/island.svg", "else art/ itself")
+	ArtPath.use_packs([])
+	assert_eq(ArtPath.resolve("res://art/figures/heroes/vell/base"), "res://art/figures/heroes/vell/base.svg", "without packs, art/'s own")
+
+
+func test_a_packs_figure_brings_its_own_numbers_and_frames() -> void:
+	ArtPath.use_packs([FIXTURES + "pack/", "res://art/packs/riftkit/"])
+	FigureArt.use_root(FigureArt.DIR)
+	assert_eq([FigureArt.canvas("heroes/maren/base"), FigureArt.feet("heroes/maren/base")], [Vector2(80, 160), Vector2(40, 150)])
+	assert_eq(FigureArt.bounds("heroes/maren/base"), Rect2(10, 20, 60, 130))
+	assert_eq(FigureArt.head("heroes/maren/base"), Vector2(40, 20), "no point given: the top of what's drawn")
+	assert_null(FigureArt.sheet("heroes/maren/base"), "a still never plays the frames of the pack under it")
+	assert_not_null(FigureArt.sheet("heroes/vell/base"), "which its other figures keep")
+
+
+func test_a_sheets_moves_loop_or_hold() -> void:
+	ArtPath.use_packs(null)
+	FigureArt.use_root(FigureArt.DIR)
+	var sheet: FigureSheet = FigureArt.sheet("heroes/maren/base")
+	var walk: FigureSheet.Move = sheet.move(FigureSheet.WALK)
+	assert_true(walk.loops)
+	assert_eq(sheet.frame(FigureSheet.WALK, 0.0), 0)
+	assert_eq(sheet.frame(FigureSheet.WALK, walk.seconds), 0, "a loop starts over")
+	assert_eq(sheet.frame(FigureSheet.WALK, walk.seconds * 0.26, 2.0), walk.frames / 2, "twice as fast")
+	var fall: FigureSheet.Move = sheet.move(FigureSheet.FALL)
+	assert_false(fall.loops)
+	assert_eq(sheet.frame(FigureSheet.FALL, 99.0), fall.frames - 1, "a fall stays down")
+	assert_eq(sheet.move("dance"), sheet.move(FigureSheet.IDLE), "a move it lacks: idle's")
+	assert_eq(sheet.region(FigureSheet.WALK, 2), Rect2(Vector2(walk.cell.x * 2.0, walk.top), walk.cell))
 
 
 ## A token for the figure `key` at half a pixel a canvas unit, facing right.

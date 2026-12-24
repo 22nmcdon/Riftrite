@@ -14,7 +14,8 @@ extends Control
 ##   AREA_LANDED      a flash of the shape
 ##   PUSH, LEAP, CHARGE, HOP   the moved unit slides from where it was to
 ##                    where it went (the sim moves it at once; moved_position)
-##   DEATH            a fading ghost where it fell
+##   DEATH            its figure falling and fading where it stood (a
+##                    fading ring for a still figure)
 ##   SUMMON           a pulse where the summon appears ("Returns" for a
 ##                    companion back beside its hero)
 ##   PHASE            the phase's name over the unit
@@ -38,7 +39,7 @@ const POPUP_TICKS: int = 24
 const PHASE_TICKS: int = 40
 const LANDED_TICKS: int = 6
 const MOVE_TICKS: int = 5
-const GHOST_TICKS: int = 12
+const GHOST_TICKS: int = 26
 const PULSE_TICKS: int = 8
 ## A swipe is drawn when the target is within the attacker's melee reach,
 ## plus this much slack (plane units): hits from melee distance, not areas or
@@ -159,6 +160,7 @@ func moved_position(unit_id: String, otherwise: Vector2, now: float) -> Vector2:
 
 
 func _add(entry: LogEntry, sim: CombatSim) -> void:
+	_animate(entry, sim)
 	match entry.kind:
 		LogEntry.Kind.SHOT:
 			var shot: Fx = _new(Kind.SHOT, entry.tick, entry.end_tick, Vector2(entry.from_pos), entry.target)
@@ -334,6 +336,25 @@ func _add(entry: LogEntry, sim: CombatSim) -> void:
 				warned_safe = Rect2i(entry.from_pos, entry.to_pos - entry.from_pos)
 
 
+## Moves the figures behind an entry: its own basic attack or signature
+## firing, and a hit landing.
+func _animate(entry: LogEntry, sim: CombatSim) -> void:
+	match entry.kind:
+		LogEntry.Kind.FIRE:
+			var unit: UnitState = sim.unit_by_id(entry.source_unit)
+			var token: UnitToken = _view.token(entry.source_unit)
+			if unit == null or token == null:
+				return
+			if unit.def.signature != null and unit.def.signature.id == entry.source_ability:
+				token.cast(entry.tick)
+			elif unit.attack != null and unit.attack.def.id == entry.source_ability:
+				token.strike(entry.tick)
+		LogEntry.Kind.DAMAGE:
+			var hit: UnitToken = _view.token(entry.target)
+			if hit != null and entry.amount > 0:
+				hit.hurt(entry.tick)
+
+
 ## What a TACTIC line shows over its unit: the note's first part, without
 ## any payoff in brackets ("Holds its ground", "Moves out", "Mend waits").
 static func tactic_popup(entry: LogEntry) -> String:
@@ -430,14 +451,16 @@ func _draw() -> void:
 				var slot: int = stacked.get(fx.unit_id, 0)
 				stacked[fx.unit_id] = slot + 1
 				var base: Vector2 = _view.to_pixel_f(_unit_point(fx.unit_id, fx.from)) + _lift(fx.unit_id, Lift.OVER_BARS)
-				var size: int = int(hex * (0.26 if fx.big else 0.2))
+				var size: int = int(hex * (0.36 if fx.big else 0.27))
 				# Numbers on the same unit spread sideways, three abreast.
 				var point: Vector2 = base + Vector2(hex * 0.3 + (slot % 3) * size * 1.4, -hex * 0.35 * t - (slot / 3) * size * 1.05)
 				var color: Color = fx.color
 				color.a = 1.0 - t * t
-				draw_string_outline(font, point, fx.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, Color(0, 0, 0, color.a))
+				draw_string_outline(font, point, fx.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 7, Color(UiStyle.NAVY_900, color.a))
 				draw_string(font, point, fx.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 			Kind.GHOST:
+				if _falls(fx):
+					continue
 				var color: Color = fx.color
 				color.a = 0.6 * (1.0 - t)
 				draw_arc(_view.to_pixel_f(fx.from), hex * 0.4 * (1.0 + 0.3 * t), 0.0, TAU, 32, color, 3.0, true)
@@ -477,6 +500,9 @@ func draw_ground(canvas: CanvasItem) -> void:
 		_draw_between(canvas, sim.safe, warned_safe, WARNED, "collapse_warn_tile")
 	_draw_placed(canvas, sim)
 	for fx: Fx in effects:
+		if fx.kind == Kind.GHOST and _falls(fx):
+			_draw_fall(canvas, fx, clampf((now - fx.start) / float(fx.end - fx.start), 0.0, 1.0))
+	for fx: Fx in effects:
 		if fx.kind == Kind.AREA or fx.kind == Kind.LANDED:
 			var t: float = clampf((now - fx.start) / float(fx.end - fx.start), 0.0, 1.0)
 			var fill: Color = fx.color
@@ -498,6 +524,23 @@ func draw_ground(canvas: CanvasItem) -> void:
 				var engager: UnitState = sim.unit_by_id(state.source.unit_id)
 				if engager != null and engager.alive:
 					canvas.draw_line(from, _view.to_pixel_f(_unit_point(engager.id, Vector2(engager.pos))), ENGAGE_LINK, 4.0, true)
+
+
+## A fallen unit whose figure has frames to fall with.
+func _falls(fx: Fx) -> bool:
+	var token: UnitToken = _view.token(fx.unit_id)
+	return token != null and token.sheet != null
+
+
+## The figure falls over the first 60% of its time, then fades.
+func _draw_fall(canvas: CanvasItem, fx: Fx, t: float) -> void:
+	var token: UnitToken = _view.token(fx.unit_id)
+	var move: FigureSheet.Move = token.sheet.move(FigureSheet.FALL)
+	var index: int = mini(int(t / 0.6 * move.frames), move.frames - 1)
+	var scale_to: float = token.figure_scale
+	canvas.draw_set_transform(_view.to_pixel_f(fx.from), 0.0, Vector2(-scale_to if token.facing_left else scale_to, scale_to))
+	canvas.draw_texture_rect_region(token.sheet.texture, move.drawn, token.sheet.region(FigureSheet.FALL, index), Color(1, 1, 1, clampf((1.0 - t) / 0.4, 0.0, 1.0)))
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 ## Zones, snares, and walls on the ground now (phase 4), from the sim.

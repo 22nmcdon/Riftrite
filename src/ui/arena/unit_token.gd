@@ -13,11 +13,17 @@ extends Control
 ## playtest gate 1), so the ring is never drawn under MIN_BODY_PX, the bars
 ## keep a fixed width, and the token's own rect (what hovers, clicks, and
 ## drags) covers the figure and at least HIT_PX around the unit's point.
+## A figure with a sheet (FigureSheet) moves: it breathes while it stands,
+## walks, winds up its attack as its cooldown runs out and strikes on the
+## hit, casts, and flinches, all on the fight's own clock, so it pauses and
+## speeds up with the fight (a still is drawn as it is).
 ## `ArenaView` places it. In a fight, show_state() gives it the unit's bars
 ## (section 5): HP with any Shield after it and mana under that (only for a
-## unit with a mana signature), over the figure's head; a cast bar under
-## its feet while it casts; and a tag per status (with stacks for damage
-## over time) under its name. A stealthed unit is drawn see-through.
+## unit with a mana signature), over the figure's head, with a tag per
+## status (with stacks for damage over time) in a row over them; and a cast
+## bar under its feet while it casts. A hero's name always shows; an
+## enemy's only while placing, paused, or hovered (`names_shown`), so a
+## crowd stays readable. A stealthed unit is drawn see-through.
 ## While placing, a hero's token can be dragged (drops on a token go to the
 ## view, as if on the hex it stands on), and a hero's tactic is named under
 ## its name (phase 3b).
@@ -64,17 +70,33 @@ const COPY_ALPHA: float = 0.7
 ## (a flier's figure is drawn in the air already).
 const FLIGHT_LIFT: float = 0.35
 ## A figure's canvas height, in hexes.
-const FIGURE_HEXES: float = 1.35
+const FIGURE_HEXES: float = 1.72
 ## The ring under a figure's feet: how much flatter than wide it is.
 const RING_FLAT: float = 0.4
 ## The smallest circle drawn, the smallest half-width to hover or grab, and
 ## the bars' and text's sizes, in pixels.
 const MIN_BODY_PX: float = 8.0
 const HIT_PX: float = 16.0
-const BAR_WIDTH: float = 36.0
-const BAR_HEIGHT: float = 4.0
-const LABEL_SIZE: int = 14
-const TAG_SIZE: int = 10
+const BAR_WIDTH: float = 52.0
+const BAR_HEIGHT: float = 6.0
+const LABEL_SIZE: int = 15
+const TAG_SIZE: int = 13
+## A status row's room for one tag, and how many fit before "+N".
+const TAG_GAP: float = 2.0
+const MAX_TAGS: int = 5
+## How a figure moves, in seconds of the fight: how long before its hit an
+## attack winds up, and how long its follow-through, a cast's, and a flinch
+## last. WINDUP_SHARE of the attack's frames come before the hit.
+const WINDUP: float = 0.32
+const WINDUP_SHARE: float = 0.45
+const FOLLOW: float = 0.42
+const CAST_FOLLOW: float = 0.55
+const CAST_SHARE: float = 0.55
+const FLINCH: float = 0.24
+## A unit is walking if it moved within this long.
+const WALKING: float = 0.12
+const FLASH: float = 0.12
+const NEVER: float = -100.0
 
 var unit_id: String
 var label_text: String
@@ -116,6 +138,19 @@ var cast_share: float = -1.0
 var status_tags: Array[Array] = []
 ## Standing on water (phase 8 part 3): a ripple round its ring.
 var in_water: bool = false
+## An enemy's name shows (a hero's always does): placing, paused, hovered.
+var names_shown: bool = true
+## Its frames (null: a still), the fight's clock in seconds (or real time
+## while placing), and when it last struck, cast, was hit, and moved.
+var sheet: FigureSheet = null
+var clock: float = 0.0
+var struck_at: float = NEVER
+var cast_at: float = NEVER
+var hurt_at: float = NEVER
+var moved_at: float = NEVER
+## Seconds until its basic attack is ready while it stands in reach (-1:
+## not about to attack).
+var strikes_in: float = -1.0
 var _view: ArenaView = null
 
 
@@ -133,6 +168,8 @@ static func make(id: String, text: String, team: EffectSource.Team, unit_radius:
 	token.figure_feet = FigureArt.feet(figure_key)
 	token.figure_head = FigureArt.head(figure_key)
 	token.figure_muzzle = FigureArt.muzzle(figure_key)
+	token.sheet = FigureArt.sheet(figure_key)
+	token.clock = absf(float(hash(id) % 1000)) / 1000.0
 	token.facing_left = team != EffectSource.Team.HEROES
 	token.name = id.replace("#", "_")
 	token.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -157,6 +194,10 @@ func center() -> Vector2:
 func body_px() -> float:
 	return maxf(radius_px, MIN_BODY_PX)
 
+
+const NOWHERE := Vector2i(-99999, -99999)
+## Where it stood at the last show_state (to know it's walking).
+var _stood_at: Vector2i = NOWHERE
 
 ## Where it was last drawn on the plane (between whole units mid-step).
 var drawn_at: Vector2 = Vector2.ZERO
@@ -229,9 +270,73 @@ func over_bars_offset() -> Vector2:
 	return head_offset() - Vector2(0.0, 3.0 + BAR_HEIGHT * (2.0 if mana_share >= 0.0 else 1.0) + 1.0)
 
 
+## The fight's clock (ticks, between whole ones too): seeking back forgets
+## the moves that haven't happened yet.
+func set_clock(ticks: float) -> void:
+	var now: float = ticks / FixedMath.TICKS_PER_SECOND
+	if now < clock:
+		struck_at = NEVER
+		cast_at = NEVER
+		hurt_at = NEVER
+		moved_at = NEVER
+	clock = now
+
+
+## Something it did or took, from the log, at `tick`.
+func strike(tick: int) -> void:
+	struck_at = float(tick) / FixedMath.TICKS_PER_SECOND
+
+
+func cast(tick: int) -> void:
+	cast_at = float(tick) / FixedMath.TICKS_PER_SECOND
+
+
+func hurt(tick: int) -> void:
+	hurt_at = float(tick) / FixedMath.TICKS_PER_SECOND
+
+
+## The move it's in and which of its frames shows now.
+func shown_frame() -> Array:
+	if in_fight:
+		if cast_share >= 0.0:
+			return [FigureSheet.CAST, _at(FigureSheet.CAST, cast_share * CAST_SHARE)]
+		if clock - cast_at < CAST_FOLLOW:
+			return [FigureSheet.CAST, _at(FigureSheet.CAST, lerpf(CAST_SHARE, 1.0, (clock - cast_at) / CAST_FOLLOW))]
+		if clock - struck_at < FOLLOW:
+			return [FigureSheet.ATTACK, _at(FigureSheet.ATTACK, lerpf(WINDUP_SHARE, 1.0, (clock - struck_at) / FOLLOW))]
+		if clock - moved_at < WALKING:
+			return [FigureSheet.WALK, sheet.frame(FigureSheet.WALK, clock)]
+		if strikes_in >= 0.0 and strikes_in < WINDUP:
+			return [FigureSheet.ATTACK, _at(FigureSheet.ATTACK, WINDUP_SHARE * (1.0 - strikes_in / WINDUP))]
+		if clock - hurt_at < FLINCH:
+			return [FigureSheet.HIT, _at(FigureSheet.HIT, (clock - hurt_at) / FLINCH)]
+	return [FigureSheet.IDLE, sheet.frame(FigureSheet.IDLE, clock + absf(float(hash(unit_id) % 997)) / 997.0)]
+
+
+func _at(move: String, share: float) -> int:
+	return clampi(int(share * sheet.move(move).frames), 0, sheet.move(move).frames - 1)
+
+
+## While placing, it breathes in real time.
+func _process(delta: float) -> void:
+	if in_fight or sheet == null:
+		set_process(false)
+		return
+	clock += delta
+	queue_redraw()
+
+
 ## Reads the unit's bars and statuses (a fight's `tick` for the cast bar).
 func show_state(unit: UnitState, tick: int) -> void:
 	in_fight = true
+	if unit.pos != _stood_at:
+		if _stood_at != NOWHERE:
+			moved_at = clock
+		_stood_at = unit.pos
+	strikes_in = -1.0
+	var reach: UnitState = unit.target
+	if unit.attack != null and reach != null and reach.alive and unit.attack_rate_bp > 0 and ArenaPlane.length_sq(reach.pos - unit.pos) <= unit.reach_sq:
+		strikes_in = float(unit.attack.needed - unit.attack.progress_bp) / unit.attack_rate_bp / FixedMath.TICKS_PER_SECOND
 	hp_share = float(unit.hp) / maxf(unit.max_hp, 1.0)
 	shield_share = float(unit.shield) / maxf(unit.max_hp, 1.0)
 	mana_share = minf(float(unit.mana) / unit.mana_cap, 1.0) if unit.mana_cap > 0 else -1.0
@@ -312,7 +417,13 @@ func _draw() -> void:
 			draw_arc(Vector2.ZERO, ring_radius * 1.35, 0.0, TAU, 32, RIPPLE, 1.5 / RING_FLAT, true)
 		draw_arc(Vector2.ZERO, ring_radius, 0.0, TAU, 32, HERO_RING if is_hero() else ENEMY_RING, 2.5 / RING_FLAT, true)
 		draw_set_transform(feet, 0.0, Vector2(-figure_scale if facing_left else figure_scale, figure_scale))
-		draw_texture_rect(figure, Rect2(-figure_feet, figure_canvas), false)
+		var hit: float = 1.0 - clampf((clock - hurt_at) / FLASH, 0.0, 1.0) if in_fight else 0.0
+		var tint := Color(1.0 + hit * 1.6, 1.0 + hit * 1.4, 1.0 + hit * 1.2)
+		if sheet != null:
+			var shown: Array = shown_frame()
+			draw_texture_rect_region(sheet.texture, sheet.move(shown[0]).drawn, sheet.region(shown[0], shown[1]), tint)
+		else:
+			draw_texture_rect(figure, Rect2(-figure_feet, figure_canvas), false, tint)
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 		below = feet.y + ring_radius * RING_FLAT + 2.0
 	else:
@@ -331,13 +442,14 @@ func _draw() -> void:
 		draw_rect(Rect2(left, below, BAR_WIDTH, BAR_HEIGHT * 0.75), BAR_BACK)
 		draw_rect(Rect2(left, below, BAR_WIDTH * cast_share, BAR_HEIGHT * 0.75), CAST)
 		below += BAR_HEIGHT + 1.0
-	var width: float = font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x
-	var baseline: Vector2 = Vector2(feet.x - width / 2.0, below + 1.0 + font.get_ascent(LABEL_SIZE))
-	# On a dark plate, so it reads over the island's sand.
-	var plate := Rect2(baseline.x - 4.0, below, width + 8.0, font.get_height(LABEL_SIZE) + 2.0)
-	draw_style_box(_name_plate(), plate)
-	draw_string(font, baseline, label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, HERO_RING if is_hero() else UiStyle.CREAM_100)
-	below = baseline.y + font.get_descent(LABEL_SIZE) + 2.0
+	if is_hero() or names_shown:
+		var width: float = font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x
+		var baseline: Vector2 = Vector2(feet.x - width / 2.0, below + 1.0 + font.get_ascent(LABEL_SIZE))
+		# On a dark plate, so it reads over the island's sand.
+		var plate := Rect2(baseline.x - 4.0, below, width + 8.0, font.get_height(LABEL_SIZE) + 2.0)
+		draw_style_box(_name_plate(), plate)
+		draw_string(font, baseline, label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, HERO_RING if is_hero() else UiStyle.CREAM_100)
+		below = baseline.y + font.get_descent(LABEL_SIZE) + 2.0
 	if not in_fight:
 		for tag: Array in [[path_label, UiStyle.GOLD_300], [tactic_label, UiStyle.CREAM_300]]:
 			var text: String = tag[0]
@@ -349,7 +461,7 @@ func _draw() -> void:
 			draw_string(font, tag_at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_SIZE + 1, tag[1])
 			below = tag_at.y + font.get_descent(TAG_SIZE + 1) + 1.0
 	if in_fight:
-		_draw_bars(below, font)
+		_draw_bars(font)
 
 
 static var _plate: StyleBoxFlat = null
@@ -361,9 +473,11 @@ static func _name_plate() -> StyleBoxFlat:
 	return _plate
 
 
-func _draw_bars(below: float, font: Font) -> void:
+func _draw_bars(font: Font) -> void:
 	var left: float = feet.x - BAR_WIDTH / 2.0
 	var y: float = feet.y + over_bars_offset().y + 1.0
+	var tall: float = BAR_HEIGHT * (2.0 if mana_share >= 0.0 else 1.0) + (1.0 if mana_share >= 0.0 else 0.0)
+	draw_rect(Rect2(left - 1.5, y - 1.5, BAR_WIDTH + 3.0, tall + 3.0), LINE)
 	draw_rect(Rect2(left, y, BAR_WIDTH, BAR_HEIGHT), BAR_BACK)
 	draw_rect(Rect2(left, y, BAR_WIDTH * clampf(hp_share, 0.0, 1.0), BAR_HEIGHT), HERO_HP if is_hero() else ENEMY_HP)
 	if shield_share > 0.0:
@@ -375,17 +489,36 @@ func _draw_bars(below: float, font: Font) -> void:
 		var mana_y: float = y + BAR_HEIGHT + 1.0
 		draw_rect(Rect2(left, mana_y, BAR_WIDTH, BAR_HEIGHT), BAR_BACK)
 		draw_rect(Rect2(left, mana_y, BAR_WIDTH * clampf(mana_share, 0.0, 1.0), BAR_HEIGHT), MANA)
-	var x: float = left
-	for tag: Array in status_tags:
+	if not status_tags.is_empty():
+		_draw_tags(font, y - 3.0)
+
+
+## The statuses in one row, centered over the bars, their bottom at
+## `bottom`: an icon with its stacks, or the word where no icon is drawn.
+## Past MAX_TAGS, "+N" says how many more.
+func _draw_tags(font: Font, bottom: float) -> void:
+	var icon_side: float = TAG_SIZE + 5.0
+	var shown: Array[Array] = []
+	var width: float = -TAG_GAP
+	for i: int in mini(status_tags.size(), MAX_TAGS):
+		var tag: Array = status_tags[i]
+		var text: String = tag[0] if tag[2] == null else tag[3]
+		if i == MAX_TAGS - 1 and status_tags.size() > MAX_TAGS:
+			tag = ["", UiStyle.TEXT, null, ""]
+			text = "+%d" % (status_tags.size() - MAX_TAGS + 1)
+		var text_width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_SIZE).x + 4.0 if not text.is_empty() else 0.0
+		var tag_width: float = (icon_side if tag[2] != null else 0.0) + text_width
+		shown.append([tag, text, tag_width])
+		width += tag_width + TAG_GAP
+	var x: float = feet.x - width / 2.0
+	for each: Array in shown:
+		var tag: Array = each[0]
 		var icon: Texture2D = tag[2]
-		var text: String = tag[0] if icon == null else tag[3]
-		var icon_side: float = TAG_SIZE + 2.0 if icon != null else 0.0
-		var tag_width: float = icon_side + (font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_SIZE).x + 4.0 if not text.is_empty() else 0.0)
-		if x + tag_width > left + BAR_WIDTH * 1.5:
-			x = left
-			below += TAG_SIZE + 3.0
-		draw_rect(Rect2(x, below, tag_width, TAG_SIZE + 2.0), BAR_BACK)
+		var room := Rect2(x, bottom - icon_side, each[2], icon_side)
+		draw_style_box(_name_plate(), room)
 		if icon != null:
-			draw_texture_rect(icon, Rect2(x, below, icon_side, icon_side), false)
-		draw_string(font, Vector2(x + icon_side + 2.0, below + TAG_SIZE), text, HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_SIZE, tag[1])
-		x += tag_width + 2.0
+			draw_texture_rect(icon, Rect2(room.position + Vector2(1.0, 1.0), Vector2(icon_side - 2.0, icon_side - 2.0)), false, tag[1])
+		if not String(each[1]).is_empty():
+			var at := Vector2(x + (icon_side if icon != null else 2.0), bottom - icon_side / 2.0 + font.get_ascent(TAG_SIZE) / 2.0 - 1.0)
+			draw_string(font, at, each[1], HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_SIZE, tag[1])
+		x += float(each[2]) + TAG_GAP
