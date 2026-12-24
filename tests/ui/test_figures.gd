@@ -175,3 +175,24 @@ func test_numbers_rise_over_the_bars_and_shots_fly_at_the_body() -> void:
 	assert_lt(archer.body_offset().y, 0.0, "the body is over the feet")
 	assert_gt(archer.body_offset().y, archer.head_offset().y, "and under the head")
 	assert_eq(view.fx._lift("nobody", FightFx.Lift.BODY), Vector2.ZERO)
+
+
+## In a melee the figures are drawn apart, and stay where the fight has them.
+func test_figures_in_a_melee_part() -> void:
+	var view: ArenaView = _view(_player("sentinel_gate"))
+	var one: UnitToken = view.token("brannoc")
+	var other: UnitToken = view.token("rift_worn_sentinel")
+	for each: UnitToken in view.tokens:
+		each.visible = each == one or each == other
+	one.place_at(view, Vector2(6000, 3600))
+	other.place_at(view, Vector2(6100, 3600))
+	for i: int in 40:
+		view._part_figures()
+	assert_lt(one.aside, 0.0, "the left one goes left")
+	assert_gt(other.aside, 0.0, "the right one goes right")
+	assert_lte(maxf(absf(one.aside), absf(other.aside)), ArenaView.PART_MOST * view.hex_px() + 0.01, "not far")
+	assert_almost_eq(one.center(), view.to_pixel_f(Vector2(6000, 3600)), Vector2(0.01, 0.01), "its point hasn't moved")
+	other.place_at(view, Vector2(12000, 3600))
+	for i: int in 40:
+		view._part_figures()
+	assert_almost_eq(one.aside, 0.0, 0.01, "alone, it's drawn on its point again")

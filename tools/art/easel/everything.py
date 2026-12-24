@@ -21,7 +21,7 @@ PACK = pathlib.Path(__file__).resolve().parents[3] / "art" / "packs" / "painted"
 SIZES = {"FIGURE": (640, 896), "CREATURE": (896, 704), "PORTRAIT": (576, 576), "SCENE": (1344, 768), "ICON": (512, 512), "PROP": (576, 576)}
 WIDE = {"enemies/heart_of_the_rift", "enemies/mournwater"}
 # A picture that came out wrong gets another try with its own number.
-SEEDS = {"figures/enemies/rift_pup": 4, "ui/arena/backdrop": 5, "ui/backgrounds/title": 11}
+SEEDS = {"ui/arena/backdrop": 5, "ui/backgrounds/title": 11}
 # Came out facing left.
 TURNED = set()
 
@@ -53,7 +53,15 @@ def jobs():
 
 
 def chosen(starts):
-    return [j for j in jobs() if not starts or any(j["name"].startswith(s) for s in starts)]
+    """The pictures whose names start so, in the order the starts are given; a
+    start that ends in $ is a whole name."""
+    every = jobs()
+    if not starts:
+        return every
+    out = []
+    for s in starts:
+        out += [j for j in every if (j["name"] == s[:-1] if s.endswith("$") else j["name"].startswith(s)) and j not in out]
+    return out
 
 
 def finished(job):

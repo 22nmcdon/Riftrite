@@ -541,7 +541,7 @@ func _falls(fx: Fx) -> bool:
 func _draw_fall(canvas: CanvasItem, fx: Fx, t: float) -> void:
 	var token: UnitToken = _view.token(fx.unit_id)
 	var scale_to: float = token.figure_scale
-	canvas.draw_set_transform(_view.to_pixel_f(fx.from), 0.0, Vector2(-scale_to if token.facing_left else scale_to, scale_to))
+	canvas.draw_set_transform(_view.to_pixel_f(fx.from) + Vector2(token.aside, 0.0), 0.0, Vector2(-scale_to if token.facing_left else scale_to, scale_to))
 	var tint := Color(1, 1, 1, clampf((1.0 - t) / 0.4, 0.0, 1.0))
 	if token.sheet != null:
 		var move: FigureSheet.Move = token.sheet.move(FigureSheet.FALL)

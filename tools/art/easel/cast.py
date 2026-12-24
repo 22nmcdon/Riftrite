@@ -5,7 +5,7 @@ the rift's light in it."""
 
 WHO = {
     "brannoc": ("a broad heavy old knight in dented iron plate and an open-faced iron helm, a short white beard, a torn wine-red surcoat and cloak", "a broad old knight with a short white beard in a dented open-faced iron helm, iron pauldrons and a torn wine-red cloak"),
-    "maren": ("a lean young woman ranger with short auburn hair, a moss-green hooded cloak over worn leather", "a lean young woman ranger with short auburn hair and a moss-green hooded cloak over worn leather"),
+    "maren": ("a lean young woman ranger with short auburn hair, a moss-green hooded cloak over worn leather and dark trousers", "a lean young woman ranger with short auburn hair and a moss-green hooded cloak over worn leather"),
     "vell": ("a slender woman healer in a long bone-white hooded robe with plum trim and a thin veil", "a slender woman healer in a bone-white hood with plum trim and a thin veil, calm lowered eyes"),
     "garrow": ("a huge bald dark-skinned man with a braided beard, bare scarred arms, a rust-red leather harness and heavy iron chains wound round both forearms", "a huge bald dark-skinned man with a braided beard, a rust-red leather harness and iron chains over his shoulders"),
     "tamsin": ("a small wiry woman in dusk-violet cloth wrappings and a hood, the lower half of her face masked", "a small wiry woman in a dusk-violet hood, the lower half of her face masked, sharp eyes"),

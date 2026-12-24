@@ -96,16 +96,19 @@ def grade(picture, contrast=1.06, warm=0.02):
     return np.clip(toned + np.array([warm, 0.0, -warm]) * (0.4 + y), 0, 1)
 
 
-def figure(source, key, height=None, much=0.55, flip=False):
+def figure(source, key, height=None, much=0.85, flip=False):
     picture = load(source)
     picture, alpha = lift(picture[:, ::-1].copy() if flip else picture)
     alpha[alpha < 0.03] = 0
     # Bits of paint that aren't joined to it go.
+    # So do threads of it: a bowstring, a drip, a stray scratch.
+    solid = cv2.morphologyEx((alpha > 0.35).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    alpha = alpha * cv2.GaussianBlur(cv2.dilate(solid, np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 1)
     n, marks, stats, _ = cv2.connectedComponentsWithStats((alpha > 0.2).astype(np.uint8))
     big = stats[1:, 4].max()
     keep = np.isin(marks, [i for i in range(1, n) if stats[i, 4] > big * 0.004])
     alpha = alpha * cv2.dilate(keep.astype(np.uint8), np.ones((5, 5), np.uint8))
-    picture, alpha = finish(grade(picture), alpha, much=much)
+    picture, alpha = finish(grade(picture), alpha, much=much, sizes=(58, 30, 16, 9))
     ys, xs = np.nonzero(alpha > 0.08)
     x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     was = json.loads((OLD / "figures" / "figures.json").read_text()).get(key, {})
@@ -139,11 +142,11 @@ def figure(source, key, height=None, much=0.55, flip=False):
     print(key, entry, out.shape)
 
 
-def portrait(source, key, flip=False, much=0.5):
+def portrait(source, key, flip=False, much=0.75):
     """Head and shoulders, lifted off its backdrop: the game lays it on a card."""
     picture = load(source)
     picture, alpha = lift(picture[:, ::-1].copy() if flip else picture)
-    picture, alpha = finish(grade(picture), alpha, much=much, sizes=(30, 15, 8))
+    picture, alpha = finish(grade(picture), alpha, much=much, sizes=(64, 34, 18, 10))
     crop = cv2.resize(np.dstack([picture * alpha[..., None], alpha]), (512, 512), interpolation=cv2.INTER_AREA).clip(0, 1)
     color = np.where(crop[..., 3:] > 0.004, crop[..., :3] / np.maximum(crop[..., 3:], 0.004), 0)
     to = PACK / "portraits" / (key + ".webp")

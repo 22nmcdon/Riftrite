@@ -12,7 +12,7 @@ signal codex_requested
 signal guide_requested
 
 ## The game's name.
-const GAME: String = "Vowlight"
+const GAME: String = "Three Vows Deep"
 const LINE: String = "A guild of heroes, and the rifts below the Hollow."
 const ACTS_LINE: String = "Three acts of the rift, and what lies deeper."
 const MENU_WIDTH: float = 400.0
@@ -38,7 +38,7 @@ func build() -> void:
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 12)
 	margin.add_child(column)
-	var logo: Label = UiStyle.heading(GAME, 150, UiStyle.BONE_100)
+	var logo: Label = UiStyle.heading(GAME, 118, UiStyle.BONE_100)
 	logo.add_theme_font_override("font", UiStyle.font(UiStyle.TITLE_FONT))
 	logo.add_theme_color_override("font_outline_color", UiStyle.UMBER_900)
 	logo.add_theme_constant_override("outline_size", 0)

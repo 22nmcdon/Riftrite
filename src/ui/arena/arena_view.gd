@@ -69,6 +69,13 @@ enum Mode { PLACEMENT, FIGHT }
 const MARGIN: float = 12.0
 ## Extra room over the board, in hexes, for the top row's figures and bars.
 const TOP_ROOM_HEXES: float = 1.35
+## Figures drawn apart in a melee (_part_figures): how close their feet are
+## down the screen (hexes), how much of their widths they keep between them,
+## the farthest one's drawn from its point (hexes), and how often it's tried.
+const PART_DEPTH: float = 0.75
+const PART_SHARE: float = 0.36
+const PART_MOST: float = 0.6
+const PART_PASSES: int = 3
 ## A flat-top hex's corner radius on the plane: rows are HEX apart, so the
 ## corners are HEX / sqrt(3) from the center.
 const HEX_CORNER: float = HexGrid.HEX / 1.7320508
@@ -299,6 +306,7 @@ func sync_fight(player: FightPlayer) -> void:
 		unit_token.names_shown = player.paused or player.finished() or fx.hovered == unit.id
 		unit_token.show_state(unit, player.sim.tick)
 		unit_token.place_at(self, fx.moved_position(unit.id, player.drawn_position(unit), player.drawn_time()))
+	_part_figures()
 	_stack_tokens()
 	fx.update(player)
 	queue_redraw()
@@ -356,6 +364,40 @@ func token_at(pixel: Vector2) -> UnitToken:
 		if found != null and found.visible and not found.is_queued_for_deletion() and found.get_rect().has_point(pixel):
 			return found
 	return null
+
+
+## In a melee the figures would stand in front of each other, so those too
+## close together are drawn a little apart, side to side; the bigger of two
+## moves less. Where they are in the fight doesn't change.
+func _part_figures() -> void:
+	var near: Array[UnitToken] = []
+	for each: UnitToken in tokens:
+		if each.visible and each.has_figure():
+			near.append(each)
+	var shift: Array[float] = []
+	shift.resize(near.size())
+	shift.fill(0.0)
+	var deep: float = PART_DEPTH * hex_px()
+	var most: float = PART_MOST * hex_px()
+	for _pass: int in PART_PASSES:
+		for i: int in near.size():
+			for j: int in range(i + 1, near.size()):
+				var from: Vector2 = near[i].center()
+				var to: Vector2 = near[j].center()
+				if absf(to.y - from.y) > deep:
+					continue
+				var wide: Vector2 = Vector2(near[i].figure_width(), near[j].figure_width())
+				var apart: float = (to.x + shift[j]) - (from.x + shift[i])
+				var lack: float = (wide.x + wide.y) * PART_SHARE - absf(apart)
+				if lack <= 0.0:
+					continue
+				# One right on top of the other: the hero goes left.
+				var way: float = signf(apart) if absf(apart) > 1.0 else (1.0 if near[i].is_hero() else -1.0)
+				var share: float = wide.y / maxf(wide.x + wide.y, 1.0)
+				shift[i] = clampf(shift[i] - way * lack * share, -most, most)
+				shift[j] = clampf(shift[j] + way * lack * (1.0 - share), -most, most)
+	for i: int in near.size():
+		near[i].part_to(shift[i])
 
 
 ## Keeps the tokens in order down the screen, so a unit nearer the bottom

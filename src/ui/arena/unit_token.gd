@@ -71,6 +71,8 @@ const COPY_ALPHA: float = 0.7
 const FLIGHT_LIFT: float = 0.35
 ## A figure's canvas height, in hexes.
 const FIGURE_HEXES: float = 2.3
+## How much of the way aside a figure slides each time (part_to).
+const PART_PACE: float = 0.25
 ## The ring under a figure's feet: how much flatter than wide it is.
 const RING_FLAT: float = 0.4
 ## The smallest circle drawn, the smallest half-width to hover or grab, and
@@ -123,6 +125,9 @@ var figure_feet: Vector2 = FigureArt.FEET
 var figure_head: Vector2 = Vector2.ZERO
 var figure_muzzle: Vector2 = Vector2.ZERO
 var facing_left: bool = false
+## How far beside its point it's drawn, in pixels, so a melee can be read
+## (ArenaView._part_figures). `feet` has it in; center() doesn't.
+var aside: float = 0.0
 ## Its radius on screen, the figure's pixels per canvas pixel, and where
 ## the unit's point is in the token's rect (set by place()).
 var radius_px: float = 0.0
@@ -189,7 +194,7 @@ func has_figure() -> bool:
 
 ## The screen point the unit stands on (its point on the plane).
 func center() -> Vector2:
-	return position + feet
+	return position + feet - Vector2(aside, 0.0)
 
 
 ## The radius its circle (or the ring under its figure) is drawn at.
@@ -224,28 +229,42 @@ func place_at(view: ArenaView, point: Vector2) -> void:
 		rect = rect.merge(Rect2(drawn.position + at, drawn.size))
 	position = rect.position
 	size = rect.size
-	feet = at - rect.position
+	feet = at - rect.position + Vector2(aside, 0.0)
 	queue_redraw()
+
+
+## Slides to `across` pixels beside its point, a part of the way each time
+## it's called.
+func part_to(across: float) -> void:
+	if is_equal_approx(aside, across):
+		return
+	aside = lerpf(aside, across, PART_PACE) if absf(across - aside) > 0.5 else across
+	place_at(_view, drawn_at)
+
+
+## How wide its figure's drawn, in pixels.
+func figure_width() -> float:
+	return figure_bounds.size.x * figure_scale
 
 
 ## What the figure covers, relative to the unit's point.
 func figure_rect() -> Rect2:
 	var left: float = figure_feet.x - figure_bounds.end.x if facing_left else figure_bounds.position.x - figure_feet.x
-	return Rect2(Vector2(left, figure_bounds.position.y - figure_feet.y) * figure_scale, figure_bounds.size * figure_scale)
+	return Rect2(Vector2(left, figure_bounds.position.y - figure_feet.y) * figure_scale + Vector2(aside, 0.0), figure_bounds.size * figure_scale)
 
 
 ## A point on the figure's canvas, relative to the unit's point (mirrored
 ## when it faces left).
 func canvas_offset(at: Vector2) -> Vector2:
 	var from_feet: Vector2 = (at - figure_feet) * figure_scale
-	return Vector2(-from_feet.x if facing_left else from_feet.x, from_feet.y)
+	return Vector2((-from_feet.x if facing_left else from_feet.x) + aside, from_feet.y)
 
 
 ## Where the top of its head is (the manifest's head; the top of the circle
 ## without art), relative to the unit's point.
 func head_offset() -> Vector2:
 	if has_figure():
-		return Vector2(0.0, canvas_offset(figure_head).y)
+		return Vector2(aside, canvas_offset(figure_head).y)
 	return Vector2(0.0, -body_px() * ((1.0 + FLIGHT_LIFT) if flying else 1.0))
 
 
@@ -262,7 +281,7 @@ func muzzle_offset() -> Vector2:
 func body_offset() -> Vector2:
 	if has_figure():
 		var drawn: Rect2 = figure_rect()
-		return Vector2(0.0, (drawn.position.y + minf(drawn.end.y, 0.0)) / 2.0)
+		return Vector2(aside, (drawn.position.y + minf(drawn.end.y, 0.0)) / 2.0)
 	return Vector2(0.0, -body_px() * FLIGHT_LIFT if flying else 0.0)
 
 

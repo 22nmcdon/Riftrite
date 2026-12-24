@@ -78,4 +78,4 @@ What we learned:
 
 ## 7. The name
 
-The painted title says **Vowlight** in place of Riftrite: the vows are what the game's about, and the light is the rift's. A web search found no other game called that. The repository, the builds' file names, and the saves keep the old name until it's settled.
+The title says **Three Vows Deep** in place of Riftrite: three heroes, a vow each, and the way down. A web search found no other game called that. The repository, the builds' file names, and the saves keep the old name until Noah's settled on it. Ruled out: Vowlight, by Noah in September.
