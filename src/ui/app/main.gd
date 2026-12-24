@@ -86,6 +86,7 @@ func _ready() -> void:
 	_toast.add_theme_constant_override("outline_size", 8)
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_toast)
+	resized.connect(_fit_pictures)
 	show_title()
 
 
@@ -351,6 +352,14 @@ func show_screen(next: UiScreen) -> void:
 	_show_scene()
 
 
+## A map starts at the window's left edge, whatever the window's shape
+## (ActMap lays its days out the same way); other scenes are centered.
+func _fit_pictures() -> void:
+	for picture: TextureRect in [backdrop, _leaving]:
+		var from_left: bool = picture.texture != null and picture.texture.resource_path.contains("/ui/map/")
+		picture.offset_right = maxf(size.y * picture.texture.get_width() / picture.texture.get_height() - size.x, 0.0) if from_left else 0.0
+
+
 ## The current screen's scene, fading in over the last one.
 func _show_scene() -> void:
 	backdrop.visible = screen.shows_backdrop
@@ -365,6 +374,7 @@ func _show_scene() -> void:
 		return
 	_leaving.texture = backdrop.texture
 	backdrop.texture = next
+	_fit_pictures()
 	if _leaving.texture == null or not is_inside_tree():
 		return
 	_leaving.visible = true

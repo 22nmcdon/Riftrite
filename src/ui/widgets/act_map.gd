@@ -172,10 +172,11 @@ func _notification(what: int) -> void:
 
 
 func _layout() -> void:
-	# As Main draws the scene: covering the window, centered.
+	# As Main draws the scene: covering the window, from its left edge (day
+	# 1 is there; a tall window cuts the right, which has nothing on it).
 	var window: Vector2 = get_viewport_rect().size if is_inside_tree() else size
 	_scale = maxf(window.x / MAP_SIZE.x, window.y / MAP_SIZE.y)
-	_origin = (window - MAP_SIZE * _scale) / 2.0 - (global_position if is_inside_tree() else Vector2.ZERO)
+	_origin = Vector2(0.0, (window.y - MAP_SIZE.y * _scale) / 2.0) - (global_position if is_inside_tree() else Vector2.ZERO)
 	for day: int in fights:
 		var nodes: Array = fights[day]
 		for i: int in nodes.size():
