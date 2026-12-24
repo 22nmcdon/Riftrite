@@ -22,7 +22,8 @@ func run() -> void:
 
 func _find_scripts(dir: String) -> Array[String]:
 	var found: Array[String] = []
-	if not DirAccess.dir_exists_absolute(dir):
+	# A folder with its own project (tools/art/studio) isn't this project's.
+	if not DirAccess.dir_exists_absolute(dir) or FileAccess.file_exists(dir.path_join("project.godot")):
 		return found
 	# Sorted so the report order is stable.
 	var files: PackedStringArray = DirAccess.get_files_at(dir)
