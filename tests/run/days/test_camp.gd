@@ -179,6 +179,8 @@ func test_dig_in_places_a_rock() -> void:
 	assert_eq(flow.place_rock(Vector2i(0, 0)), "Dig In wasn't taken")
 	flow.choose_camp(0)
 	assert_eq(flow.place_rock(Vector2i(0, 4)), "a rock goes on a hex in your zone")
+	# At camp, the fight just won doesn't matter, wet or not.
+	flow.state.chosen = "eel_run"
 	assert_eq(flow.place_rock(Vector2i(0, 1)), "")
 	_to_fight(flow)
 	assert_has(_setup(flow).rocks, Vector2i(0, 1))

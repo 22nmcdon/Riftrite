@@ -33,8 +33,8 @@ The sim, thirteen heroes with 39 paths and 78 apexes, three acts with their boss
    | --- | --- |
    | The Rift | nothing: the game as it's tuned |
    | Twisted | specialized enemies from day 3 of every act, at least half of them |
-   | Hardened | one more upgrade on every elite (never more than two) |
-   | Long Oaths | deeds take a quarter longer |
+   | Hardened | two upgrades on every elite |
+   | Long Oaths | deeds take a tenth longer |
    | It Learns | the rift learns for every elite and boss, in every act |
    | Veiled | what's specialized, upgraded, or learned isn't told before the fight |
 
@@ -45,3 +45,18 @@ The sim, thirteen heroes with 39 paths and 78 apexes, three acts with their boss
 ## Questions
 
 - **FA. The look of the figures:** the riftkit pack (free 3D characters drawn with the style guide's ink line and gold light) or something else? Waiting on the playtester's eye.
+
+## F-7: what the runs showed
+
+- **The normal rift hasn't moved.** The bench's 30 fingerprints and the random bot's run report are the same, line for line, as before the finishing plan.
+- **The difficulties, by the simple bot** (80 runs each on the same seeds, drafting; runs won, and Act 1 won). The first numbers had a cliff: a quarter longer on every deed pushed most first transformations past day 4, and Act 1 went from 68% to 36%. A tenth keeps the step a step. Hardened's one upgrade changed nothing the runs could show, so it's two.
+
+  | Difficulty | Runs won | Act 1 won |
+  | --- | --- | --- |
+  | The Rift | 21% | 72% |
+  | Twisted | 13% | 67% |
+  | Hardened | 10% | 65% |
+  | Long Oaths | 10% | 51% |
+
+  Veiled hides words, not numbers, so a bot can't feel it.
+- **The soak** (`tools/runners/soak.gd`) played whole runs through the real screens, in every difficulty, into endless. It found: a fight's result with thralls on the heroes' side, a path's own snowball on the day screen, Dig In's rock refused at camp, and a Trapper's snare on a rock (the Tide Choir) keeping Maren off the board and the fight from starting. All fixed, each with a test.

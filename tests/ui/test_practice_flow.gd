@@ -152,6 +152,20 @@ func _to_arena_from_list(main: Main, encounter_id: String) -> ArenaScreen:
 	return main.screen as ArenaScreen
 
 
+## Whoever joins the heroes' side in a fight (a thrall, a copy) isn't in the
+## result, and doesn't break it.
+func test_the_result_leaves_out_who_joined() -> void:
+	var main: Main = _main()
+	var arena: ArenaScreen = await _to_arena(main, "the_pack")
+	arena._fight()
+	var sim: CombatSim = arena.player.sim
+	sim.heroes.append(sim.enemies[0])
+	arena.skip()
+	assert_eq(arena._result_heroes.get_child_count(), 3)
+	assert_string_contains(ArenaScreen.result_text(sim, arena.names), "Vell")
+	await wait_process_frames(1)
+
+
 func test_the_result_text() -> void:
 	var main: Main = _main()
 	var arena: ArenaScreen = await _to_arena(main, "the_pack")

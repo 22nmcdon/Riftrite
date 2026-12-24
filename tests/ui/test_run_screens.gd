@@ -425,6 +425,26 @@ func test_what_grew_shows_after_a_fight_and_now_in_the_panel() -> void:
 	await wait_frames(1)
 
 
+## Dig In's rock set where someone stands moves them, and the fight still
+## starts.
+func test_a_rock_moves_whoever_stands_there() -> void:
+	var main: Main = _main()
+	main.start_run({"brannoc": "hearthwall", "maren": "trapper", "vell": "wardweaver"} as Dictionary[String, String], 7)
+	var flow: RunFlow = _flow(main)
+	flow.state.dig_in = true
+	flow.state.hero("maren").transformed = true
+	flow.choose_fight(0)
+	main.show_run_fight()
+	var arena: ArenaScreen = main.screen
+	var hex: Vector2i = arena.formation["maren"]
+	arena._place_rock(hex)
+	assert_eq(flow.state.rock, [hex.x, hex.y] as Array[int])
+	assert_ne(arena.formation["maren"], hex)
+	assert_eq(arena.formation.size(), 3)
+	assert_not_null(arena.current_setup())
+	await wait_frames(1)
+
+
 ## A path's own snowball (Hob's Fence) steps up on the day screen too (found
 ## by the soak: it broke the screen).
 func test_what_a_path_grew() -> void:

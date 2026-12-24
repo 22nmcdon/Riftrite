@@ -35,7 +35,7 @@ func test_tiers_stack() -> void:
 	var flow: RunFlow = _flow(_tier("Twisted"))
 	assert_eq([flow.act.specialized_from_day, flow.act.specialized_share_pct, flow.act.elite_upgrades_max], [3, 50, 0])
 	flow = _flow(_tier("Veiled"))
-	assert_eq([flow.act.specialized_from_day, flow.act.elite_upgrades_min, flow.act.elite_upgrades_max], [3, 1, 1])
+	assert_eq([flow.act.specialized_from_day, flow.act.elite_upgrades_min, flow.act.elite_upgrades_max], [3, 2, 2])
 	assert_true(flow.act.learns_from("elite") and flow.act.learns_from("boss"))
 	assert_true(_run.veiled(flow.state))
 	flow.state.act = 3
@@ -48,7 +48,7 @@ func test_deeds_take_longer() -> void:
 	var deed: DeedDef = _run.content.paths["deadeye"].deed
 	assert_eq(_run.deed_goal(0, deed), deed.threshold)
 	assert_eq(_run.deed_goal(_tier("Hardened"), deed), deed.threshold)
-	assert_eq(_run.deed_goal(_tier("Long Oaths"), deed), FixedMath.apply_bp(deed.threshold, 12500))
+	assert_eq(_run.deed_goal(_tier("Long Oaths"), deed), FixedMath.apply_bp(deed.threshold, 11000))
 
 
 func test_a_run_keeps_its_tier() -> void:

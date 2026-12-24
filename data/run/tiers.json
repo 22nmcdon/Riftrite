@@ -11,13 +11,13 @@
   },
   {
     "name": "Hardened",
-    "text": "Elites carry an upgrade in every act, and always two in the last.",
-    "elite_upgrades_add": 1
+    "text": "Every elite carries two upgrades, from the first act on.",
+    "elite_upgrades_add": 2
   },
   {
     "name": "Long Oaths",
-    "text": "Deeds take a quarter longer to fill, so heroes transform later.",
-    "deed_bp": 12500
+    "text": "Deeds take a tenth longer to fill, so heroes transform later.",
+    "deed_bp": 11000
   },
   {
     "name": "It Learns",
