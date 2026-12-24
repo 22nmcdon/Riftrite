@@ -21,7 +21,7 @@ var vows: Dictionary[String, String] = {}
 ## Each hero's last chosen path, kept while it's off the team.
 var _chosen: Dictionary[String, String] = {}
 var draft_buttons: Dictionary[String, Button] = {}
-var _draft: HFlowContainer
+var _draft: HBoxContainer
 var _draft_note: Label
 var _go: Button
 var run_seed: int = 1
@@ -71,10 +71,11 @@ func build() -> void:
 	_draft_note = UiStyle.over_scene(UiStyle.label("", 20, UiStyle.TEAL_200), 7)
 	_draft_note.size_flags_vertical = Control.SIZE_SHRINK_END
 	head.add_child(_draft_note)
-	_draft = HFlowContainer.new()
-	_draft.alignment = FlowContainer.ALIGNMENT_CENTER
-	_draft.add_theme_constant_override("h_separation", 8)
-	_draft.add_theme_constant_override("v_separation", 10)
+	# One row whatever happens: a row that wraps makes the page scroll, and the
+	# scroll bar takes the width that would unwrap it.
+	_draft = HBoxContainer.new()
+	_draft.alignment = BoxContainer.ALIGNMENT_CENTER
+	_draft.add_theme_constant_override("separation", 8)
 	column.add_child(_draft)
 	_cards = HBoxContainer.new()
 	_cards.size_flags_vertical = Control.SIZE_EXPAND_FILL

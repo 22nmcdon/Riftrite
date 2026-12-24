@@ -303,8 +303,15 @@ func abandon_run() -> void:
 		show_day()
 
 
-## Shows a tip, once ever, after any already up (F-5).
+## Shows a tip, once ever, after any already up (F-5). A new step's puts away
+## the last step's, read or not (one never read shows again another time).
 func show_tip(id: String) -> void:
+	if id in TipCard.STEPS:
+		_tips.assign(_tips.filter(func(other: String) -> bool: return other == id or not other in TipCard.STEPS))
+		if tip_card != null and not _tips.has(tip_card.tip):
+			tip_card.queue_free()
+			tip_card = null
+			_next_tip()
 	if not Settings.is_on("tips") or TipCard.seen(id) or _tips.has(id):
 		return
 	_tips.append(id)
@@ -323,7 +330,7 @@ func _next_tip() -> void:
 	tip_card = TipCard.make(_tips[0])
 	tip_card.closed.connect(_next_tip)
 	add_child(tip_card)
-	tip_card.position = Vector2(28, 96)
+	tip_card.position = TipCard.PLACES.get(tip_card.tip, TipCard.PLACE)
 
 
 ## A screen's tips go with it (one never read shows again another time).

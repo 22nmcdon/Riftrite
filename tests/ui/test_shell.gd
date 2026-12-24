@@ -218,6 +218,22 @@ func test_the_words() -> void:
 	assert_string_contains(Glossary.about("Applies 2 Burn.", content), "damage a second for each stack")
 
 
+## A tip is as tall as its words, not the window, and goes when its step does.
+func test_a_tip_fits_its_words_and_its_step() -> void:
+	var main: Main = _main()
+	main.start_run(TEAM, 7)
+	_escape(main)
+	_escape(main)
+	assert_eq(main.tip_card.tip, "route")
+	await wait_process_frames(4)
+	assert_lt(main.tip_card.size.y, 320.0)
+	main.show_tip("loadout")
+	assert_eq(main.tip_card.tip, "loadout")
+	main.show_tip("route")
+	assert_eq(main.tip_card.tip, "route", "never read, so it shows again")
+	await wait_process_frames(2)
+
+
 func test_every_tip_has_its_words() -> void:
 	for id: String in TipCard.TIPS:
 		assert_eq(TipCard.TIPS[id].size(), 2, id)

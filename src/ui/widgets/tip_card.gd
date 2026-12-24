@@ -28,6 +28,14 @@ const TIPS: Dictionary[String, Array] = {
 	"apex": ["The apex vow", "A transformed hero can go one step further. Vow to an apex and fill its deed."],
 }
 
+## Tips about the step the player is on: the next step's puts the last one
+## away.
+const STEPS: Array[String] = ["draft", "route", "lost", "loadout", "placement", "fight", "pick", "shop", "nodes"]
+
+## Where a tip lies over the screen: out of the way of what it's about.
+const PLACE := Vector2(28, 96)
+const PLACES: Dictionary[String, Vector2] = {"draft": Vector2(1460, 96), "route": Vector2(1470, 640), "lost": Vector2(1470, 640)}
+
 ## Tests point it somewhere harmless.
 static var path: String = PATH
 static var _seen: Array[String] = []
@@ -84,4 +92,6 @@ static func make(id: String) -> TipCard:
 	var button: Button = UiStyle.button("Got it", func() -> void: card.closed.emit())
 	button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	column.add_child(button)
+	# Its wrapped lines only know their height once laid out.
+	card.minimum_size_changed.connect(card.reset_size, CONNECT_DEFERRED)
 	return card

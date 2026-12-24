@@ -440,7 +440,7 @@ func _section(title: String, line: String = "") -> VBoxContainer:
 	words.add_theme_constant_override("separation", 5)
 	words.custom_minimum_size = Vector2(minf(LINE_WIDTH, _room()), 0)
 	# Over a shop's bright, busy scene it needs a real panel to read.
-	section.add_child(_plate(words) if _keeper != null else UiStyle.veil(words))
+	section.add_child(_plate(words) if _keeper != null or shade != "all" else UiStyle.veil(words))
 	section.set_meta("words", words)
 	var head: Label = UiStyle.over_scene(UiStyle.heading(title, 38, UiStyle.HIGHLIGHT), 6)
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -463,8 +463,13 @@ func _line(section: Container, text: String, size: int, color: Color) -> Label:
 	if section.has_meta("words") and section.get_child_count() == 1:
 		(section.get_meta("words") as Control).add_child(line)
 	else:
-		section.add_child(_plate(line) if _keeper != null else UiStyle.veil(line))
+		section.add_child(_plate(line) if _keeper != null or shade != "all" else UiStyle.veil(line))
 	return line
+
+
+## "1 relic", "no relics", "3 relics".
+static func _count(number: int, what: String) -> String:
+	return "%s %s%s" % ["no" if number == 0 else str(number), what, "" if number == 1 else "s"]
 
 
 func _plate(child: Control) -> PanelContainer:
@@ -1380,13 +1385,13 @@ func _fill_end() -> void:
 	if state.endless:
 		# Endless (phase 8 part 1): the floor it fell on is the score.
 		var floor_now: int = session.flow.floor_number()
-		section = _section("The rift takes them on floor %d" % floor_now, "Act %d won, then %d floors deep, with %d relics and %d duo bonds found." % [state.act, floor_now, state.relics.size(), state.bonds_found.size()])
+		section = _section("The rift takes them on floor %d" % floor_now, "Act %d won, then %d floors deep, with %s and %s found." % [state.act, floor_now, _count(state.relics.size(), "relic"), _count(state.bonds_found.size(), "duo bond")])
 		var best: Dictionary = RunRecords.best(session.records_path, state.act)
 		var said: String = "A new deepest: floor %d." % floor_now if session.new_best else "Your deepest: floor %d." % int(best.get("floor", floor_now))
 		_line(section, said, 20, UiStyle.HIGHLIGHT)
 	else:
 		section = _section("The rift is quiet: the run is won" if won else "The rift keeps them: the run is lost",
-			"Act %d, day %d of %d, with %d relics and %d duo bonds found." % [state.act, state.day, session.flow.act.days.size(), state.relics.size(), state.bonds_found.size()])
+			"Act %d, day %d of %d, with %s and %s found." % [state.act, state.day, session.flow.act.days.size(), _count(state.relics.size(), "relic"), _count(state.bonds_found.size(), "duo bond")])
 	if session.opened_tier > 0:
 		_line(section, "A harder rift opens: %s. %s" % [session.run.tiers[session.opened_tier].name, session.run.tiers[session.opened_tier].text], 22, UiStyle.ACCENT_TEXT)
 	if session.run.acts.size() > 1 and not state.endless:
@@ -1404,7 +1409,7 @@ func _fill_end() -> void:
 		card.add_child(portrait)
 		card.add_child(UiStyle.heading(_hero_name(hero.id), 26, UiStyle.TEXT))
 		var became: String = session.content.apexes[hero.apex].name if hero.apex_earned else (session.content.paths[hero.path].name if hero.transformed else "%s, never filled" % session.content.paths[hero.path].name)
-		card.add_child(UiStyle.label("%s · %d upgrades" % [became, hero.upgrades.size()], 17, UiStyle.ACCENT_TEXT if hero.transformed else UiStyle.TEXT_DIM))
+		card.add_child(UiStyle.label("%s · %s" % [became, _count(hero.upgrades.size(), "upgrade")], 17, UiStyle.ACCENT_TEXT if hero.transformed else UiStyle.TEXT_DIM))
 	var history: VBoxContainer = _card(row, 640.0)
 	history.add_child(UiStyle.heading("The road", 26, UiStyle.TEXT))
 	var road := ScrollContainer.new()
