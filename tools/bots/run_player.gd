@@ -20,6 +20,7 @@ static func play(run: RunContent, run_seed: int, bot: Bot, vows: Dictionary[Stri
 	var flow: RunFlow = RunFlow.start(run, run_seed, vows, errors, bot.testing)
 	if flow == null:
 		return null
+	flow.offer_start_relics()
 	bot.begin(flow)
 	for i: int in MAX_STEPS:
 		if flow.state.phase == RunState.Phase.ENDED:

@@ -247,6 +247,7 @@ static func _play(run: RunContent, run_seed: int, bot_name: String, endless: boo
 	if flow == null:
 		return line
 	var state: RunState = flow.state
+	flow.offer_start_relics()
 	bot.begin(flow)
 	var shards: int = state.shards
 	var wounds: int = 0

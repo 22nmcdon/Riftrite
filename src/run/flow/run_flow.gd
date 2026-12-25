@@ -93,10 +93,15 @@ static func start(run_content: RunContent, run_seed: int, vows: Dictionary[Strin
 	state.options = ActDraw.draw(run_content, run_seed)
 	var flow: RunFlow = resume(run_content, state)
 	flow._start_day()
-	# What the run may build around (Offers.start_relics): one, or none.
-	if flow.act.start_relics > 0:
-		state.relic_choice = Offers.start_relics(run_content, state, flow.act.start_relics)
 	return flow
+
+
+## Offers what the run may build around (Offers.start_relics), before its
+## first fight: one relic to take, or none. The game and the bots call it as
+## a run starts; once a fight is chosen it's gone.
+func offer_start_relics() -> void:
+	if state.act == 1 and state.day == 1 and state.phase == RunState.Phase.ROUTE and act.start_relics > 0:
+		state.relic_choice = Offers.start_relics(run, state, act.start_relics)
 
 
 ## A flow over a state already made (a loaded save).

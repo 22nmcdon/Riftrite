@@ -73,6 +73,8 @@ func _play(run_seed: int, bot_name: String, carry: bool, floors: int) -> void:
 		flow = _main.run_session.flow if _main.run_session != null else null
 	else:
 		flow = RunFlow.start(_run, run_seed, vows, errors, false, tier)
+		if flow != null:
+			flow.offer_start_relics()
 	if flow == null:
 		_broken.append("%s didn't start: %s" % [who, ", ".join(errors)])
 		return

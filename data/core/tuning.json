@@ -40,9 +40,9 @@
   "tie_ms": 180000,
   "vanguard_by_act": {
     "_note": "The hero placed farthest forward is the vanguard: this much more max HP and DEF, flat (docs/plans/tuning/fun-pass.md).",
-    "1": {"hp": 200, "def": 15},
-    "2": {"hp": 250, "def": 15},
-    "3": {"hp": 300, "def": 15}
+    "1": {"hp": 280, "def": 10},
+    "2": {"hp": 340, "def": 10},
+    "3": {"hp": 400, "def": 10}
   },
   "collapse_by_act": {
     "_note": "Damage per second starts at base (Act 1: 15, phase 5c Decision 8) and grows by growth each second; from collapse_surge_ms the growth itself rises by accel each second. Act 3's is Decision 14 of rebuild-phase8-acts.md.",

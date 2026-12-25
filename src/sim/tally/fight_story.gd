@@ -90,7 +90,7 @@ static func _kind_name(sim: CombatSim, kind: String) -> String:
 			found = unit.def.name
 	if found.is_empty():
 		return kind
-	return "The %d %ss" % [count, found] if count > 1 else ("The " + found if not found.contains(" of ") and count == 1 else found)
+	return "The %d %s%s" % [count, found, "es" if found.ends_with("ch") or found.ends_with("s") else "s"] if count > 1 else ("The " + found if not found.contains(" of ") and count == 1 else found)
 
 
 static func _with(entry: LogEntry) -> String:

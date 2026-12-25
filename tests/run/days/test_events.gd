@@ -61,6 +61,13 @@ func _setup(flow: RunFlow, formation: Dictionary[String, Vector2i] = Bot.formati
 	return setup
 
 
+## `hero_id`'s max HP before an event's change: its kit's, and the vanguard's
+## where the bots' formation stands it in front.
+func _placed_hp(flow: RunFlow, hero_id: String) -> int:
+	var hp: int = flow.kit_of(hero_id).stats.get_stat(UnitStats.Stat.HP)
+	return hp + (_run.content.tuning.vanguard_for_act(1).x if Vanguard.holder(_run.content, Bot.formation()) == hero_id else 0)
+
+
 func _hero_setup(setup: FightSetup, hero_id: String) -> UnitSetup:
 	return setup.heroes.filter(func(unit: UnitSetup) -> bool: return unit.id == hero_id)[0]
 
@@ -170,7 +177,7 @@ func test_the_old_well() -> void:
 	var hero_id: String = (weakened[0] as RunState.Hero).id
 	flow.leave_node()
 	flow.choose_fight(0)
-	assert_eq(_hero_setup(_setup(flow), hero_id).def.stats.get_stat(UnitStats.Stat.HP), FixedMath.apply_bp(flow.kit_of(hero_id).stats.get_stat(UnitStats.Stat.HP), 9000), "10% less max HP")
+	assert_eq(_hero_setup(_setup(flow), hero_id).def.stats.get_stat(UnitStats.Stat.HP), FixedMath.apply_bp(_placed_hp(flow, hero_id), 9000), "10% less max HP")
 	flow = _at("event:old_well")
 	flow._gain_item("fleet")
 	assert_eq(flow.choose_event(_choice(flow, "coin"), "echo"), "echo can't go a rank up")
@@ -217,7 +224,7 @@ func test_ashes_of_a_band() -> void:
 	flow.choose_fight(0)
 	var setup: FightSetup = _setup(flow)
 	for hero: RunState.Hero in flow.state.heroes:
-		assert_eq(_hero_setup(setup, hero.id).def.stats.get_stat(UnitStats.Stat.HP), FixedMath.apply_bp(flow.kit_of(hero.id).stats.get_stat(UnitStats.Stat.HP), 10500), "+5% max HP next fight")
+		assert_eq(_hero_setup(setup, hero.id).def.stats.get_stat(UnitStats.Stat.HP), FixedMath.apply_bp(_placed_hp(flow, hero.id), 10500), "+5% max HP next fight")
 
 
 func test_the_bloodied_oath() -> void:
@@ -271,7 +278,7 @@ func test_each_oath() -> void:
 	formation["brannoc"] = Vector2i(0, front)
 	var brannoc: UnitSetup = _hero_setup(_setup(flow, formation), "brannoc")
 	assert_null(brannoc.tactic, "its tactic set aside")
-	assert_eq(brannoc.def.stats.get_stat(UnitStats.Stat.DEF), flow.kit_of("brannoc").stats.get_stat(UnitStats.Stat.DEF) + 20)
+	assert_eq(brannoc.def.stats.get_stat(UnitStats.Stat.DEF), flow.kit_of("brannoc").stats.get_stat(UnitStats.Stat.DEF) + 20 + _run.content.tuning.vanguard_for_act(1).y)
 	# Blood Price: a fall is 2 wounds.
 	flow = _sworn("blood_price", "maren")
 	flow.record(Bot.formation(), _result(FightResult.Outcome.DEFEAT, ["maren", "vell"] as Array[String]))

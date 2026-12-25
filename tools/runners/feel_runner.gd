@@ -92,6 +92,7 @@ func _play(run: RunContent, run_seed: int, combos: Array[Dictionary], options: D
 	vows.assign(combos[run_seed * 37 % combos.size()])
 	var errors: Array[String] = []
 	var flow: RunFlow = RunFlow.start(run, run_seed, vows, errors)
+	flow.offer_start_relics()
 	bot.begin(flow)
 	var state: RunState = flow.state
 	var fought: int = 0

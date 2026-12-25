@@ -164,6 +164,7 @@ func test_a_veiled_rift_tells_nothing_before_the_fight() -> void:
 	var main: Main = _main()
 	main.start_run(TEAM, 7, false, _run.tiers.size() - 1)
 	var flow: RunFlow = main.run_session.flow
+	flow.decline_relic()
 	flow.state.day = 4
 	flow._start_day()
 	main.show_day()

@@ -302,7 +302,9 @@ static func relics(run: RunContent, state: RunState, visit: int, count: int, tie
 ## is what to build around. Fewer (or any rares) if the threads run short.
 static func start_relics(run: RunContent, state: RunState, count: int) -> Array[String]:
 	var rng: SimRng = RunRandom.stream(state.seed_value, [RunRandom.RELIC, state.act, 0, 0, 0])
-	var team: Array[String] = run.threads.of_team(state) if run.threads != null else [] as Array[String]
+	var team: Array[String] = []
+	if run.threads != null:
+		team = run.threads.of_team(state)
 	var drawn: Array[String] = []
 	var used: Array[String] = []
 	while drawn.size() < count:
