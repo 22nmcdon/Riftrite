@@ -23,6 +23,7 @@
   "losses_to_end": 2,
   "slots": 3,
   "pick_shards": 5,
+  "day_strength_bp": [9500, 10500, 11500, 11000, 12500, 12500, 13500],
   "path_card_pct": 65,
   "wild_card_pct": 25,
   "prices": {
@@ -57,20 +58,20 @@
     },
     "ranks": {
       "charm": [
-        4,
-        8
+        2,
+        4
       ],
       "tactic": [
-        60000,
-        180000
+        40000,
+        100000
       ],
       "sigil": [
-        10,
-        25
+        6,
+        15
       ],
       "gambit": [
-        3,
-        6
+        2,
+        4
       ]
     }
   },

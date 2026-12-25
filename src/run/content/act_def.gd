@@ -33,6 +33,10 @@ var path_card_pct: int = 0
 ## How many relics the run's start offers, one to take (0: none; the first
 ## act's).
 var start_relics: int = 0
+## Each day's fights' enemies' HP and ATK, times this (basis points; empty:
+## as the encounters have them). One fight can come on several days, and the
+## heroes grow between them.
+var day_strength_bp: Array[int] = []
 ## Shards to treat one wound, and a shop's first reroll (each after it costs
 ## 1 more); the boss shop's first reroll.
 var wound_price: int = 4
@@ -192,6 +196,8 @@ static func read(reader: DataReader) -> ActDef:
 	def.wild_card_pct = reader.req_int("wild_card_pct", 0, 100)
 	def.path_card_pct = reader.opt_int("path_card_pct", 0, 0, 100)
 	def.start_relics = reader.opt_int("start_relics", 0, 0, 3)
+	if reader.has("day_strength_bp"):
+		def.day_strength_bp = reader.req_int_array("day_strength_bp")
 	var prices: DataReader = reader.req_object("prices")
 	if prices != null:
 		def.wound_price = prices.req_int("wound", 0)

@@ -213,6 +213,9 @@ static func _modify_enemies(flow: RunFlow, setup: FightSetup, hunting: bool, err
 		for modifier: CampsDef.Modifier in _rift_modifiers(flow):
 			if modifier.mod != null:
 				mods.append(modifier.mod)
+		var strength: KitMod = _day_mod(flow)
+		if strength != null:
+			mods.append(strength)
 		var growth: KitMod = flow._floor_growth_mod()
 		if growth != null:
 			mods.append(growth)
@@ -227,6 +230,17 @@ static func _modify_enemies(flow: RunFlow, setup: FightSetup, hunting: bool, err
 			setup.summon_kits[i] = mod.apply(setup.summon_kits[i], problems)
 	for problem: String in problems:
 		errors.append("an enemy upgrade leaves a kit unsound: %s" % problem)
+
+
+## The act's strength for today's enemies (ActDef.day_strength_bp), or null.
+static func _day_mod(flow: RunFlow) -> KitMod:
+	var strengths: Array[int] = flow.act.day_strength_bp
+	if flow.state.day < 1 or flow.state.day > strengths.size() or strengths[flow.state.day - 1] == FixedMath.BP_ONE:
+		return null
+	var mod: KitMod = KitMod.make()
+	mod.stats_bp[UnitStats.Stat.HP] = strengths[flow.state.day - 1]
+	mod.stats_bp[UnitStats.Stat.ATK] = strengths[flow.state.day - 1]
+	return mod
 
 
 ## The Old Well's cut (phase 5c step 8c): max HP times the weaken result's

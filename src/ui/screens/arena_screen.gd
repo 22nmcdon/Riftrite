@@ -84,6 +84,7 @@ var result_box: VBoxContainer
 var result_panel: PanelContainer
 var _result_heroes: HBoxContainer
 var _resume_after: bool = false
+var result_story: Label = null
 var result_details: Label
 var result_chart: FightChart
 var _controls_box: VBoxContainer
@@ -607,6 +608,11 @@ func _build_result() -> PanelContainer:
 	_result_heroes.alignment = BoxContainer.ALIGNMENT_CENTER
 	_result_heroes.add_theme_constant_override("separation", 20)
 	result_box.add_child(_result_heroes)
+	# Why it was lost (FightStory), so the replay of the day can answer it.
+	result_story = UiStyle.label("", 19, UiStyle.TEXT)
+	result_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	result_story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	result_box.add_child(result_story)
 	result_details = UiStyle.label("", 16, UiStyle.TEXT)
 	result_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	result_details.visible = Settings.testing_tools()
@@ -951,6 +957,8 @@ func _show_result() -> void:
 	_result_shown = true
 	outcome_label.text = outcome_text(player.sim.outcome, player.fight_seconds())
 	outcome_label.add_theme_color_override("font_color", UiStyle.BAD if player.sim.outcome == FightResult.Outcome.DEFEAT else UiStyle.GOLD_300)
+	result_story.text = "\n".join(FightStory.of_loss(player.sim, names.names))
+	result_story.visible = not result_story.text.is_empty()
 	result_details.text = result_text(player.sim, names)
 	_fill_result_heroes()
 	session.remember_deeds(player.sim)

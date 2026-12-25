@@ -11,7 +11,7 @@ const PAGES: Array[Array] = [
 	["The run", [
 		["Draft three heroes.", "Each vows to one of three paths. A vow gives a taste of the path now, at a cost."],
 		["Fight a day at a time.", "Seven days make an act. Days 3 and 5 are elites, and day 7 is the boss. There are three acts."],
-		["You can lose once.", "A lost fight plays its day again. The second loss ends the run, and losses carry from act to act."],
+		["You can lose once.", "A lost fight plays its day again. The second loss ends the run. Beating an act's boss gives one loss back."],
 		["After the last boss,", "end the run as a win, or go deeper into the endless rift."]]],
 	["The fight", [
 		["Placing is your move.", "Drag heroes onto the hexes on your side, then press Fight. They fight by themselves from there."],
