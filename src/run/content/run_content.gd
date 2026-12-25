@@ -19,6 +19,9 @@ const RIFT_LEARNS_FILE: String = "rift_learns.json"
 ## The difficulty tiers (F-6; TierDef). Optional: without it there's only the
 ## normal rift.
 const TIERS_FILE: String = "tiers.json"
+## The threads a team builds around (ThreadsDef). Optional: without it every
+## offer is as likely as any other.
+const THREADS_FILE: String = "threads.json"
 const FILES: Array[String] = [ACT_FILE, UPGRADES_FILE, ITEMS_FILE, CAMPS_FILE, RELICS_FILE, BONDS_FILE, EVENTS_FILE, RIFT_LEARNS_FILE]
 ## The items' and relics' glyphs (the UI draws them; phase 5b).
 const GLYPHS: String = "res://art/ui/items/glyphs/%s"
@@ -44,6 +47,8 @@ var events: EventDef = null
 var learns: RiftLearnsDef = null
 ## The difficulty tiers, the normal rift first (RunState.tier is an index).
 var tiers: Array[TierDef] = []
+## The threads (null without the file).
+var threads: ThreadsDef = null
 ## Each act as a tier has it, made once: tier -> the acts.
 var _tiered: Dictionary[int, Array] = {}
 var errors: Array[String] = []
@@ -75,6 +80,9 @@ static func load_dir(dir: String, content_db: ContentDb, check: bool = true) -> 
 	var tiers_text: String = DataLayout.read(dir, TIERS_FILE, missing)
 	if not tiers_text.is_empty():
 		texts[TIERS_FILE] = tiers_text
+	var threads_text: String = DataLayout.read(dir, THREADS_FILE, missing)
+	if not threads_text.is_empty():
+		texts[THREADS_FILE] = threads_text
 	for number: int in range(2, MAX_ACTS + 1):
 		var act_text: String = DataLayout.read(dir, LATER_ACT_FILE % number, missing)
 		if act_text.is_empty():
@@ -130,9 +138,22 @@ static func load_texts(texts: Dictionary[String, String], content_db: ContentDb,
 			run.learns = RiftLearnsDef.read(learns_reader)
 	for reader: DataReader in DataLayout.entries(DataLayout.parse(texts, TIERS_FILE, run.errors, false) if texts.has(TIERS_FILE) else null, TIERS_FILE, run.errors):
 		run.tiers.append(TierDef.read(reader))
+	if texts.has(THREADS_FILE):
+		var threads_reader: DataReader = DataReader.from_value(DataLayout.parse(texts, THREADS_FILE, run.errors, false), THREADS_FILE, run.errors)
+		if threads_reader != null:
+			run.threads = ThreadsDef.read(threads_reader)
 	if check:
 		run._check()
 	return run
+
+
+## How likely each of `pool` (items or relics) is to be offered to this team:
+## by the threads it shares (ThreadsDef), or as a test's lean has it (testing
+## only). Empty: every one alike.
+func lean(state: RunState, pool: Array[String]) -> Dictionary[String, int]:
+	if not test_lean.is_empty() or threads == null:
+		return test_lean
+	return threads.weights(state, pool)
 
 
 func is_valid() -> bool:

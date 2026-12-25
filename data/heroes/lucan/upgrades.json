@@ -3,40 +3,40 @@
     "id": "clear_mind",
     "name": "Clear Mind",
     "hero": "lucan",
-    "text": "His MGK rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "His MGK rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "mgk",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "quick_glimmer",
     "name": "Quick Glimmer",
     "hero": "lucan",
-    "text": "He attacks faster by a tenth of his attack speed when you take this, for good. Can be taken again.",
+    "text": "He attacks faster by a fifth of his attack speed when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "atsp",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "silk_robes",
     "name": "Silk Robes",
     "hero": "lucan",
-    "text": "His max HP rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "His max HP rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "hp",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "keen_sight",
     "name": "Keen Sight",
     "hero": "lucan",
-    "text": "His crit chance rises by a quarter of what it is when you take this, for good. Can be taken again.",
+    "text": "His crit chance rises by two fifths of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "crit",
-      "pct": 25
+      "pct": 40
     }
   },
   {

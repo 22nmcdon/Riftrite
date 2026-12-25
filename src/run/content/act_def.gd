@@ -27,6 +27,12 @@ var slots: int = 3
 var pick_shards: int = 3
 ## The chance (percent) that a pick has a wild card: one card for any hero.
 var wild_card_pct: int = 0
+## The chance (percent) that a hero's card in the pick comes from its path's
+## own cards (Offers._favored).
+var path_card_pct: int = 0
+## How many relics the run's start offers, one to take (0: none; the first
+## act's).
+var start_relics: int = 0
 ## Shards to treat one wound, and a shop's first reroll (each after it costs
 ## 1 more); the boss shop's first reroll.
 var wound_price: int = 4
@@ -184,6 +190,8 @@ static func read(reader: DataReader) -> ActDef:
 	def.slots = reader.req_int("slots", 0, 6)
 	def.pick_shards = reader.req_int("pick_shards", 0)
 	def.wild_card_pct = reader.req_int("wild_card_pct", 0, 100)
+	def.path_card_pct = reader.opt_int("path_card_pct", 0, 0, 100)
+	def.start_relics = reader.opt_int("start_relics", 0, 0, 3)
 	var prices: DataReader = reader.req_object("prices")
 	if prices != null:
 		def.wound_price = prices.req_int("wound", 0)

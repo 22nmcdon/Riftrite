@@ -23,6 +23,7 @@
   "losses_to_end": 2,
   "slots": 3,
   "pick_shards": 5,
+  "path_card_pct": 65,
   "wild_card_pct": 25,
   "prices": {
     "wound": 4,

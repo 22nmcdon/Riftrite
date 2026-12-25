@@ -273,7 +273,10 @@ func refresh() -> void:
 		_fill_waiting()
 		match state.phase:
 			RunState.Phase.ROUTE:
-				_fill_route()
+				if state.relic_choice.is_empty():
+					_fill_route()
+				else:
+					_fill_relic_choice()
 			RunState.Phase.LOADOUT:
 				_fill_loadout()
 			RunState.Phase.AFTER:
@@ -309,7 +312,9 @@ func _lay_out(state: RunState) -> void:
 	var act_scene: String = "backgrounds/route_act%d" % clampi(state.act, 1, 3)
 	match state.phase:
 		RunState.Phase.ROUTE:
-			if session.flow.floor_number() > 0:
+			if waiting:
+				set_scene(act_scene, "all")
+			elif session.flow.floor_number() > 0:
 				set_scene(act_scene, "soft")
 			else:
 				set_scene("map/act_map" + ("_act%d" % state.act if state.act > 1 else ""), "")
@@ -655,7 +660,7 @@ static func upgrade_source(upgrade: UpgradeDef, content: ContentDb) -> String:
 func _fill_relic_choice() -> void:
 	var state: RunState = session.state()
 	var price: int = state.relic_choice_price
-	var section: VBoxContainer = _section("Choose a relic, or neither", "Once taken, a relic stays for the run (%d so far)." % state.relics.size())
+	var section: VBoxContainer = _section("Choose a relic to carry in", "Each suits something your team does. It stays with you for the whole run.") if state.phase == RunState.Phase.ROUTE else _section("Choose a relic, or neither", "Once taken, a relic stays for the run (%d so far)." % state.relics.size())
 	var row: HFlowContainer = _row()
 	section.add_child(row)
 	for i: int in state.relic_choice.size():

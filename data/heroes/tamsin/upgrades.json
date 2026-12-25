@@ -3,40 +3,40 @@
     "id": "honed_knives",
     "name": "Honed Knives",
     "hero": "tamsin",
-    "text": "Her ATK rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "Her ATK rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "atk",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "quick_fingers",
     "name": "Quick Fingers",
     "hero": "tamsin",
-    "text": "She attacks faster by a tenth of her attack speed when you take this, for good. Can be taken again.",
+    "text": "She attacks faster by a fifth of her attack speed when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "atsp",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "keen_edge",
     "name": "Keen Edge",
     "hero": "tamsin",
-    "text": "Her CRIT rises by a quarter of what it is when you take this, for good. Can be taken again.",
+    "text": "Her CRIT rises by two fifths of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "crit",
-      "pct": 25
+      "pct": 40
     }
   },
   {
     "id": "leather_wraps",
     "name": "Leather Wraps",
     "hero": "tamsin",
-    "text": "Her max HP rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "Her max HP rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "hp",
-      "pct": 10
+      "pct": 20
     }
   },
   {

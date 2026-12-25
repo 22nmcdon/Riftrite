@@ -93,6 +93,9 @@ static func start(run_content: RunContent, run_seed: int, vows: Dictionary[Strin
 	state.options = ActDraw.draw(run_content, run_seed)
 	var flow: RunFlow = resume(run_content, state)
 	flow._start_day()
+	# What the run may build around (Offers.start_relics): one, or none.
+	if flow.act.start_relics > 0:
+		state.relic_choice = Offers.start_relics(run_content, state, flow.act.start_relics)
 	return flow
 
 
@@ -608,6 +611,8 @@ func choose_fight(index: int) -> String:
 	var options: Array[String] = state.today()
 	if index < 0 or index >= options.size():
 		return "there's no fight %d today" % index
+	# The start's relic choice doesn't wait past the first fight.
+	state.relic_choice.clear()
 	state.chosen = options[index]
 	state.phase = RunState.Phase.LOADOUT
 	return ""

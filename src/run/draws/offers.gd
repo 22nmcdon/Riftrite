@@ -27,7 +27,7 @@ static func pick(run: RunContent, state: RunState, visit: int, extra: int = 0) -
 	for i: int in state.heroes.size():
 		var pool: Array[String] = []
 		if i != wild_at:
-			pool = _offered(run, state, state.heroes[i])
+			pool = _favored(run, state, state.heroes[i], rng)
 		pool = pool.filter(func(id: String) -> bool: return not cards.has(id))
 		if pool.is_empty():
 			pool = everyone.filter(func(id: String) -> bool: return not cards.has(id))
@@ -40,6 +40,18 @@ static func pick(run: RunContent, state: RunState, visit: int, extra: int = 0) -
 			break
 		cards.append(rest[rng.range_int(rest.size())])
 	return cards
+
+
+## `hero`'s own card's pool: path_card_pct of the time only its path's (its
+## vow's taste cards, or once it transforms its path's and apex's), where
+## it has any it can still take; else everything it can be offered.
+static func _favored(run: RunContent, state: RunState, hero: RunState.Hero, rng: SimRng) -> Array[String]:
+	var ids: Array[String] = _offered(run, state, hero)
+	var share: int = run.act_of(state).path_card_pct
+	if share <= 0 or rng.range_int(100) >= share:
+		return ids
+	var own: Array[String] = ids.filter(func(id: String) -> bool: return run.upgrades[id].layer != UpgradeDef.Layer.HERO)
+	return own if not own.is_empty() else ids
 
 
 ## The cards the pick can offer `hero` now: on endless floors, only its
@@ -103,10 +115,12 @@ static func enemy_upgrades(run: RunContent, state: RunState, index: int, encount
 
 ## The Pedlar's wares: act.pedlar_wares different items of any kind, never
 ## one the run holds at rank III, and never filtered by what the team can
-## use (loadout rule 2; phase 5c step 6). `rerolls` draws a fresh set.
+## use (loadout rule 2; phase 5c step 6), though more often on a thread the
+## team runs on (ThreadsDef). `rerolls` draws a fresh set.
 static func pedlar(run: RunContent, state: RunState, rerolls: int) -> Array[String]:
 	var rng: SimRng = RunRandom.stream(state.seed_value, [RunRandom.PEDLAR, state.act, state.day, state.attempt, rerolls])
-	return _draw(rng, _for_sale(run, state), run.act_of(state).pedlar_wares + run.relic_sum(state, "wares_add"), run.test_lean)
+	var pool: Array[String] = _for_sale(run, state)
+	return _draw(rng, pool, run.act_of(state).pedlar_wares + run.relic_sum(state, "wares_add"), run.lean(state, pool))
 
 
 ## The Magpie's wares (phase 5c step 6e, magpie.md): act.magpie_wares
@@ -115,7 +129,7 @@ static func pedlar(run: RunContent, state: RunState, rerolls: int) -> Array[Stri
 static func magpie(run: RunContent, state: RunState) -> Array[String]:
 	var rng: SimRng = RunRandom.stream(state.seed_value, [RunRandom.MAGPIE, state.act, state.day, state.attempt])
 	var charms: Array[String] = _for_sale(run, state).filter(func(id: String) -> bool: return run.items[id].kind == ItemDef.Kind.CHARM)
-	return _draw(rng, charms, run.act_of(state).magpie_wares, run.test_lean)
+	return _draw(rng, charms, run.act_of(state).magpie_wares, run.lean(state, charms))
 
 
 ## The Magpie's swap for `relic_id`: a relic of the same tier the run
@@ -283,6 +297,31 @@ static func relics(run: RunContent, state: RunState, visit: int, count: int, tie
 	return drawn
 
 
+## The relics a run may start with: `count` rares, each on a thread the team
+## runs on and no two for the same one while there are others, so the choice
+## is what to build around. Fewer (or any rares) if the threads run short.
+static func start_relics(run: RunContent, state: RunState, count: int) -> Array[String]:
+	var rng: SimRng = RunRandom.stream(state.seed_value, [RunRandom.RELIC, state.act, 0, 0, 0])
+	var team: Array[String] = run.threads.of_team(state) if run.threads != null else [] as Array[String]
+	var drawn: Array[String] = []
+	var used: Array[String] = []
+	while drawn.size() < count:
+		var pool: Array[String] = run.relic_ids.filter(func(id: String) -> bool:
+			return run.relics[id].tier == RelicDef.Tier.RARE and not drawn.has(id))
+		var on: Array[String] = pool.filter(func(id: String) -> bool:
+			return team.any(func(thread: String) -> bool: return run.threads.offers.get(id, PackedStringArray()).has(thread)))
+		var fresh: Array[String] = on.filter(func(id: String) -> bool:
+			return not used.any(func(thread: String) -> bool: return run.threads.offers[id].has(thread)))
+		var from: Array[String] = fresh if not fresh.is_empty() else (on if not on.is_empty() else pool)
+		if from.is_empty():
+			break
+		var id: String = from[rng.range_int(from.size())]
+		drawn.append(id)
+		if run.threads != null:
+			used.append_array(run.threads.offers.get(id, PackedStringArray()))
+	return drawn
+
+
 ## A relic of each of `tiers` (a Rift Tear's depth, phase 5c step 8b; the
 ## Shrine's offering of a relic for one a tier higher), all different.
 static func relics_of_tiers(run: RunContent, state: RunState, visit: int, tiers: Array[String]) -> Array[String]:
@@ -400,7 +439,7 @@ static func _bond_relic(run: RunContent, state: RunState, rng: SimRng, taken: Ar
 ## One relic of `tier` the run doesn't hold and that isn't in `taken`; if the
 ## tier has none left, the nearest tier that does (lower first), never a boss
 ## relic unless `tier` is boss. RunContent.test_lean (testing only) weights
-## some up.
+## some up; in the game, the team's threads do (RunContent.lean).
 static func _relic_of(run: RunContent, state: RunState, rng: SimRng, tier: String, taken: Array[String]) -> String:
 	var wanted: int = RelicDef.TIER_NAMES.find(tier)
 	var order: Array[int] = [wanted]
@@ -413,7 +452,7 @@ static func _relic_of(run: RunContent, state: RunState, rng: SimRng, tier: Strin
 		var pool: Array[String] = run.relic_ids.filter(func(id: String) -> bool:
 			return run.relics[id].tier == tier_index and not state.relics.has(id) and not taken.has(id))
 		if not pool.is_empty():
-			return pool[_index(rng, pool, run.test_lean)]
+			return pool[_index(rng, pool, run.lean(state, pool))]
 	return ""
 
 
