@@ -173,7 +173,7 @@
         "stoke"
       ],
       "by_stacks": true,
-      "threshold": 14
+      "threshold": 8
     },
     "apexes": [
       {
@@ -598,7 +598,7 @@
         "firestorm"
       ],
       "by_stacks": true,
-      "threshold": 56
+      "threshold": 31
     },
     "apexes": [
       {
@@ -1239,7 +1239,7 @@
         "hymn"
       ],
       "by_stacks": true,
-      "threshold": 18
+      "threshold": 10
     },
     "apexes": [
       {

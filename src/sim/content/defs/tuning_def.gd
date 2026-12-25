@@ -58,6 +58,8 @@ var heal_cleanse_window_ticks: int
 var heal_cleanse_falloff_bp: int
 ## Keyed by act number. Look up with collapse_for_act(); don't iterate.
 var collapse_by_act: Dictionary[int, CollapseDef] = {}
+## The vanguard's flat max HP and DEF, by act number (Vanguard).
+var vanguard_by_act: Dictionary[int, Vector2i] = {}
 
 
 static func read(reader: DataReader) -> TuningDef:
@@ -110,6 +112,15 @@ static func read(reader: DataReader) -> TuningDef:
 			acts.error("must define act \"1\"")
 		acts.finish()
 
+	var vanguard: DataReader = reader.req_object("vanguard_by_act") if reader.has("vanguard_by_act") else null
+	if vanguard != null:
+		for key: String in vanguard.map_keys():
+			var gains: DataReader = vanguard.req_object(key)
+			if gains != null:
+				def.vanguard_by_act[key.to_int()] = Vector2i(gains.opt_int("hp", 0, 0), gains.opt_int("def", 0, 0))
+				gains.finish()
+		vanguard.finish()
+
 	if def.collapse_surge_ticks < def.collapse_start_ticks:
 		reader.error("collapse_surge_ms must not be earlier than collapse_start_ms")
 	if def.tie_ticks <= def.collapse_start_ticks:
@@ -126,3 +137,8 @@ func make_grid() -> HexGrid:
 ## Returns the collapse numbers for an act, or null if that act has none.
 func collapse_for_act(act: int) -> CollapseDef:
 	return collapse_by_act.get(act, null)
+
+
+## The vanguard's max HP (x) and DEF (y) in an act (zero: none).
+func vanguard_for_act(act: int) -> Vector2i:
+	return vanguard_by_act.get(act, Vector2i.ZERO)

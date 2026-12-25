@@ -50,6 +50,9 @@ static func fight_setup(flow: RunFlow, formation: Dictionary[String, Vector2i], 
 		for other: RunState.Hero in flow.state.heroes:
 			if other != hero and formation.has(other.id) and formation[other.id] == formation[hero.id]:
 				shared_mods[other.id] = gambit
+	# The hero placed farthest forward holds the line (Vanguard).
+	var vanguard: String = Vanguard.holder(content, formation)
+	var vanguard_mod: KitMod = Vanguard.mod(content, content.encounters[encounter_id].act)
 	for hero: RunState.Hero in flow.state.heroes:
 		if not formation.has(hero.id):
 			continue
@@ -65,6 +68,8 @@ static func fight_setup(flow: RunFlow, formation: Dictionary[String, Vector2i], 
 		mods.append_array(flow.run.relic_mods(flow.state, flow.run.hero_kit(hero)))
 		if shared_mods.has(hero.id):
 			mods.append(shared_mods[hero.id])
+		if hero.id == vanguard and vanguard_mod != null:
+			mods.append(vanguard_mod)
 		if not hunting and flow.state.fortify:
 			mods.append(flow.run.camps.fortify_mod)
 		if not hunting:

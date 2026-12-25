@@ -114,7 +114,7 @@
       "from_ability": [
         "plated_blows"
       ],
-      "threshold": 370
+      "threshold": 204
     },
     "apexes": [
       {
@@ -474,7 +474,7 @@
       "statuses": [
         "bleed"
       ],
-      "threshold": 8
+      "threshold": 5
     },
     "apexes": [
       {
@@ -837,7 +837,7 @@
       "from_ability": [
         "spikes"
       ],
-      "threshold": 150
+      "threshold": 83
     },
     "apexes": [
       {

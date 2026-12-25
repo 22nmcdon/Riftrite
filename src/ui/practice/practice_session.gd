@@ -102,8 +102,13 @@ func _build(encounter_id: String, hero_hexes: Dictionary[String, Vector2i], figh
 					hero_apexes[hero_id] = apexes[hero_id]
 					if apexed.has(hero_id):
 						hero_apexed.append(hero_id)
+	# The hero placed farthest forward holds the line, as in a run (Vanguard).
+	var extras: Dictionary[String, HeroExtras] = {}
+	var line: KitMod = Vanguard.mod(content, content.encounters[encounter_id].act) if content.encounters.has(encounter_id) else null
+	if line != null and not hero_hexes.is_empty():
+		extras[Vanguard.holder(content, hero_hexes)] = HeroExtras.make([line] as Array[KitMod])
 	var fight: FightSetup = Encounters.setup(content, encounter_id, hero_hexes, fight_seed, errors_out, tactics_in(hero_hexes), hero_vows, hero_transformed,
-		{}, hero_apexes, hero_apexed)
+		extras, hero_apexes, hero_apexed)
 	if fight != null:
 		fight.shards = shards
 		for hero: UnitSetup in fight.heroes:

@@ -130,7 +130,7 @@
       "from_ability": [
         "engorge"
       ],
-      "threshold": 28
+      "threshold": 16
     },
     "apexes": [
       {
@@ -507,7 +507,7 @@
       "from_ability": [
         "blight"
       ],
-      "threshold": 70
+      "threshold": 39
     },
     "apexes": [
       {
@@ -885,7 +885,7 @@
     "deed": {
       "text": "HP spent on spells",
       "counts": "hp_spent",
-      "threshold": 350
+      "threshold": 193
     },
     "apexes": [
       {
