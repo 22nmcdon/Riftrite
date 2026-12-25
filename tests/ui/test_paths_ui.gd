@@ -133,6 +133,7 @@ func test_the_panel_opens_on_the_path_tab_and_chooses_paths() -> void:
 		assert_string_contains(text, "no fight yet")
 	await _press_card(screen, "Deadeye", "Vow")
 	assert_eq(screen.session.vows, {"maren": "deadeye"} as Dictionary[String, String])
+	assert_true(screen.view.token("brannoc").path_label.ends_with("Vanguard"), "whoever's farthest forward is named the vanguard")
 	assert_eq([screen.view.token("maren").path_label, screen.view.token("maren").art_key], ["Deadeye (vow)", "heroes/maren/base"], "a vowed hero keeps her base figure")
 	text = U.text_of(panel)
 	assert_string_contains(text, HeroPanel.VOWED_TEXT)

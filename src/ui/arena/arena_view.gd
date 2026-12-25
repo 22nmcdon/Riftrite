@@ -218,11 +218,19 @@ func show_setup(setup: FightSetup, content: ContentDb) -> void:
 	tokens.clear()
 	fx.clear()
 	snare_markers.clear()
+	# Who holds the line as they're placed (Vanguard), said under them.
+	var hexes: Dictionary[String, Vector2i] = {}
+	for hero: UnitSetup in setup.heroes:
+		if content.heroes.has(hero.def.id):
+			hexes[hero.def.id] = Vector2i(hero.col, hero.row)
+	var vanguard: String = Vanguard.holder(content, hexes) if content.tuning.vanguard_for_act(act) != Vector2i.ZERO else ""
 	for unit: UnitSetup in setup.units():
 		var token: UnitToken = UnitToken.make(unit.id, label_for(unit.def, content), unit.side, content.tuning.unit_radius, unit.def.has_trait("flying"), figure_for(unit.def, unit.side, form_of(unit), content))
 		token.plane_pos = grid.center(unit.col, unit.row)
 		token.tactic_label = unit.tactic.name if unit.tactic != null else ""
 		token.path_label = path_tag(unit)
+		if unit.side == EffectSource.Team.HEROES and unit.def.id == vanguard:
+			token.path_label = "Vanguard" if token.path_label.is_empty() else token.path_label + " · Vanguard"
 		token.in_water = water.has(Vector2i(unit.col, unit.row))
 		_add_token(token)
 		for i: int in unit.snares.size():

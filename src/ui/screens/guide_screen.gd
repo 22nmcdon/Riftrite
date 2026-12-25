@@ -15,6 +15,7 @@ const PAGES: Array[Array] = [
 		["After the last boss,", "end the run as a win, or go deeper into the endless rift."]]],
 	["The fight", [
 		["Placing is your move.", "Drag heroes onto the hexes on your side, then press Fight. They fight by themselves from there."],
+		["The vanguard.", "Whoever stands farthest forward holds the line, with much more max HP and some DEF. Any hero can, so choose who takes the blows."],
 		["Hover an enemy to read it.", "Each one makes a different trouble: hounds jump your back line, sentinels hold you in place, archers shoot from far off."],
 		["Watch the clock.", "After a while the rift starts eating the board from its edge inward, so a fight can't last forever. If both sides last to the end, it's a tie, and a tie counts as a win."],
 		["Keys:", "Space pauses, 1 to 3 set the speed, S skips to the end, L opens the log, and Escape opens the menu."]]],
@@ -26,7 +27,7 @@ const PAGES: Array[Array] = [
 	["Growing stronger", [
 		["Upgrades", "come after every won fight: pick one card, or take shards. They last the whole run."],
 		["The Pedlar", "comes after every fight. Charms, tactics, sigils, and gambits go in any hero's slots, and rank up as you use them."],
-		["Relics", "change the whole team's rules. Elites, rift tears, and bosses give them."],
+		["Relics", "change the whole team's rules. You start with one of three, and elites, rift tears, and bosses give them."],
 		["Look for engines.", "Cards often start one another: a Mark that sets off a shot, a Shield that burns. Breaking the game with one is a fine way to win."]]],
 	["Between days", [
 		["Camp", "offers one thing: train, rest, hunt, scout, fortify, dig in, or bargain at a shrine."],
