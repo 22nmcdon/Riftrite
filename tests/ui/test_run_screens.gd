@@ -52,7 +52,7 @@ func _started() -> Main:
 	assert_true(main.screen is RunDayScreen)
 	# The run's first choice: one of three relics that suit the team, or none.
 	assert_eq(_flow(main).state.relic_choice.size(), 3)
-	assert_string_contains(U.text_of(main.screen), "Choose a relic to carry in")
+	assert_eq(U.text_of(main.screen).count("Choose a relic to carry in"), 1)
 	assert_true(U.press(main.screen, "Take neither"))
 	return main
 

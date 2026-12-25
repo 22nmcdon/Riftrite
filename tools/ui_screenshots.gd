@@ -220,6 +220,9 @@ func _run_screens() -> void:
 	start.draft_hero("vell")
 	start.run_started.emit(start.vows, start.run_seed, false)
 	var flow: RunFlow = _main.run_session.flow
+	await _snap("run_start_relic")
+	_main.run_session.flow.decline_relic()
+	_main.show_day()
 	await _snap("run_route")
 	flow.choose_fight(0)
 	flow.state.shards = 12

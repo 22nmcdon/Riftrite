@@ -273,10 +273,9 @@ func refresh() -> void:
 		_fill_waiting()
 		match state.phase:
 			RunState.Phase.ROUTE:
+				# The start's relic choice first (_fill_waiting shows it).
 				if state.relic_choice.is_empty():
 					_fill_route()
-				else:
-					_fill_relic_choice()
 			RunState.Phase.LOADOUT:
 				_fill_loadout()
 			RunState.Phase.AFTER:
