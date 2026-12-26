@@ -19,6 +19,11 @@ THE GAME
   seven days each. You choose the fight, the items, the upgrades, and where
   everyone stands; then the heroes fight by themselves.
 
+  You start with a choice of three relics that suit your team. In every
+  fight, whoever you place farthest forward is the vanguard: much tougher
+  than usual, so any team can hold a front line. Two losses end the run, and
+  beating a boss gives one back.
+
   Everything is explained in the game: a tip shows the first time you meet
   each part of a run, "How to play" is on the title and in the menu, and
   hovering over any card explains the words on it.

@@ -142,7 +142,7 @@ func test_the_magpie() -> void:
 	R.to_magpie(flow)
 	assert_eq(state.shop, "magpie")
 	assert_eq(state.wares.size(), 2, "two charms (phase 5c step 6e)")
-	assert_eq(flow.price_of("fleet"), 12, "12 shards each")
+	assert_eq(flow.price_of("fleet"), 8, "8 shards each")
 	assert_eq(flow.reroll(), "only the Pedlar rerolls")
 
 

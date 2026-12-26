@@ -121,7 +121,7 @@ static func fight_setup(flow: RunFlow, formation: Dictionary[String, Vector2i], 
 			var chosen: int = flow.state.hero(hero.id).gambit_at if flow.state.hero(hero.id) != null else 0
 			if chosen > 0 and hero.def.swap_choice:
 				hero.swap_at = chosen * FixedMath.TICKS_PER_SECOND
-		if not hunting and (not flow.state.rift_depth.is_empty() or not flow.state.endless_mods.is_empty()):
+		if not hunting and not _rift_modifiers(flow).is_empty():
 			_rift_rules(flow, setup, encounter_id)
 		if not hunting:
 			flow._endless_rules(setup)
@@ -251,10 +251,11 @@ static func _weaken_mod(flow: RunFlow) -> KitMod:
 	return mod
 
 
-## The rift modifiers on the next day fight (phase 5c step 8b).
+## The rift modifiers on the next day fight (phase 5c step 8b): endless's,
+## the Rift Tear's, and the difficulty's (TierDef.rift_days).
 static func _rift_modifiers(flow: RunFlow) -> Array[CampsDef.Modifier]:
 	var found: Array[CampsDef.Modifier] = []
-	for id: String in flow.state.endless_mods + flow.state.rift_mods:
+	for id: String in flow.state.endless_mods + flow.state.rift_mods + Offers.tier_modifiers(flow.run, flow.state, flow.state.day):
 		if flow.run.camps.modifiers.has(id) and not found.has(flow.run.camps.modifiers[id]):
 			found.append(flow.run.camps.modifiers[id])
 	return found

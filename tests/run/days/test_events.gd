@@ -115,10 +115,10 @@ func test_the_rift_merchant() -> void:
 	assert_eq(flow.state.relics.size(), 1)
 	assert_eq(_run.relics[flow.state.relics[0]].tier, RelicDef.Tier.EPIC)
 	R.to_pedlar(flow)
-	assert_eq(flow.price_of("fleet"), 9, "the next shop: 50% more")
+	assert_eq(flow.price_of("fleet"), 6, "the next shop: 50% more")
 	assert_eq(flow.state.dear_shop_bp, 0, "only the next")
 	R.to_pedlar(flow)
-	assert_eq(flow.price_of("fleet"), 6)
+	assert_eq(flow.price_of("fleet"), 4)
 	flow = _at("event:rift_merchant")
 	flow.state.shards = 9
 	assert_eq(flow.event_problem(_choice(flow, "leave_coin")), "it costs 10 shards; there are 9")

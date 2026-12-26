@@ -187,6 +187,11 @@ func deed_goal(tier: int, deed: DeedDef) -> int:
 	return goal
 
 
+## Whether beating an act's boss gives a loss back.
+func boss_forgives(state: RunState) -> bool:
+	return state.tier <= 0 or not tiers_to(state.tier).any(func(each: TierDef) -> bool: return each.losses_stay)
+
+
 ## Whether the fight's card hides what's specialized, upgraded, or learned.
 func veiled(state: RunState) -> bool:
 	return state.tier > 0 and tiers_to(state.tier).any(func(each: TierDef) -> bool: return each.veiled)

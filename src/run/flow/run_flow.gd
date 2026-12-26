@@ -372,12 +372,14 @@ func can_go_deeper() -> bool:
 ## Starts the next act at its day 1 route: its fights drawn, and what lasts
 ## an act (each day's node and Scout, the Magpie's visits, The Old Well's
 ## cut) begun afresh. Everything else carries on, the run's losses too
-## (Decision 11), but for one: beating an act's boss gives a loss back.
+## (Decision 11), but for one: beating an act's boss gives a loss back
+## (until a difficulty says otherwise).
 func _next_act() -> void:
 	var next: ActDef = run.next_act(state)
 	state.act = next.act
 	state.day = 1
-	state.losses = maxi(state.losses - 1, 0)
+	if run.boss_forgives(state):
+		state.losses = maxi(state.losses - 1, 0)
 	state.transmuted_act = 0
 	state.attempt = 0
 	state.options = ActDraw.draw(run, state.seed_value, next)

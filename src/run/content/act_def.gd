@@ -92,6 +92,9 @@ var rift_learns: bool = false
 ## The encounter tiers a difficulty tier makes the rift learn for besides
 ## (TierDef; F-6).
 var learns_for: Array[String] = []
+## The days whose fights carry a rift modifier (a difficulty tier's;
+## Offers.tier_modifiers), one for each time it's listed. Never in an act's own file.
+var rift_days: Array[int] = []
 var item_prices: Dictionary[String, int] = {}
 var item_ranks: Dictionary[String, Array] = {}
 ## Endless after the act's boss (phase 8 part 1), or null if the act has none.
@@ -170,6 +173,8 @@ func on_tiers(tiers: Array[TierDef]) -> ActDef:
 		if int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
 			def.set(property["name"], get(property["name"]))
 	def.learns_for = learns_for.duplicate()
+	def.rift_days = rift_days.duplicate()
+	def.day_strength_bp = day_strength_bp.duplicate()
 	for tier: TierDef in tiers:
 		tier.change(def)
 	return def

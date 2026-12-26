@@ -22,7 +22,7 @@
   "slots": 3,
   "pick_shards": 5,
   "start_relics": 3,
-  "day_strength_bp": [10000, 10500, 11500, 10500, 10500, 13000, 12000],
+  "day_strength_bp": [10000, 10500, 11500, 11000, 11000, 13500, 12500],
   "path_card_pct": 65,
   "wild_card_pct": 25,
   "prices": {
@@ -40,10 +40,10 @@
   },
   "pedlar_wares": 4,
   "magpie_wares": 2,
-  "magpie_charm_price": 12,
+  "magpie_charm_price": 8,
   "relic_sell": {"common": 2, "rare": 6, "epic": 10, "legendary": 15, "boss": 15},
   "items": {
-    "prices": {"charm": 6, "tactic": 4, "sigil": 8, "gambit": 12},
+    "prices": {"charm": 4, "tactic": 3, "sigil": 5, "gambit": 8},
     "ranks": {"charm": [2, 4], "tactic": [40000, 100000], "sigil": [6, 15], "gambit": [2, 4]}
   },
   "relic_odds": {

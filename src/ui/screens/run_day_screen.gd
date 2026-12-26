@@ -1092,6 +1092,9 @@ func _show_route_card(index: int, holder: Container) -> void:
 		card.add_child(UiStyle.wrapped("Scouted: " + RunDayScreen.placements(encounter, session.content), 15, UiStyle.ACCENT_TEXT))
 	if not state.rift_depth.is_empty():
 		card.add_child(UiStyle.wrapped(RunDayScreen.rift_line(session.run, state), 15, UiStyle.RIFT_300))
+	for id: String in Offers.tier_modifiers(session.run, state, state.day):
+		var tier_modifier: CampsDef.Modifier = session.run.camps.modifiers[id]
+		card.add_child(UiStyle.wrapped("Rift modifier: %s. %s" % [tier_modifier.name, tier_modifier.text], 15, UiStyle.RIFT_300))
 	if session.flow.floor_number() > 0:
 		card.add_child(UiStyle.wrapped(RunDayScreen.floor_line(session.flow), 15, UiStyle.RIFT_300))
 	_act(card, UiStyle.primary(UiStyle.button("Fight this", _do.bind(session.flow.choose_fight.bind(index)))))

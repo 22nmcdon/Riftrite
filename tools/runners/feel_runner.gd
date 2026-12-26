@@ -3,9 +3,10 @@ extends SceneTree
 ## the player, from bots' runs over every team: how long fights last and how
 ## close they are, how one hero carries, when a run's build comes together,
 ## what offers do for the team, and which kinds of decision move Act 1
-## (--without=picks|items|relics|placement plays without one).
+## (--without=picks|items|relics|placement plays without one; orders: no
+## tactics or gambits).
 ## A report, not a gate. Same seeds, same report.
-## Usage: godot --headless --path . -s tools/runners/feel_runner.gd -- [--runs=40] [--first-seed=1] [--acts=1] [--without=] [--bot=simple-peek] [--team=a,b,c]
+## Usage: godot --headless --path . -s tools/runners/feel_runner.gd -- [--runs=40] [--first-seed=1] [--acts=1] [--without=] [--bot=simple-peek] [--team=a,b,c] [--tier=0]
 
 const Report = preload("res://tools/reports/run_report.gd")
 const RunPlayer = preload("res://tools/bots/run_player.gd")
@@ -28,7 +29,18 @@ class LesserBot:
 			return _relics_only(flow)
 		if without == "relics":
 			return _no_relics(flow)
+		if without == "orders":
+			return _no_orders(flow)
 		return super(flow)
+
+	## Shops without the tactics and gambits: they change how a hero fights,
+	## and this bot can't tell when that hurts.
+	func _no_orders(flow: RunFlow) -> bool:
+		for i: int in flow.state.wares.size():
+			var id: String = flow.state.wares[i]
+			if not id.is_empty() and [ItemDef.Kind.TACTIC, ItemDef.Kind.GAMBIT].has(flow.run.items[id].kind):
+				flow.state.wares[i] = ""
+		return super.shop(flow)
 
 	func formation(flow: RunFlow) -> Dictionary[String, Vector2i]:
 		if without == "placement":
@@ -52,13 +64,14 @@ class LesserBot:
 
 
 func _init() -> void:
-	var options: Dictionary[String, String] = {"runs": "40", "first-seed": "1", "acts": "1", "without": "", "bot": "simple-peek", "team": "", "json": ""}
+	var options: Dictionary[String, String] = {"runs": "40", "first-seed": "1", "acts": "1", "without": "", "bot": "simple-peek", "team": "", "json": "", "tier": "0"}
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--") and arg.contains("="):
 			var pair: PackedStringArray = arg.trim_prefix("--").split("=", true, 1)
 			if options.has(pair[0]):
 				options[pair[0]] = pair[1]
 	var run: RunContent = RunContent.load_dir("res://data", ContentDb.load_dir("res://data"))
+	run.test_tier = options["tier"].to_int()
 	if not run.is_valid():
 		printerr("\n".join(run.errors))
 		quit(1)

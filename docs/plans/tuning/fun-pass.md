@@ -21,6 +21,15 @@ Measured with `tools/runners/feel_runner.gd` (the feel report): the simple-peek 
 7. **Each day has its strength** (`day_strength_bp`): the enemies' HP and ATK by day, so a fight that comes on days 4 and 6 isn't the same fight twice.
 8. **A boss gives a loss back** (`RunFlow._next_act`).
 9. **A loss says why** (`FightStory`): how close it was, which enemy did most of the damage and with what, and who fell first.
+10. **Items cost about a third less:** charms 4 (6), tactics 3 (4), sigils 5 (8), gambits 8 (12), the Magpie's charms 8 (12). At the old prices a bot that bought none won more (68% to 62%): the shards did more as relics. Act 1's strengths went up half a step on days 4 to 7 to take it back.
+11. **The difficulties step up again** (`TierDef`, `data/run/tiers.json`). With faster deeds and the vanguard all six played alike in Act 1 (62 to 67%). Each now adds, over what it did:
+    - Twisted: a rift modifier (the Rift Tears' own) on days 4 and 6 of every act.
+    - Hardened: one on days 3 and 5.
+    - Long Oaths: one on day 2, deeds a quarter longer (it was a tenth), and no loss back from a boss.
+    - It Learns: two on the boss's day.
+    - Veiled: one on day 1, and a second on days 3 to 6.
+    - Each of the five: enemies' HP and ATK 3% over the one before. The modifiers alone made fights different, not harder: over 36 to 48 runs each, 62, 60, 60, and 58% of Act 1 for the first four.
+    `Offers.tier_modifiers` draws them; the fight's card names them. `camps.json`'s modifier texts no longer say "tomorrow", since they now also show on the day itself.
 
 ## 3. What it did
 
@@ -36,7 +45,22 @@ The same bot, the same measure:
 
 Runs that beat Act 1 now lose across Acts 2 and 3 instead of coasting: 5 of 32 won the whole run.
 
-**Still open:** going without items costs a bot nothing, since the shards go to relics instead; a team without a tank still wins about half as often as one with.
+That was before the item prices. After them, and Act 1's strengths with them: 62% of Act 1 (104 runs), by day 100 100 100 83 88 84 66, with a tank 88%, without 43%. The same bot with no tactics or gambits won 76% before the strengths moved, against 69% with them: it hands orders out blind, so they can hurt. Charms and sigils beat going without by about 8 points.
+
+The difficulties, the same bot (all three acts; 48 runs each, 36 for the last two):
+
+| Difficulty | Act 1 won | Runs won |
+| --- | --- | --- |
+| The Rift | 62% | 25% |
+| Twisted | 56% | 21% |
+| Hardened | 50% | 17% |
+| Long Oaths | 48% | 15% |
+| It Learns | 28% | 8% |
+| Veiled | 19% | 3% |
+
+Between neighbours a step is about the size of the noise (7 points); the slope isn't. Veiled also hides what a person would plan around, which a bot never reads.
+
+**Still open:** a team without a tank still wins about half as often as one with.
 
 ## 4. What it changes in the older plans
 
@@ -44,6 +68,7 @@ Runs that beat Act 1 now lose across Acts 2 and 3 instead of coasting: 5 of 32 w
 - `design/rebuild-combos.md`, no combo readouts: unchanged. Cards name no numbers they didn't.
 - `phases/rebuild-phase8-acts.md`, Decision 11 (any two losses end the run): two losses still do, but a boss gives one back.
 - `phases/easy-start.md`, Decisions 1 to 16 (fight sizes): the encounters are as they were; `day_strength_bp` sits over them.
+- `phases/finish-plan.md`, item 4 (the difficulty tiers): what each adds is above, and "never by raising an enemy's stats" (`TierDef`) no longer holds: 3% a tier.
 - `design/upgrade-pools.md`: the stacking shares and the pick's odds, above.
 - `design/rebuild-heroes.md`: the deeds' thresholds, above.
 
@@ -52,5 +77,6 @@ Runs that beat Act 1 now lose across Acts 2 and 3 instead of coasting: 5 of 32 w
 - **Placement:** mark the vanguard as heroes are dragged (`Vanguard.holder(content, formation)`), with what it gains.
 - **Offers:** an item or relic card can say which thread it shares and with whom (`run.threads.shared(state, id)`, `heroes_on`).
 - **The start:** the relic choice shows on the day screen before the route; it could be its own scene.
+- **A fight's card on a harder difficulty** names the day's rift modifiers (`Offers.tier_modifiers`), under the enemies.
 - **The result:** the loss's three sentences have a plain label (`ArenaScreen.result_story`).
 - **The loadout on day 1** is a screen with nothing on it unless something was bought or found: skip straight to placement when nothing is owned.

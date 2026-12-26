@@ -469,6 +469,22 @@ func test_what_a_path_grew() -> void:
 	await wait_frames(1)
 
 
+## A harder difficulty's rift modifiers on each of the day's fight cards
+## (docs/plans/tuning/fun-pass.md, section 2).
+func test_a_harder_days_modifiers_are_on_its_cards() -> void:
+	var main: Main = _started()
+	var flow: RunFlow = _flow(main)
+	var day: RunDayScreen = main.screen
+	flow.state.tier = 5
+	flow.state.day = 4
+	flow._start_day()
+	day.refresh()
+	var today: Array[String] = Offers.tier_modifiers(flow.run, flow.state, 4)
+	assert_eq(today.size(), 2)
+	for id: String in today:
+		assert_string_contains(U.text_of(day), "Rift modifier: %s." % flow.run.camps.modifiers[id].name)
+
+
 ## A Rift Tear's depths and the Shrine's offerings on screen (phase 5c
 ## step 8b).
 func test_a_rift_tear_and_the_shrine() -> void:

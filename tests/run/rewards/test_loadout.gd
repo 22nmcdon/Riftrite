@@ -48,15 +48,15 @@ func _to_fight(flow: RunFlow) -> void:
 
 
 func test_prices_and_ranks_by_kind() -> void:
-	assert_eq(_run.acts[0].item_prices, {"charm": 6, "tactic": 4, "sigil": 8, "gambit": 12})
+	assert_eq(_run.acts[0].item_prices, {"charm": 4, "tactic": 3, "sigil": 5, "gambit": 8})
 	assert_eq(_run.acts[0].item_ranks["charm"], [2, 4])
 	assert_eq(_run.acts[0].item_ranks["tactic"], [40000, 100000], "40s, then 100s more")
 	assert_eq(_run.acts[0].item_ranks["sigil"], [6, 15])
 	assert_eq(_run.acts[0].item_ranks["gambit"], [2, 4])
 	var flow: RunFlow = _start()
 	R.to_pedlar(flow)
-	assert_eq([flow.price_of("fleet"), flow.price_of("echo"), flow.price_of("plant_feet_orders")], [6, 8, 4])
-	assert_eq([flow.sell_price("fleet"), flow.sell_price("echo"), flow.sell_price("plant_feet_orders")], [3, 4, 2], "half, rounded down")
+	assert_eq([flow.price_of("fleet"), flow.price_of("echo"), flow.price_of("plant_feet_orders")], [4, 5, 3])
+	assert_eq([flow.sell_price("fleet"), flow.sell_price("echo"), flow.sell_price("plant_feet_orders")], [2, 2, 1], "half, rounded down")
 
 
 func test_a_charm_ranks_up_with_won_fights() -> void:
@@ -170,10 +170,10 @@ func test_selling() -> void:
 	R.to_pedlar(flow)
 	shards = flow.state.shards
 	assert_eq(flow.sell("fleet"), "")
-	assert_eq([flow.state.shards, flow.state.hero("maren").slots[0], flow.state.item_ranks.has("fleet")], [shards + 3, "", false],
+	assert_eq([flow.state.shards, flow.state.hero("maren").slots[0], flow.state.item_ranks.has("fleet")], [shards + 2, "", false],
 		"half a charm's price, rank III or not, from its slot")
 	assert_eq(flow.sell("echo"), "")
-	assert_eq([flow.state.shards, flow.state.stash.has("echo")], [shards + 7, false], "and from the stash")
+	assert_eq([flow.state.shards, flow.state.stash.has("echo")], [shards + 4, false], "and from the stash")
 	assert_eq(flow.sell("echo"), "the run doesn't own \"echo\"")
 	_own(flow, "echo")
 	R.to_magpie(flow)

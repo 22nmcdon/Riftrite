@@ -4,6 +4,9 @@ extends RefCounted
 ## (RunRandom), so an offer is a pure function of the seed and the state
 ## (docs/plans/phases/rebuild-phase5-run.md, sections 1 and 5).
 
+## How far on in the act's shuffled modifiers a day's second one is.
+const TIER_RIFT_STEP: int = 3
+
 
 ## An upgrade pick's cards (upgrade ids): one per hero, in the team's order,
 ## from what that hero can be offered now (RunContent.upgrades_for); with
@@ -339,16 +342,39 @@ static func relics_of_tiers(run: RunContent, state: RunState, visit: int, tiers:
 ## The day's two rift modifiers, in order (phase 5c step 8b): a Deep tear
 ## takes the first, an Abyssal one both, so the depths' cards can show them
 ## before one's chosen. In endless, never one the run has gathered (phase
-## 8 part 1), so none is on twice.
+## 8 part 1), nor one the difficulty puts on tomorrow, so none is on
+## twice.
 static func rift_modifiers(run: RunContent, state: RunState) -> Array[String]:
 	var rng: SimRng = RunRandom.stream(state.seed_value, [RunRandom.NODE, state.act, state.day, 1])
 	var pool: Array[String] = run.camps.modifier_ids.filter(func(id: String) -> bool: return not state.endless_mods.has(id))
+	for id: String in tier_modifiers(run, state, state.day + 1):
+		pool.erase(id)
 	var drawn: Array[String] = []
 	var most: int = 0
 	for depth: CampsDef.Depth in run.camps.depths:
 		most = maxi(most, depth.modifiers)
 	while drawn.size() < most and not pool.is_empty():
 		drawn.append(pool.pop_at(rng.range_int(pool.size())))
+	return drawn
+
+
+## The rift modifiers the run's difficulty puts on `day` of its act
+## (TierDef.rift_days), the same after a loss. The act shuffles them once
+## and each day takes the next, so no two days start with the same one.
+static func tier_modifiers(run: RunContent, state: RunState, day: int) -> Array[String]:
+	var drawn: Array[String] = []
+	var count: int = 0 if state.endless else mini(run.act_of(state).rift_days.count(day), 2)
+	if count == 0 or run.camps.modifier_ids.is_empty():
+		return drawn
+	var pool: Array[String] = run.camps.modifier_ids.duplicate()
+	var rng: SimRng = RunRandom.stream(state.seed_value, [RunRandom.TIER_RIFT, state.act])
+	var order: Array[String] = []
+	while not pool.is_empty():
+		order.append(pool.pop_at(rng.range_int(pool.size())))
+	for i: int in count:
+		var id: String = order[(day - 1 + i * TIER_RIFT_STEP) % order.size()]
+		if not drawn.has(id):
+			drawn.append(id)
 	return drawn
 
 

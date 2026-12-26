@@ -41,7 +41,7 @@
   },
   "pedlar_wares": 4,
   "magpie_wares": 2,
-  "magpie_charm_price": 12,
+  "magpie_charm_price": 8,
   "relic_sell": {
     "common": 2,
     "rare": 6,
@@ -51,10 +51,10 @@
   },
   "items": {
     "prices": {
-      "charm": 6,
-      "tactic": 4,
-      "sigil": 8,
-      "gambit": 12
+      "charm": 4,
+      "tactic": 3,
+      "sigil": 5,
+      "gambit": 8
     },
     "ranks": {
       "charm": [
