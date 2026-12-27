@@ -37,6 +37,13 @@ def load(path):
     return cv2.cvtColor(cv2.imread(str(path)), cv2.COLOR_BGR2RGB).astype(np.float32) / 255
 
 
+def full(picture, long):
+    """The knife's sizes are for a picture `long` pixels the long way; the model
+    paints smaller, since the knife leaves none of the difference."""
+    k = long / max(picture.shape[:2])
+    return cv2.resize(picture, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC).clip(0, 1) if k > 1.01 else picture
+
+
 def rub_out(path, box):
     """Paints over what the model shouldn't have written (a signature), in
     the raw picture itself: `box` is its left, top, right, and bottom."""
@@ -103,7 +110,7 @@ def _head(alpha):
 
 
 def figure(source, key, height=None, flip=False, glow=False):
-    whole = load(source)
+    whole = full(load(source), 896)
     whole = whole[:, ::-1].copy() if flip else whole
     picture, alpha = lift(whole)
     alpha[alpha < 0.03] = 0
@@ -159,7 +166,7 @@ def figure(source, key, height=None, flip=False, glow=False):
 
 def portrait(source, key, flip=False):
     """Head and shoulders, lifted off its backdrop: the game lays it on a card."""
-    picture = load(source)
+    picture = full(load(source), 576)
     picture, alpha = lift(picture[:, ::-1].copy() if flip else picture)
     # Narrower drags where the face is, or there's nobody there.
     h, w = alpha.shape

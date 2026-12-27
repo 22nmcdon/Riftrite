@@ -138,7 +138,10 @@ static func make_theme() -> Theme:
 	scroll_grabber.set_corner_radius_all(4)
 	theme.set_stylebox("grabber", "VScrollBar", scroll_grabber)
 	theme.set_stylebox("grabber_highlight", "VScrollBar", box(LINE_400, LINE_400, 0))
-	theme.set_stylebox("scroll", "VScrollBar", box(UMBER_850, UMBER_850, 0))
+	var groove: StyleBoxFlat = box(Color(UMBER_950, 0.45), UMBER_950, 0)
+	groove.content_margin_left = 4
+	groove.content_margin_right = 4
+	theme.set_stylebox("scroll", "VScrollBar", groove)
 	return theme
 
 

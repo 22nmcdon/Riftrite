@@ -384,7 +384,10 @@ func _lay_out(state: RunState) -> void:
 				_:
 					set_scene("backgrounds/event_" + state.node.trim_prefix("event:"), "words")
 		RunState.Phase.ENDED:
-			set_scene("backgrounds/won" if Codex.beat_the_rift(session.run, state) else "backgrounds/lost", "words")
+			if Codex.beat_the_rift(session.run, state):
+				set_scene("backgrounds/won", "dawn")
+			else:
+				set_scene("backgrounds/lost", "words")
 		_:
 			set_scene(act_scene, "words")
 	if state.phase != RunState.Phase.ENDED and not _next_moment().is_empty():
