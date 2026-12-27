@@ -48,12 +48,13 @@ The colors are `UiStyle`'s: UMBER (surfaces), BONE and ASH (words), CLAY, MOSS, 
 
 Each screen is its own picture, with its own place for the eye to land. Only what matters now is on it; the rest opens when it's asked for.
 
-- **The fight** stands on a great shelf of rock out over the chasm (`ui/arena/stage`), and fills the screen. No board, no frame: the hexes show faintly while you place and are gone in the fight. The fight's name is in the top left corner, the heroes' heads and bars in the painting's dark near edge, and Fight (or the fight's few controls) in the bottom right. An enemy's details open while it's under the pointer, the damage chart with D, the log with L. The heroes are on the left and the enemies on the right (Noah chose this over near and far). The fight's one command is a red slab under each hero's HP, burnt out once it's given (`HeroBar.show_command`).
-- **A fight's end** darkens the same picture: the outcome large in the top left, the three standing as they came out, the chart beside them.
+- **The fight** stands on a great shelf of rock out over the chasm (`ui/arena/stage`), and fills the screen. No board, no frame: the hexes show faintly while you place and are gone in the fight. The fight's name is in the top left corner, the heroes' heads and bars in the painting's dark near edge, and Fight (or the fight's few controls) in the bottom right. An enemy's details open while it's under the pointer, the damage chart with D, the log with L. The heroes are on the left and the enemies on the right (Noah chose this over near and far). The fight's one command is a red slab under each hero's HP, burnt out once it's given (`HeroBar.show_command`). A boss or an elite has its name and HP wide across the top (`BossBar`). The hex under a hero being placed is lit when it takes them and red when it doesn't. Where the rift has closed, the ground is broken rock with fire in its cracks. A big enemy goes faint where it would hide a hero.
+- **A fight's end** darkens the same picture: the outcome large in the top left, in warm light for a win, and for a loss with the reason under it, the three standing as they came out, the chart beside them.
 - **The draft** is one hero at a time, painted large on a ledge with the rift behind them. Beside them, on the dark wall, their name and their three paths, words only; the one you vow to gets a slab. Everyone else is a row of heads along the bottom.
 - **The act map** is the view from up high: a broken road of rock shelves winding away to the tear. Today's fights stand on today's shelf, painted; the days to come are dabs of color. What the picked fight is, is told on the dark left side.
 - **Every day's screens** have the day in the top left corner and shards in the top right, on the picture, and the heroes' heads along the bottom, as in the fight.
-- **What a day asks** (camp and the other nodes, the picks, an event) goes down the left, on the dark two thirds of the scene, and the scene's subject stands at the right. Each choice is a line: its sign (for an upgrade, the hero it's for), what it is, and its slab to press (`ChoiceRow`). In a shop the keeper is at the left, and the wares go down the right.
+- **A transformation** has the screen to itself, once: the hero on the draft's ledge, the old form giving way to the new, their new name, and one way on (`Becoming`).
+- **What a day asks** (camp and the other nodes, the picks, an event) goes down the left, on the dark two thirds of the scene, and the scene's subject stands at the right. Each choice is a line: its sign (for an upgrade, the hero it's for), what it is, and its slab to press (`ChoiceRow`). One choice shows at a time. Leaving is always a dark slab, never a red one, and what can't be paid for is dim. In a shop the keeper is at the left, and the wares go down the right.
 - **The loadout and the hero's page** have the heroes standing on one ledge of rock, large, with their things beside them.
 - **What's read** (Practice, the Codex, how to play) is a list of names down the left with the open one's page beside it (`SideBook`). Practice's page has the fight's enemies standing in it.
 - **The title, the settings, and the Escape menu** are one column of words at the left, and one red slab for the way on.
@@ -77,7 +78,7 @@ tools/art/pack_imports.sh
 
 The UI's slabs (`frames.py`), its signs (`icons.py`), and the shelves the fights stand on (`stage.py`, under the act's own sky) come from the knife and the brush alone. An enemy's portrait is cut from its figure.
 
-What's painted goes in the pack `art/packs/painted/`, above `riftkit`: anything not painted yet still shows its old picture, and a picture painted by hand can replace any one of them (`asset-contract.md`, section 11).
+What's painted goes in the pack `art/packs/painted/`, above `riftkit`: a hero's form that isn't painted yet shows their painted base (`FigureArt.in_one_hand`), a scene that isn't shows its act's view (`Main.scene_shown`), and anything else its old picture. A picture painted by hand can replace any one of them (`asset-contract.md`, section 11).
 
 ## 7. The prompts
 

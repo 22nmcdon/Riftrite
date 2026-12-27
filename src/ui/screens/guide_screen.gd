@@ -47,7 +47,7 @@ var _page: VBoxContainer
 
 func build() -> void:
 	scene = "backgrounds/codex"
-	_book = SideBook.make("How to play", show_page, func() -> void: back_requested.emit())
+	_book = SideBook.make("How to play", show_page, func() -> void: back_requested.emit(), 900.0)
 	_book.fill(self)
 	for i: int in PAGES.size() + 2:
 		_book.add_name(PAGES[i][0] if i < PAGES.size() else ["Words", "Credits"][i - PAGES.size()])

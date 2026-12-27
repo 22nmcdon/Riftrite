@@ -266,6 +266,9 @@ static func ornament(width: float = 380.0) -> TextureRect:
 static func over_scene(node: Label, outline: int = 8) -> Label:
 	node.add_theme_color_override("font_outline_color", Color(UMBER_950, 0.92))
 	node.add_theme_constant_override("outline_size", outline)
+	# Dim ink is for dark panels: on a picture the quietest words are bone.
+	if node.has_theme_color_override("font_color") and node.get_theme_color("font_color") == TEXT_DIM:
+		node.add_theme_color_override("font_color", BONE_300)
 	return node
 
 

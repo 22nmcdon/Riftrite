@@ -28,7 +28,7 @@ static func make(run_content: RunContent, kept: Codex) -> CodexScreen:
 func build() -> void:
 	scene = "backgrounds/codex"
 	_book = SideBook.make("Codex", show_tab, func() -> void: back_requested.emit(), 1240.0)
-	_book.fill(self)
+	_book.fill(self, true)
 	for name_of: String in TABS:
 		_book.add_name(name_of, 27)
 	_page = _book.page
@@ -255,9 +255,15 @@ func _fill_enemies() -> void:
 		var enemy: EnemyDef = run.content.enemies[id]
 		var said: String = enemy.threat
 		var twists: PackedStringArray = PackedStringArray()
+		var unmet: int = 0
 		for spec: SpecializationDef in enemy.specializations:
-			twists.append("%s: %s" % [spec.name, spec.text] if codex.has("specializations", spec.id) else "A twist not met yet.")
+			if codex.has("specializations", spec.id):
+				twists.append("%s: %s" % [spec.name, spec.text])
+			else:
+				unmet += 1
+		if unmet > 0:
+			twists.append("%d %s not met yet." % [unmet, "twist" if unmet == 1 else "twists"])
 		if not twists.is_empty():
 			said += "\n" + "\n".join(twists)
-		all.append([codex.has("enemies", id), Portrait.make("enemies/" + id, Vector2(96, 96), 0.8), enemy.name, EnemyDef.ARCHETYPE_NAMES[enemy.archetype], said, UiStyle.EMBER_500])
+		all.append([codex.has("enemies", id), Portrait.make("enemies/" + id, Vector2(96, 96), 0.8), enemy.name, EnemyDef.ARCHETYPE_NAMES[enemy.archetype].replace("_", " "), said, UiStyle.EMBER_500])
 	_entries(all)

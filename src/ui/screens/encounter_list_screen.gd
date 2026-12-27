@@ -216,5 +216,5 @@ static func enemy_lines(encounter: EncounterDef, content_db: ContentDb) -> Array
 	var lines: Array[String] = []
 	for enemy_id: String in order:
 		var enemy: EnemyDef = content_db.enemies[enemy_id]
-		lines.append("%d × %s (%s): %s" % [counts[enemy_id], enemy.name, EnemyDef.ARCHETYPE_NAMES[enemy.archetype], enemy.threat])
+		lines.append("%d × %s (%s): %s" % [counts[enemy_id], enemy.name, EnemyDef.ARCHETYPE_NAMES[enemy.archetype].replace("_", " "), enemy.threat])
 	return lines

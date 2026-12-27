@@ -221,6 +221,8 @@ def main():
     # A day's words down the left; the loadout's ledge; and a shop's right.
     edge = np.maximum((yy - 0.76) * 2.4, (0.13 - yy) * 2.6)
     write("shade_words", np.dstack([dark, np.clip(np.maximum(np.clip((0.74 - xx) * 2.0, 0, 0.58), edge), 0.04, 0.78)]))
+    # A page of words the width of the screen: the scene is only a glow behind it.
+    write("shade_page", np.dstack([dark, np.clip(np.maximum(0.80 - np.clip((xx - 0.80) * 3.0, 0, 0.62), edge), 0.04, 0.84)]))
     write("shade_loadout", np.dstack([dark, np.clip(np.maximum(edge, 0.30 * (1 - yy)), 0.10, 0.74)]))
     write("shade_shop", np.dstack([dark, np.clip(np.maximum(np.clip((xx - 0.36) * 2.2, 0, 0.60), edge), 0.04, 0.78)]))
     # The act map's left side, where the day's fight is told.

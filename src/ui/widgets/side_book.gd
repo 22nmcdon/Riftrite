@@ -57,10 +57,11 @@ static func make(title: String, open: Callable, back: Callable, width: float = 1
 	return book
 
 
-## Fills `screen`, with room round it.
-func fill(screen: UiScreen) -> void:
+## Fills `screen`, with room round it. A `wide` page reaches across the
+## painting's subject, so the painting is darkened behind it.
+func fill(screen: UiScreen, wide: bool = false) -> void:
 	screen.full_bleed = true
-	screen.shade = "words"
+	screen.shade = "page" if wide else "words"
 	var margin := MarginContainer.new()
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for side: Array in [["left", 48], ["right", 40], ["top", 40], ["bottom", 34]]:
