@@ -58,9 +58,9 @@ FORMS = {
     },
     "garrow": {
         "base": "fists raised, loops of chain hanging.",
-        "aegisfang": "in heavy overlapping plate with a tusked bull mask, a jagged-edged shield strapped to each forearm.",
-        "chainwarden": "hauling on a long chain that ends in a great iron hook, more chains trailing.",
-        "spitemail": "in black armor covered all over in long iron spikes, head down like a bull.",
+        "aegisfang": "in heavy overlapping plates of dark iron from neck to boots, a closed iron war helm with two long iron tusks, a jagged-edged iron shield strapped to each forearm.",
+        "chainwarden": "in a long dark iron-studded coat, hauling on a massive chain that ends in a great iron ship's hook, more heavy chains wound across his chest and trailing on the ground.",
+        "spitemail": "in black iron armor from neck to boots, covered all over in long iron spikes, a spiked closed helm, leaning in shoulder first.",
         "endless_bulwark": "almost buried in layer on layer of iron plates like a walking tortoise of armor, light in the gaps.",
         "shatterburst": "his plate armor bursting outward in shards with coral light exploding from the cracks.",
         "grinder": "whirling many chains with blades on them round himself in a blurred ring.",
@@ -180,7 +180,7 @@ FORMS = {
 
 BEASTS = {
     "heroes/grit/base": "a rough grey-brown hunting hound with a scarred muzzle, embers glowing in its ruff, a leather collar.",
-    "heroes/viper/base": "a thick green-black viper reared up to strike, its hood spread, venom-green eyes.",
+    "heroes/viper/base": "a thick green-black cobra, its long legless body coiled in a heap on the ground and its front reared up high to strike, its hood spread wide, venom-green eyes. No legs.",
     "heroes/brindle/base": "a lean brindled wolf hound with a torn ear, running, a bone bead collar.",
     "heroes/nestling/base": "a small newly hatched green viper half out of a broken leathery egg.",
 }
@@ -232,14 +232,14 @@ ENEMIES = {
 # say it right: beasts are long, bosses tower, and whoever crouches is low.
 HEIGHTS = {
     "heroes/tamsin/base": 290, "heroes/maren/deadeye": 310, "heroes/maren/trapper": 300,
-    "enemies/rift_pup": 130, "enemies/rift_hound": 215, "enemies/hunt_hound": 200, "enemies/ash_hound": 225, "enemies/hound_alpha": 330,
+    "enemies/rift_pup": 130, "enemies/rift_hound": 180, "enemies/hunt_hound": 200, "enemies/ash_hound": 225, "enemies/hound_alpha": 330,
     "enemies/cinder_moth": 200, "enemies/bog_lurker": 260, "enemies/gloam_totem": 330, "enemies/gloam_witch": 400,
     "enemies/rift_worn_sentinel": 500, "enemies/cairn_guardian": 450, "enemies/old_mother_ash": 760,
-    "enemies/mire_eel": 420, "enemies/drowned_thrall": 350, "enemies/drowned_warden": 480, "enemies/choir_tidecaller": 440,
+    "enemies/mire_eel": 300, "enemies/drowned_thrall": 350, "enemies/drowned_warden": 480, "enemies/choir_tidecaller": 440,
     "enemies/glass_shambler": 420, "enemies/brood_shambler": 420, "enemies/glass_matron": 620, "enemies/mournwater": 760,
     "enemies/glass_shard": 120, "enemies/jagged_shard": 130, "enemies/clouded_shard": 110, "enemies/matron_shard": 130,
-    "enemies/cliffmite": 130, "enemies/cragram": 290, "enemies/herd_cragram": 280, "enemies/great_cragram": 440,
-    "enemies/gulf_angler": 340, "enemies/spire_chanter": 480, "enemies/unbinder": 460, "enemies/mirror_queen": 640,
+    "enemies/cliffmite": 130, "enemies/cragram": 260, "enemies/herd_cragram": 250, "enemies/great_cragram": 400,
+    "enemies/gulf_angler": 190, "enemies/spire_chanter": 480, "enemies/unbinder": 460, "enemies/mirror_queen": 640,
     "enemies/heart_of_the_rift": 720,
 }
 
@@ -250,9 +250,12 @@ def figures():
     for hero, forms in FORMS.items():
         body, _ = WHO[hero]
         for form, look in forms.items():
+            # What they became comes first, or it's lost under who they were.
             words = "%s, %s" % (body, look)
-            if list(forms).index(form) > 3:  # an apex: what they became comes first, or it's lost
+            if list(forms).index(form) > 3:
                 words = "a towering transformed champion, larger than life, %s Once %s." % (look, body)
+            elif form != "base":
+                words = "a changed hero, %s Before that %s." % (look, body)
             out["heroes/%s/%s" % (hero, form)] = ("FIGURE", words, 0)
     for key, look in BEASTS.items():
         out[key] = ("CREATURE", look, 0)

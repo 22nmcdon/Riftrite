@@ -340,7 +340,7 @@ static func quiet(button: Button) -> Button:
 ## A soft dark falling off from a screen's top left corner.
 static func corner_shade() -> Texture2D:
 	var fade := Gradient.new()
-	fade.colors = PackedColorArray([Color(UMBER_950, 0.72), Color(UMBER_950, 0.42), Color(UMBER_950, 0.0)])
+	fade.colors = PackedColorArray([Color(UMBER_950, 0.88), Color(UMBER_950, 0.66), Color(UMBER_950, 0.0)])
 	fade.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
 	var made := GradientTexture2D.new()
 	made.gradient = fade
