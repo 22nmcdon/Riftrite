@@ -93,6 +93,9 @@ What we learned:
 - What's in the picture goes first, the light next, the paint last: the model reads the first words hardest.
 - Say what a scene keeps empty ("the left third is empty dark sky"), because words go there.
 - Figures go on pale grey, never on black or white: both ends of the paint then cut out cleanly. No light behind them, or it gets cut out with them.
+- A monster that stands upright needs its own frame (`MONSTER`, "not a person"), or "figure" turns stone giants into men; and its colors are named with no sky in them (`EARTH`), or a square of sky comes with it.
+- A form's portrait is painted after the hero's own (`CHANGED`), so it's the same face.
+- The knife goes narrower round the head (`cut._head`), and narrower all over on what stands very tall: that's what makes a figure read small.
 - Never name a living artist, a studio, or another game.
 
 ## 8. The name

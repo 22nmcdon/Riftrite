@@ -5,6 +5,8 @@ most of these, so each says which part stays dark and quiet."""
 # The words go down the left, so what there is to see is on the right.
 LOW = "It stands in the right third of the picture, close and large, lit by the tear. The left two thirds fall away into deep brown-black shadow: broken black cliffs and dim streaked rust clouds, barely seen, with nothing standing in them."
 MID = LOW
+# A shop's: the keeper stands at the left, before it, and the wares go down the right.
+LEFT = "It stands in the left third of the picture, close and large. The right two thirds fall away into deep brown-black shadow: broken black cliffs and dim streaked rust clouds, barely seen, with nothing standing in them."
 # A backdrop's: the stage is painted over it (stage.py).
 HOLLOW = "The middle of the picture is dark, quiet and empty."
 
@@ -35,8 +37,8 @@ SCENES = {
     "backgrounds/won": (1, "Dawn breaking warm ivory over black mountains, the tear in the sky closing to a thin seam, three small figures on a ridge from behind. " + LOW),
     "backgrounds/lost": (1, "Three swords stuck in a dark hill under falling ash, a wide red tear open above, nobody left. " + LOW),
     "map/act_map": (1, "A vast dark gorge seen from high up: a broken road of seven flat pale rock shelves, like huge stepping stones, winds in an S from the lower left foreground, to the right, back to the left, and away to a blazing ember-coral tear in the storm sky at the upper right. The near shelves are large, the far ones small. Black depths between them, rust mist, dark cliffs on both sides."),
-    "shops/pedlar_scene": (1, "An old wooden pedlar's cart piled high with bundles, pots and hanging lanterns at night on a muddy road, warm lamplight, at the left of the picture, nobody there. The right half of the picture is dark, quiet and empty."),
-    "shops/magpie_scene": (1, "A crooked black stall in a dead tree hung with stolen silver, keys, mirrors and feathers, cold blue-white moonlight, at the left of the picture, nobody there. The right half of the picture is dark, quiet and empty."),
+    "shops/pedlar_scene": (1, "An old wooden pedlar's cart piled high with bundles, sacks and copper pots, hung with small lanterns, stopped under a black broken cliff at night, warm lamplight on the wet rock round it. " + LEFT),
+    "shops/magpie_scene": (1, "A huge dead black tree growing out of broken rock at night, a crooked stall of planks between its roots, hung all over with stolen silver, keys, broken mirrors and feathers that catch cold pale light. " + LEFT),
     "arena/backdrop": (1, "Wide view of black broken floating cliffs around an empty dark hollow in the middle, a storm sky of rust and ash, far off at the upper right a jagged tear of molten ivory and coral light in the sky. " + HOLLOW),
     "arena/backdrop_act2": (2, "Wide view of a black drowned lake ringed by reeds, sunken arches and leaning bell towers in pale fog, a cold milky green tear of light low at the upper right. " + HOLLOW),
     "arena/backdrop_act3": (3, "Wide view of shattered violet-black islands floating over an endless pit, a white-hot tear with a rim of magenta at the upper right throwing hard light. " + HOLLOW),

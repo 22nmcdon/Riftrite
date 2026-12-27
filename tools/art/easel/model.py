@@ -59,8 +59,9 @@ def paint(jobs, to):
     for j in left:
         t = time.time()
         refs = [Image.open(r).convert("RGB") for r in j.get("refs", [])]
-        # Half size is plenty to take a hand from, and twice as fast.
-        refs = [r.resize((672, round(672 * r.height / r.width / 16) * 16), Image.LANCZOS) if r.width > 700 else r for r in refs]
+        # Half size is plenty to take a hand from, and twice as fast; a face needs less.
+        small = [672 if r.width > 700 else 400 for r in refs]
+        refs = [r.resize((w, round(w * r.height / r.width / 16) * 16), Image.LANCZOS) for w, r in zip(small, refs)]
         words = torch.load(to / ".words" / (key(j["prompt"]) + ".pt"))
         made = pipe(image=refs or None, prompt_embeds=words, width=j.get("wide", 768), height=j.get("tall", 1024), num_inference_steps=j.get("steps", STEPS),
                     generator=torch.Generator("cpu").manual_seed(j.get("seed", 1))).images[0]

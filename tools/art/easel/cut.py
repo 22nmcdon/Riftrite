@@ -87,9 +87,25 @@ def grade(picture, contrast=1.06, warm=0.02):
     return np.clip(toned + np.array([warm, 0.0, -warm]) * (0.4 + y), 0, 1)
 
 
-def figure(source, key, height=None, flip=False):
-    picture = load(source)
-    picture, alpha = lift(picture[:, ::-1].copy() if flip else picture)
+def _head(alpha):
+    """Where the head is, more or less: the narrowest drags go there, or a
+    figure is only its clothes."""
+    h, w = alpha.shape
+    ys, xs = np.nonzero((alpha > 0.5).any(1))[0], np.nonzero((alpha > 0.5).any(0))[0]
+    top, tall = ys.min(), np.ptp(ys) + 1
+    long = np.ptp(xs) + 1
+    if long > tall:  # on four legs, facing right
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        return np.exp(-(((xx - xs.max() + long * 0.13) / (long * 0.16)) ** 2 + ((yy - top - tall * 0.35) / (tall * 0.35)) ** 2))
+    across = np.nonzero((alpha[top:top + max(tall // 5, 1)] > 0.5).any(0))[0].mean()
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    return np.exp(-(((xx - across) / (tall * 0.15)) ** 2 + ((yy - top - tall * 0.12) / (tall * 0.13)) ** 2))
+
+
+def figure(source, key, height=None, flip=False, glow=False):
+    whole = load(source)
+    whole = whole[:, ::-1].copy() if flip else whole
+    picture, alpha = lift(whole)
     alpha[alpha < 0.03] = 0
     # Bits of paint that aren't joined to it go.
     # So do threads of it: a bowstring, a drip, a stray scratch.
@@ -99,7 +115,15 @@ def figure(source, key, height=None, flip=False):
     big = stats[1:, 4].max()
     keep = np.isin(marks, [i for i in range(1, n) if stats[i, 4] > big * 0.004])
     alpha = alpha * cv2.dilate(keep.astype(np.uint8), np.ones((5, 5), np.uint8))
-    picture, alpha = knife.paint(grade(picture), alpha, sizes=(50, 28, 15))
+    if glow:
+        # The light behind it is part of it: whatever isn't the grey it stands on.
+        color = cv2.GaussianBlur(np.ptp(whole, axis=2), (0, 0), 4)
+        light = cv2.morphologyEx((color > 0.16).astype(np.uint8), cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+        light = cv2.GaussianBlur(light.astype(np.float32), (0, 0), 1.5)
+        picture = np.where((light > alpha)[..., None], whole, picture)
+        alpha = np.maximum(alpha, light)
+    tall_one = (height or 0) >= 600
+    picture, alpha = knife.paint(grade(picture), alpha, sizes=(36, 20, 11, 7) if tall_one else (44, 24, 13, 9), fine=_head(alpha))
     ys, xs = np.nonzero(alpha > 0.2)
     x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     was = json.loads((OLD / "figures" / "figures.json").read_text()).get(key, {})

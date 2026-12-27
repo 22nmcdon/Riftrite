@@ -18,10 +18,12 @@ import recipe
 import settings
 
 PACK = pathlib.Path(__file__).resolve().parents[3] / "art" / "packs" / "painted"
-SIZES = {"FIGURE": (640, 896), "CREATURE": (896, 704), "PORTRAIT": (576, 576), "SCENE": (1344, 768), "ICON": (512, 512), "PROP": (576, 576)}
+SIZES = {"FIGURE": (640, 896), "MONSTER": (640, 896), "CREATURE": (896, 704), "PORTRAIT": (576, 576), "SCENE": (1344, 768), "ICON": (512, 512), "PROP": (576, 576)}
 WIDE = {"enemies/heart_of_the_rift", "enemies/mournwater"}
 # A picture that came out wrong gets another try with its own number.
 SEEDS = {"portraits/heroes/hob/base": 4, "ui/arena/backdrop": 5, "ui/backgrounds/title": 11}
+# The light behind them is theirs: it's cut out with them.
+GLOWS = {"figures/enemies/old_mother_ash"}
 # Came out facing left.
 TURNED = set()
 # The scenes the others are painted after, and the title.
@@ -36,14 +38,18 @@ def jobs():
         out.append({"name": name, "kind": kind, "wide": wide, "tall": tall, "seed": SEEDS.get(name, 3), "prompt": words})
 
     for key, (kind, look, act) in cast.figures().items():
-        light = (" " + recipe.ACTS[act]) if act else ""
+        light = (" " + recipe.EARTH[act]) if act else ""
         add("figures/" + key, kind, recipe.prompt(kind, look + light))
         if key.startswith("enemies/"):
             continue  # its portrait is cut from its figure
         if key.startswith("heroes/") and key not in cast.BEASTS:
             hero, form = key.split("/")[1:]
             face = cast.WHO[hero][1]
-            look = face + "." if form == "base" else "%s, as they are now: %s" % (face, cast.FORMS[hero][form])
+            if form != "base":
+                add("portraits/" + key, "PORTRAIT", recipe.prompt("CHANGED", "%s, now %s" % (face, cast.FORMS[hero][form])))
+                out[-1]["refs"] = ["portraits/heroes/%s/base.png" % hero]
+                continue
+            look = face + "."
         add("portraits/" + key, "PORTRAIT", recipe.prompt("PORTRAIT", look + light))
     for path, (act, words) in settings.SCENES.items():
         if path in FIRST:
@@ -82,7 +88,7 @@ def finish(job, raw):
     kind, name = job["kind"], job["name"]
     source, turned = raw / (name + ".png"), name in TURNED
     if name.startswith("figures/"):
-        cut.figure(source, name.removeprefix("figures/"), height=cast.HEIGHTS.get(name.removeprefix("figures/")), flip=turned)
+        cut.figure(source, name.removeprefix("figures/"), height=cast.HEIGHTS.get(name.removeprefix("figures/")), flip=turned, glow=name in GLOWS)
         if name.startswith("figures/enemies/"):
             cut.bust(name.removeprefix("figures/"))
     elif kind == "PORTRAIT":
