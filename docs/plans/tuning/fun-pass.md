@@ -86,3 +86,15 @@ Between neighbours a step is about the size of the noise (7 points); the slope i
 - **A fight's card on a harder difficulty** names the day's rift modifiers (`Offers.tier_modifiers`), under the enemies.
 - **The result:** the loss's three sentences have a plain label (`ArenaScreen.result_story`).
 - **The loadout on day 1** is a screen with nothing on it unless something was bought or found: skip straight to placement when nothing is owned.
+
+## 6. Bringing it together with `claude/painted-look`
+
+Checked 2026-12-26: the two branches clash in only `arena_screen.gd` and `run_day_screen.gd`. Take the painted layout in both, then put these back:
+
+- **The command**, on the painted `HeroBar`: connect `hero_bar.command_given` to `ArenaScreen.command`, set `player.once = run_session != null` in `start_fight`, and each frame call `show_command(id, state, unit.signature.def.name, tip)`. `CommandBar` is then not needed on the screen; its `refresh` holds the same cases:
+  - spent (`sim.command_spent`): USED for `sim.commanded`, NONE for the others.
+  - called and waiting (`signature.ordered`, or the setup's last order is for the next tick): WAITING.
+  - `player.order_problem(id)` is empty: READY. Otherwise WAITING, or NONE for a hero with no signature or who fell.
+  - Keys Q, W, and E go to the heroes in the bar's order. "Watch again" is `restart.bind(true)`.
+- **The loss's story:** `result_story` in the result.
+- **The day screen:** the start's relic choice before the route, and the day's rift modifiers on each fight card (`Offers.tier_modifiers`).
