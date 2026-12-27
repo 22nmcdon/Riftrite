@@ -69,6 +69,10 @@ const TILT: float = 0.44
 ## The stage's picture, and where the board lies on it.
 const STAGE := Vector2(1920, 1080)
 const SEAT := Rect2(235, 362, 1450, 545)
+## How much of a hero someone in front of them may hide, and how much of
+## themself is left once they hide more.
+const COVERS: float = 0.45
+const COVERING_ALPHA: float = 0.55
 ## Figures drawn apart in a melee (_part_figures): how close their feet are
 ## down the screen (hexes), how much of their widths they keep between them,
 ## the farthest one's drawn from its point (hexes), and how often it's tried.
@@ -79,6 +83,13 @@ const PART_PASSES: int = 3
 ## A flat-top hex's corner radius on the plane: rows are HEX apart, so the
 ## corners are HEX / sqrt(3) from the center.
 const HEX_CORNER: float = HexGrid.HEX / 1.7320508
+## The edge of a hex on each side, so where a hero can go is plain.
+const ZONE_EDGES: Array[Color] = [Color(0.925, 0.886, 0.816, 0.5), Color(0, 0, 0, 0), Color(0.82, 0.27, 0.19, 0.55)]
+## Under a dragged hero: the hex takes them, or doesn't (and gets a cross).
+const HEX_TAKES := Color(0.925, 0.886, 0.816, 0.45)
+const HEX_REFUSES := Color(0.72, 0.24, 0.16, 0.5)
+## What's left of a hero where they stood while they're dragged.
+const LIFTED_ALPHA: float = 0.3
 ## Placement's tints over the ground: your side gold, the middle row
 ## plain, theirs red.
 const ZONE_FILLS: Array[Color] = [Color(0.93, 0.88, 0.76, 0.16), Color(0, 0, 0, 0), Color(0.85, 0.3, 0.25, 0.16)]
@@ -103,7 +114,7 @@ const LANTERN_COLOR := Color("efb27a")
 ## this many tiles a second.
 const WATER_FILL := Color(0.24, 0.47, 0.62, 0.62)
 const WATER_TINT := Color(1.0, 1.0, 1.0, 0.92)
-const WATER_EDGE := Color(0.93, 1.0, 0.98, 0.85)
+const WATER_EDGE := Color(0.62, 0.72, 0.66, 0.55)
 const WATER_BANK := Color(0.16, 0.26, 0.28, 0.55)
 const WATER_TILE_HEXES: float = 3.0
 const WATER_DRIFT := Vector2(0.018, 0.011)
@@ -111,7 +122,9 @@ const WATER_DRIFT := Vector2(0.018, 0.011)
 ## no `sky`), the ink line round them, and the rock under the ground above
 ## them, this many hexes deep, by act.
 const VOID_FILL := Color("1c1411")
-const VOID_EDGE := Color("0d0908")
+const VOID_EDGE := Color("120c10")
+## How dark the sky is, that far down.
+const VOID_DEPTH := Color(0.17, 0.13, 0.20)
 const CLIFF_HEXES: float = 0.34
 const CLIFFS: Array[Color] = [Color("8c7450"), Color("5c7460"), Color("665679")]
 ## A bridge warned before it breaks (8c-5c).
@@ -119,6 +132,12 @@ const WARNED_BRIDGE := Color(0.9, 0.35, 0.3, 0.45)
 
 
 var mode: Mode = Mode.PLACEMENT
+## Whether `hero` may stand on a hex (hero id, hex -> bool), for the light
+## under a dragged hero; whoever shows the view sets it.
+var may_stand: Callable = Callable()
+## The hex under what's dragged ((-1, -1): none), and whether it takes it.
+var over_hex := Vector2i(-1, -1)
+var over_takes: bool = false
 var grid: HexGrid
 ## The board on the plane: every hex, half a hex beyond the outermost ones.
 var board: Rect2i
@@ -314,6 +333,7 @@ func sync_fight(player: FightPlayer) -> void:
 		unit_token.place_at(self, fx.moved_position(unit.id, player.drawn_position(unit), player.drawn_time()))
 	_part_figures()
 	_stack_tokens()
+	_see_heroes()
 	fx.update(player)
 	queue_redraw()
 
@@ -404,6 +424,21 @@ func _part_figures() -> void:
 				shift[j] = clampf(shift[j] + way * lack * (1.0 - share), -most, most)
 	for i: int in near.size():
 		near[i].part_to(shift[i])
+
+
+## Whoever stands in front of a hero and hides them is half seen through.
+func _see_heroes() -> void:
+	for each: UnitToken in tokens:
+		if each.is_hero() or not each.visible or not each.has_figure():
+			continue
+		var over: Rect2 = each.shown_rect()
+		for hero: UnitToken in tokens:
+			if not hero.is_hero() or not hero.visible or not hero.has_figure() or hero.get_index() > each.get_index():
+				continue
+			var under: Rect2 = hero.shown_rect()
+			if over.intersection(under).get_area() > under.get_area() * COVERS:
+				each.modulate.a *= COVERING_ALPHA
+				break
 
 
 ## Keeps the tokens in order down the screen, so a unit nearer the bottom
@@ -529,8 +564,21 @@ func can_drag(unit_token: UnitToken) -> bool:
 	return mode == Mode.PLACEMENT and unit_token.is_hero()
 
 
-func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
+	_light_under(at_position, data)
 	return mode == Mode.PLACEMENT and data is Dictionary and ((data as Dictionary).has("hero") or (data as Dictionary).has("snare"))
+
+
+## Lights the hex a dragged hero is over.
+func _light_under(at_position: Vector2, data: Variant) -> void:
+	if mode != Mode.PLACEMENT or not data is Dictionary or not (data as Dictionary).has("hero") or not may_stand.is_valid():
+		return
+	var hex: Vector2i = hex_at(at_position)
+	if hex == over_hex:
+		return
+	over_hex = hex
+	over_takes = hex.x >= 0 and may_stand.call(String((data as Dictionary)["hero"]), hex)
+	queue_redraw()
 
 
 func _drop_data(at_position: Vector2, data: Variant) -> void:
@@ -604,6 +652,17 @@ func _process(delta: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
 		_layout()
+	elif what == NOTIFICATION_DRAG_BEGIN:
+		var dragged: Variant = get_viewport().gui_get_drag_data()
+		var lifted: UnitToken = token(String((dragged as Dictionary).get("hero", ""))) if dragged is Dictionary else null
+		if lifted != null:
+			lifted.modulate.a = LIFTED_ALPHA
+	elif what == NOTIFICATION_DRAG_END:
+		over_hex = Vector2i(-1, -1)
+		if mode == Mode.PLACEMENT:
+			for each: UnitToken in tokens:
+				each.modulate.a = 1.0
+		queue_redraw()
 
 
 func _layout() -> void:
@@ -641,6 +700,14 @@ func _draw() -> void:
 		var corners: PackedVector2Array = hex_corners(grid.center(col, row), HEX_INSET)
 		if ZONE_FILLS[grid.zone(row)].a > 0.0:
 			draw_colored_polygon(corners, ZONE_FILLS[grid.zone(row)])
+			corners.append(corners[0])
+			draw_polyline(corners, ZONE_EDGES[grid.zone(row)], 2.0, true)
+	if mode == Mode.PLACEMENT and over_hex.x >= 0:
+		var lit: PackedVector2Array = hex_corners(grid.center(over_hex.x, over_hex.y), HEX_INSET)
+		draw_colored_polygon(lit, HEX_TAKES if over_takes else HEX_REFUSES)
+		if not over_takes:
+			for each: Array in [[lit[1], lit[4]], [lit[2], lit[5]]]:
+				UiStyle.drag_along(self, (each[0] as Vector2).lerp(each[1], 0.2), (each[0] as Vector2).lerp(each[1], 0.8), hex_px() * 0.09, Color(UiStyle.BONE_100, 0.75))
 	if flashing.x >= 0:
 		var flash := FLASH
 		flash.a *= clampf(_flash_left / FLASH_SECONDS, 0.0, 1.0)
@@ -692,7 +759,7 @@ func _draw_water() -> void:
 				# The bank behind it, in shade.
 				var down := Vector2(0.0, wide * 2.4)
 				draw_colored_polygon(PackedVector2Array([a, b, b + down, a + down]), WATER_BANK)
-			draw_line(a, b, WATER_EDGE, wide, true)
+			UiStyle.drag_along(self, a, b, wide * (1.6 + 1.2 * absf(sin(hex.x * 2.3 + hex.y * 1.3 + i))), WATER_EDGE)
 
 
 ## The void: the sky through the island, under the rock of the ground above.
@@ -717,7 +784,7 @@ func _draw_void() -> void:
 		var hole: PackedVector2Array = hex_corners(grid.center(hex.x, hex.y))
 		for i: int in 6:
 			if not void_hexes.has(_neighbor(hex, i)):
-				draw_line(hole[i], hole[(i + 1) % 6], VOID_EDGE, line, true)
+				UiStyle.drag_along(self, hole[i], hole[(i + 1) % 6], line * (1.8 + 0.9 * absf(sin(hex.x * 3.1 + hex.y * 1.7 + i))), VOID_EDGE)
 
 
 ## A hex a hair bigger, so neighbors leave no seam.
@@ -747,7 +814,7 @@ func _draw_sky(hole: PackedVector2Array) -> void:
 	var uvs := PackedVector2Array()
 	for at: Vector2 in hole:
 		uvs.append((across * at - corner) / (picture * grown))
-	draw_colored_polygon(_grown(hole), Color.WHITE, uvs, sky.texture)
+	draw_colored_polygon(_grown(hole), VOID_DEPTH, uvs, sky.texture)
 
 
 ## Tiles `texture` over `rect` at `tile_px` pixels a tile, lined up with the

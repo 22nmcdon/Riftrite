@@ -209,6 +209,15 @@ func apex_of(hero_id: String) -> ApexDef:
 	return path.apex(apexes[hero_id]) if path != null and apexes.has(hero_id) else null
 
 
+## The form `hero_id` is drawn in: their apex's once reached, else their
+## path's once transformed, else "base".
+func form_of(hero_id: String) -> String:
+	var stage: PathDef.Stage = stage_of(hero_id)
+	if stage == PathDef.Stage.APEX and FigureArt.has_figure(FigureArt.key_for(hero_id, true, apex_of(hero_id).id)):
+		return apex_of(hero_id).id
+	return path_of(hero_id).id if stage >= PathDef.Stage.TRANSFORMED else "base"
+
+
 ## The kit `hero_id` fights with at its stage.
 func kit_of(hero_id: String) -> UnitDef:
 	var hero: HeroDef = content.heroes[hero_id]

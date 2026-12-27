@@ -99,7 +99,17 @@ static func _json(path: String) -> Dictionary:
 ## The figure's name for a hero or enemy kit: "heroes/<id>/<form>" or
 ## "enemies/<id>".
 static func key_for(kit_id: String, hero: bool, form: String = "base") -> String:
-	return "heroes/%s/%s" % [kit_id, form] if hero else "enemies/%s" % kit_id
+	return in_one_hand("heroes/%s/%s" % [kit_id, form]) if hero else "enemies/%s" % kit_id
+
+
+## The figure to show for a hero's form: `key`, or while a pack over it has
+## painted the hero's base and not that form yet, the base. One hero never
+## changes hands between two forms.
+static func in_one_hand(key: String) -> String:
+	if root != DIR or not key.begins_with("heroes/") or key.ends_with("/base"):
+		return key
+	var base: String = key.get_base_dir() + "/base"
+	return base if ArtPath.is_under(root + key, root + base) else key
 
 
 static func has_figure(key: String) -> bool:

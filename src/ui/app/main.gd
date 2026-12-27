@@ -368,6 +368,13 @@ func _fit_pictures() -> void:
 		picture.offset_right = maxf(size.y * picture.texture.get_width() / picture.texture.get_height() - size.x, 0.0) if from_left else 0.0
 
 
+## The scene to show for `scene`: itself, or while the look over its picture
+## hasn't painted it yet, the act's own view.
+static func scene_shown(scene: String, act: int) -> String:
+	var view: String = "arena/backdrop" + ("_act%d" % act if act > 1 else "")
+	return view if ArtPath.is_under(SCENES % scene, SCENES % view) else scene
+
+
 ## The current screen's scene, fading in over the last one.
 func _show_scene() -> void:
 	backdrop.visible = screen.shows_backdrop
@@ -377,7 +384,7 @@ func _show_scene() -> void:
 		return
 	if _shade.visible:
 		_shade.texture = ArtFile.texture(SHADES % screen.shade)
-	var next: Texture2D = ArtFile.texture(SCENES % screen.scene)
+	var next: Texture2D = ArtFile.texture(SCENES % Main.scene_shown(screen.scene, run_session.state().act if run_session != null else 1))
 	if next == backdrop.texture or next == null:
 		return
 	_leaving.texture = backdrop.texture

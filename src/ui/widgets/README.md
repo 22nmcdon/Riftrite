@@ -7,6 +7,8 @@ The pieces screens are built from: the hero bar and panel, popups and hover card
 | File | What it is |
 | --- | --- |
 | `act_map.gd` | The act map: the days as shelves along a road to the tear, today's fights standing on theirs to click, and the road between them. |
+| `becoming.gd` | A hero transforming, large on the draft's ledge: the old form giving way to the new. |
+| `boss_bar.gd` | A boss's or an elite's name and HP, wide across the top of a fight. |
 | `choice_row.gd` | One thing to choose, straight on a painting: its sign, what it is, and what to do with it. |
 | `enemy_panel.gd` | The side panel for a hovered enemy: its name, archetype, threat line, stats, and a line per ability, in placement or during the fight. |
 | `fight_banners.gd` | A banner over the board for the fight's big moments: a unit entering a phase, the rift starting to collapse, and the end. |

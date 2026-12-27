@@ -82,7 +82,7 @@ def finish(job, raw):
     kind, name = job["kind"], job["name"]
     source, turned = raw / (name + ".png"), name in TURNED
     if name.startswith("figures/"):
-        cut.figure(source, name.removeprefix("figures/"), flip=turned)
+        cut.figure(source, name.removeprefix("figures/"), height=cast.HEIGHTS.get(name.removeprefix("figures/")), flip=turned)
         if name.startswith("figures/enemies/"):
             cut.bust(name.removeprefix("figures/"))
     elif kind == "PORTRAIT":

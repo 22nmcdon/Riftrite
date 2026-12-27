@@ -11,7 +11,8 @@ extends UiScreen
 ## is always in the bottom right corner. Every button is a RunFlow
 ## action through the session, which saves; the screen then shows the run
 ## again. What's waiting comes first, wherever the day is:
-##   - a transformation ("Maren transforms: Deadeye");
+##   - a transformation, alone and large (Becoming; "Maren transforms:
+##     Deadeye"); then one choice at a time:
 ##   - an upgrade pick (a card per upgrade: who it's for, its kind and
 ##     source, its name and rule; Take), or "Take 3 shards instead";
 ##   - a relic choice (each relic's flavor, boon, and cost; Take), or neither.
@@ -49,18 +50,24 @@ const ACT_WIDTH: float = 210.0
 const OPTION_ICON: float = 56.0
 ## Up to this many relics are named on the top bar.
 const RELIC_NAMES: int = 4
+## And up to this many by their signs.
+const RELIC_SIGNS: int = 14
 ## The column at the right of the act map (the selected fight's card).
 const ROUTE_CARD_WIDTH: float = 600.0
 ## How much of the picture's left the day's words and choices take.
 const WORDS_WIDTH: float = 1180.0
 ## The share of the screen the wares take beside the shop's keeper.
 const SHOP_SHARE: float = 0.62
+## And the words beside a hero transforming.
+const MOMENT_SHARE: float = 0.52
 
 var session: RunSession
 ## The route's act map (null off the route).
 var act_map: ActMap = null
 ## The shop's keeper, standing in his scene (null out of a shop).
 var _keeper: ShopStage = null
+## A hero transforming, large (null when nobody is).
+var _moment: Becoming = null
 var hero_bar: HeroBar
 var hero_panel: HeroPanel
 var body: VBoxContainer
@@ -198,7 +205,15 @@ static func when(run_session: RunSession) -> String:
 ## Adds what the run carries to `row`: its relics, then its shards.
 static func fill_purse(row: HBoxContainer, run_session: RunSession) -> void:
 	var state: RunState = run_session.state()
-	for id: String in state.relics:
+	# The newest that fit, after how many more there are.
+	var held: Array[String] = state.relics.slice(maxi(state.relics.size() - RELIC_SIGNS, 0))
+	if held.size() < state.relics.size():
+		var more: Label = UiStyle.over_scene(UiStyle.strong("+%d" % (state.relics.size() - held.size()), 20, UiStyle.RIFT_300), 6)
+		more.mouse_filter = Control.MOUSE_FILTER_PASS
+		more.tooltip_text = "\n".join(state.relics.slice(0, -RELIC_SIGNS).map(func(id: String) -> String: return run_session.run.relics[id].name))
+		more.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(more)
+	for id: String in held:
 		var relic: RelicDef = run_session.run.relics[id]
 		# By name while they fit, then by icon alone.
 		var chip: Control = UiStyle.chip(relic.name, UiStyle.RIFT_300, true, 15, ItemIcon.for_relic(relic, 24.0)) if state.relics.size() <= RELIC_NAMES else ItemIcon.for_relic(relic, 38.0)
@@ -283,17 +298,21 @@ func refresh() -> void:
 		for child: Node in holder.get_children():
 			holder.remove_child(child)
 			child.queue_free()
-	for each: Node in [act_map, _keeper]:
+	for each: Node in [act_map, _keeper, _moment]:
 		if each != null:
 			_upper.remove_child(each)
 			each.queue_free()
 	act_map = null
 	_keeper = null
+	_moment = null
 	_say("")
 	var state: RunState = session.state()
 	_lay_out(state)
+	var moment: Array = _next_moment()
 	if state.phase == RunState.Phase.ENDED:
 		_fill_end()
+	elif not moment.is_empty():
+		_fill_moment(moment)
 	else:
 		_fill_waiting()
 		match state.phase:
@@ -314,7 +333,7 @@ func refresh() -> void:
 						label = "Leave the Pedlar: on to Act %d, or go deeper" % next.act if next != null else "Leave the Pedlar: end the run, or go deeper"
 					else:
 						label = "Leave the Pedlar: on to Act %d" % next.act if next != null else "Leave the Pedlar: the run's end"
-				_way_on(label, _do.bind(session.flow.leave_shop))
+				_way_out(label, _do.bind(session.flow.leave_shop))
 			RunState.Phase.NODES:
 				_fill_nodes()
 			RunState.Phase.NODE:
@@ -368,6 +387,12 @@ func _lay_out(state: RunState) -> void:
 			set_scene("backgrounds/won" if Codex.beat_the_rift(session.run, state) else "backgrounds/lost", "words")
 		_:
 			set_scene(act_scene, "words")
+	if state.phase != RunState.Phase.ENDED and not _next_moment().is_empty():
+		# Beside the hero on the ledge.
+		set_scene("backgrounds/draft", "shop")
+		on_map = false
+		wide = false
+		beside = MOMENT_SHARE
 	var width: float = get_viewport_rect().size.x if is_inside_tree() else 1920.0
 	# The words go down the picture's quiet side: the left, or a shop's right.
 	var at_shop: bool = beside > 0.0 and not on_map
@@ -415,6 +440,15 @@ func _way_on(text: String, action: Callable, main_one: bool = true) -> Button:
 	else:
 		button.add_theme_font_size_override("font_size", 21)
 		UiStyle.quiet(button)
+	footer.add_child(button)
+	return button
+
+
+## Leaving with something still to be had here: a dark slab, never red.
+func _way_out(text: String, action: Callable) -> Button:
+	var button: Button = UiStyle.button(text, action)
+	button.custom_minimum_size = Vector2(300, 66)
+	button.add_theme_font_size_override("font_size", 23)
 	footer.add_child(button)
 	return button
 
@@ -548,7 +582,7 @@ func _stand(row: Container, hero: RunState.Hero, tall: float, below: bool = fals
 	place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	place.add_theme_constant_override("separation", 6)
 	row.add_child(place)
-	var figure: StandingFigure = StandingFigure.make(FigureArt.key_for(hero.id, true, hero.path if hero.transformed else "base"), tall)
+	var figure: StandingFigure = StandingFigure.make(FigureArt.key_for(hero.id, true, session.form_of(hero.id)), tall)
 	figure.custom_minimum_size = Vector2(tall * 0.56, tall * 1.08)
 	figure.feet_at = Vector2(0.5, 0.96)
 	place.add_child(figure)
@@ -604,10 +638,59 @@ func _hero_name(hero_id: String) -> String:
 	return ArenaView.label_for(session.content.heroes[hero_id].kit, session.content)
 
 
+# --- a transformation -----------------------------------------------------------------
+
+## The next transformation this day hasn't shown yet: [hero, the form they
+## were, the form they are, is it their apex], or [] when all have been.
+func _next_moment() -> Array:
+	var state: RunState = session.state()
+	for hero_id: String in state.just_transformed + state.just_apexed:
+		var apexed: bool = state.just_apexed.has(hero_id)
+		var form: String = session.apex_of(hero_id).id if apexed else session.path_of(hero_id).id
+		if not session.seen_moments.has(_moment_key(hero_id, form)):
+			return [hero_id, session.path_of(hero_id).id if apexed else "base", form, apexed]
+	return []
+
+
+func _moment_key(hero_id: String, form: String) -> String:
+	return "%d:%d:%s:%s" % [session.state().act, session.state().day, hero_id, form]
+
+
+## A hero has become something: them, large on the draft's ledge with the
+## rift behind, their old form giving way to the new in its light, and what
+## they are now beside them. Nothing else until it's been seen.
+func _fill_moment(moment: Array) -> void:
+	var hero_id: String = moment[0]
+	_moment = Becoming.make(FigureArt.key_for(hero_id, true, moment[1]), FigureArt.key_for(hero_id, true, moment[2]))
+	_upper.add_child(_moment)
+	_upper.move_child(_moment, 0)
+	var name_said: String
+	if moment[3]:
+		var apex: ApexDef = session.apex_of(hero_id)
+		name_said = apex.name
+		_section("%s reaches the apex: %s" % [_hero_name(hero_id), apex.name], apex.text)
+	else:
+		var path: PathDef = session.path_of(hero_id)
+		name_said = path.name
+		var section: VBoxContainer = _section("%s transforms: %s" % [_hero_name(hero_id), path.name], path.transformed_text)
+		_line(section, "Cost: " + path.transformed_cost, 20, UiStyle.BAD)
+		_line(section, path.fantasy, 20, UiStyle.HIGHLIGHT)
+	_way_on("Go on as the %s" % name_said.trim_prefix("The "), func() -> void:
+		session.seen_moments.append(_moment_key(hero_id, moment[2]))
+		refresh())
+
+
 # --- what's waiting ----------------------------------------------------------------
 
 func _fill_waiting() -> void:
 	var state: RunState = session.state()
+	# One choice at a time.
+	if not session.flow.apex_waiting().is_empty():
+		_fill_apex_vows()
+	elif not state.pick.is_empty():
+		_fill_pick()
+	elif not state.relic_choice.is_empty():
+		_fill_relic_choice()
 	if not state.grew.is_empty():
 		var section: VBoxContainer = _section("What grew", "Growing cards step up with what the heroes do, for the rest of the run.")
 		for line: String in grew_lines(session):
@@ -618,18 +701,6 @@ func _fill_waiting() -> void:
 			var item: ItemDef = session.run.items[id]
 			var rank: int = state.item_ranks.get(id, 1)
 			_line(section, "%s: rank %s · %s" % [item.name, ItemDef.RANK_NAMES[rank - 1], ModInfo.item_numbers(item, null, session.content, rank)], 18, UiStyle.HIGHLIGHT)
-	for hero_id: String in state.just_transformed:
-		var path: PathDef = session.path_of(hero_id)
-		var section: VBoxContainer = _section("%s transforms: %s" % [_hero_name(hero_id), path.name], path.transformed_text)
-		_line(section, "Cost: " + path.transformed_cost, 18, UiStyle.BAD)
-	for hero_id: String in state.just_apexed:
-		var apex: ApexDef = session.apex_of(hero_id)
-		_section("%s reaches the apex: %s" % [_hero_name(hero_id), apex.name], apex.text)
-	_fill_apex_vows()
-	if not state.pick.is_empty():
-		_fill_pick()
-	if not state.relic_choice.is_empty():
-		_fill_relic_choice()
 
 
 ## The apex vow, while any hero waits on it (phase 8 part 2): each waiting
@@ -665,7 +736,7 @@ func _fill_pick() -> void:
 		var card: VBoxContainer = _card(row, 0, UiStyle.CLAY_500)
 		# Whose it is, before what it is: the hero themself is its sign.
 		var hero: RunState.Hero = state.hero(upgrade.hero)
-		var face: Portrait = Portrait.make(FigureArt.key_for(hero.id, true, hero.path if hero.transformed else "base"), Vector2(128, 128), 0.5)
+		var face: Portrait = Portrait.make(FigureArt.key_for(hero.id, true, session.form_of(hero.id)), Vector2(128, 128), 0.5)
 		face.fill = Color(0, 0, 0, 0)
 		face.tooltip_text = _hero_name(hero.id)
 		_card_head(card, face, UiStyle.caps(RunDayScreen.upgrade_source(upgrade, session.content), 14, UiStyle.HIGHLIGHT), UiStyle.heading(upgrade.name, 30, UiStyle.TEXT))
@@ -755,7 +826,10 @@ func _fill_node() -> void:
 				_fill_event()
 	var walking_away: bool = (state.node.begins_with("event:") or state.node == "oath") and not state.event_done
 	var leave: String = ("Walk away · on to day %d" if walking_away else "On to day %d") % (state.day + 1)
-	_way_on(leave, _do.bind(session.flow.leave_node), not _busy())
+	if _busy() or walking_away or (state.node == "camp" and state.camp_used.is_empty()):
+		_way_out(leave, _do.bind(session.flow.leave_node))
+	else:
+		_way_on(leave, _do.bind(session.flow.leave_node))
 
 
 ## An event's scene (phase 5c step 8c): its text, then a card per choice
@@ -780,7 +854,8 @@ func _fill_event() -> void:
 		card.add_child(UiStyle.heading(choice.label, 24, UiStyle.TEXT))
 		card.add_child(UiStyle.wrapped(choice.text, 16, UiStyle.TEXT))
 		if choice.needs() == EventDef.Needs.NOTHING:
-			var button: Button = UiStyle.primary(UiStyle.button(choice.label, _do.bind(flow.choose_event.bind(i, ""))))
+			# None of an event's choices is the one to take, so none is red.
+			var button: Button = UiStyle.button(choice.label, _do.bind(flow.choose_event.bind(i, "")))
 			var why: String = flow.event_problem(i)
 			button.disabled = not why.is_empty()
 			button.tooltip_text = why
@@ -934,6 +1009,17 @@ func _fill_mapping() -> void:
 		_act(card, UiStyle.button("Swap it", _do.bind(session.flow.swap_fight.bind(i))))
 
 
+## A ware's button: red while the run can pay `price`, else dark and dim.
+func _buy(verb: String, price: int, action: Callable) -> Button:
+	var button: Button = UiStyle.button("Take · free" if price == 0 else "%s · %d shards" % [verb, price], _do.bind(action))
+	var short: int = price - session.state().shards
+	if short <= 0:
+		return UiStyle.primary(button)
+	button.disabled = true
+	button.tooltip_text = "%d more shard%s and it's yours." % [short, "" if short == 1 else "s"]
+	return button
+
+
 func _fill_shop() -> void:
 	var state: RunState = session.state()
 	var magpie: bool = state.shop == "magpie"
@@ -953,7 +1039,7 @@ func _fill_shop() -> void:
 		# rank II at least.
 		var rank: int = session.flow.ware_rank(i)
 		var card: VBoxContainer = _item_card(row, item, rank)
-		_act(card, UiStyle.primary(UiStyle.button("Buy · %d shards" % session.flow.price_of(item.id), _do.bind(session.flow.buy.bind(i)))))
+		_act(card, _buy("Buy", session.flow.price_of(item.id), session.flow.buy.bind(i)))
 	for i: int in state.shop_relics.size():
 		if state.shop_relics[i].is_empty():
 			continue
@@ -962,7 +1048,7 @@ func _fill_shop() -> void:
 			# Black Market (phase 8 part 6): a tier up, at the lower tier's price.
 			card.add_child(UiStyle.wrapped("Black market: a tier up, at a %s's price" % state.black_market_tier, 15, UiStyle.TEXT_DIM))
 		var price: int = session.flow.relic_price(i)
-		_act(card, UiStyle.primary(UiStyle.button("Take · free" if price == 0 else "Buy · %d shards" % price, _do.bind(session.flow.buy_relic.bind(i)))))
+		_act(card, _buy("Buy", price, session.flow.buy_relic.bind(i)))
 		if i == state.black_market_slot and session.flow.black_market_rerolls_left() > 0:
 			_act(card, UiStyle.button("Reroll it · free", _do.bind(session.flow.reroll_black_market)))
 	var more: HFlowContainer = _flow()

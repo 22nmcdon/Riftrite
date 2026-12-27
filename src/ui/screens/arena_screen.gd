@@ -83,10 +83,13 @@ var outcome_label: Label
 ## The result, shown when the fight ends in place of the controls.
 var result_box: VBoxContainer
 var _title_box: VBoxContainer
+## A boss's name and HP, in a fight.
+var boss_bar: BossBar
 var result_panel: PanelContainer
 var _result_heroes: HBoxContainer
 var _resume_after: bool = false
 var result_story: Label = null
+var _result_glow: ResultGlow
 var result_details: Label
 var result_chart: FightChart
 var _controls_box: VBoxContainer
@@ -161,8 +164,20 @@ func build() -> void:
 	dusk.stretch_mode = TextureRect.STRETCH_SCALE
 	dusk.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ground.add_child(dusk)
+	# A soft dark in the corner the words are in, so they read on any sky.
+	var corner := TextureRect.new()
+	corner.texture = UiStyle.corner_shade()
+	corner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	corner.size = Vector2(1100, 420)
+	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ground.add_child(corner)
 	_title_box = _build_title()
 	ground.add_child(_title_box)
+	boss_bar = BossBar.make()
+	boss_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	boss_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	boss_bar.position.y = 26.0
+	ground.add_child(boss_bar)
 	ground.add_child(_build_purse())
 	ground.add_child(_build_actions())
 	enemy_panel = EnemyPanel.make()
@@ -195,6 +210,8 @@ func build() -> void:
 	view.unit_unhovered.connect(_on_unhovered)
 	view.unit_clicked.connect(_on_clicked)
 	view.ground_clicked.connect(hero_popup.close)
+	view.may_stand = func(hero_id: String, hex: Vector2i) -> bool:
+		return formation.get(hero_id, Vector2i(-1, -1)) == hex or session.errors(encounter.id, PracticeSession.moved(formation, hero_id, hex)).is_empty()
 	# Its wrapped lines only know their height once laid out: place it again
 	# then.
 	hero_popup.minimum_size_changed.connect(_place_popup, CONNECT_DEFERRED)
@@ -632,10 +649,22 @@ func _build_result() -> PanelContainer:
 	result_box = VBoxContainer.new()
 	result_box.add_theme_constant_override("separation", 12)
 	result_box.visible = false
+	_result_glow = ResultGlow.new()
+	panel.add_child(_result_glow)
 	panel.add_child(result_box)
 	outcome_label = UiStyle.heading("", 72, UiStyle.TEXT)
 	outcome_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	result_box.add_child(outcome_label)
+	# Why it was lost (FightStory), right under it, so the replay of the day
+	# can answer it.
+	result_story = UiStyle.label("", 25, UiStyle.BONE_300)
+	result_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	result_story.custom_minimum_size.x = 1100.0
+	result_story.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var under := Control.new()
+	under.custom_minimum_size.y = 8.0
+	result_box.add_child(under)
+	result_box.add_child(result_story)
 	var middle := HBoxContainer.new()
 	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	middle.add_theme_constant_override("separation", 50)
@@ -650,10 +679,6 @@ func _build_result() -> PanelContainer:
 	told.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	told.add_theme_constant_override("separation", 16)
 	middle.add_child(told)
-	# Why it was lost (FightStory), so the replay of the day can answer it.
-	result_story = UiStyle.label("", 23, UiStyle.TEXT)
-	result_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	told.add_child(result_story)
 	result_details = UiStyle.label("", 16, UiStyle.TEXT)
 	result_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	result_details.visible = Settings.testing_tools()
@@ -676,6 +701,27 @@ func _build_result() -> PanelContainer:
 	return panel
 
 
+## The light behind the heroes as they came out: a warm one breaking behind
+## them for a win; for a loss none, and ash over the ground.
+class ResultGlow:
+	extends Control
+	var won: bool = true
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var middle := Vector2(size.x * 0.27, size.y * 0.56)
+		if won:
+			draw_set_transform(middle, 0.0, Vector2(1.5, 1.0))
+			for ring: int in 22:
+				var near: float = ring / 21.0
+				draw_circle(Vector2.ZERO, size.y * lerpf(0.56, 0.10, near), Color(1.0, lerpf(0.42, 0.80, near), lerpf(0.20, 0.55, near), 0.022))
+			draw_set_transform(Vector2.ZERO)
+			return
+		UiStyle.drag(self, Rect2(-40.0, 100.0, size.x * 0.36, 9.0), Color(UiStyle.BAD, 0.8))
+
+
 ## Each hero standing in the result, with what's left of its HP and what
 ## the fight put into its deed.
 func _fill_result_heroes() -> void:
@@ -693,7 +739,7 @@ func _fill_result_heroes() -> void:
 		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		column.add_theme_constant_override("separation", 3)
 		_result_heroes.add_child(column)
-		var form: String = placed.path.id if placed.path != null and placed.stage >= PathDef.Stage.TRANSFORMED else "base"
+		var form: String = ArenaView.form_of(placed)
 		var figure: StandingFigure = StandingFigure.make(FigureArt.key_for(hero.def.id, true, form), 430.0)
 		figure.custom_minimum_size = Vector2(240, 470)
 		figure.feet_at = Vector2(0.5, 0.96)
@@ -997,6 +1043,7 @@ func place_again() -> void:
 	_fight_box.visible = false
 	result_panel.visible = false
 	_title_box.visible = true
+	boss_bar.refresh(null)
 	_placement_box.visible = true
 	log_popup.visible = false
 	chart_panel.visible = false
@@ -1031,6 +1078,7 @@ func _on_frame() -> void:
 	result_panel.visible = player.finished()
 	hero_bar.visible = not player.finished()
 	_title_box.visible = not player.finished()
+	boss_bar.refresh(player.sim if not player.finished() else null)
 	_fight_box.visible = not player.finished()
 	if player.finished():
 		chart_panel.visible = false
@@ -1042,7 +1090,9 @@ func _on_frame() -> void:
 func _show_result() -> void:
 	_result_shown = true
 	outcome_label.text = outcome_text(player.sim.outcome, player.fight_seconds())
-	outcome_label.add_theme_color_override("font_color", UiStyle.BAD if player.sim.outcome == FightResult.Outcome.DEFEAT else UiStyle.CLAY_300)
+	outcome_label.add_theme_color_override("font_color", UiStyle.BAD if player.sim.outcome == FightResult.Outcome.DEFEAT else UiStyle.BONE_100)
+	_result_glow.won = player.sim.outcome != FightResult.Outcome.DEFEAT
+	_result_glow.queue_redraw()
 	result_story.text = "\n".join(FightStory.of_loss(player.sim, names.names))
 	result_story.visible = not result_story.text.is_empty()
 	result_details.text = result_text(player.sim, names)

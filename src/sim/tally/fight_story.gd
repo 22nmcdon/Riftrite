@@ -84,12 +84,17 @@ static func _kind(sim: CombatSim, entry: LogEntry) -> String:
 static func _kind_name(sim: CombatSim, kind: String) -> String:
 	var count: int = 0
 	var found: String = ""
+	# A boss goes by its name, and some names have their own "The".
+	var named: bool = false
 	for unit: UnitState in sim.units:
 		if unit.def.id == kind and unit.side == EffectSource.Team.ENEMIES:
 			count += 1
 			found = unit.def.name
+			named = unit.def.rank == "boss" or found.begins_with("The ")
 	if found.is_empty():
 		return kind
+	if named and count == 1:
+		return found
 	return "The %d %s%s" % [count, found, "es" if found.ends_with("ch") or found.ends_with("s") else "s"] if count > 1 else ("The " + found if not found.contains(" of ") and count == 1 else found)
 
 

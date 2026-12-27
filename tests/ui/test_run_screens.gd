@@ -677,3 +677,57 @@ func test_the_fight_card_and_enemy_panel_name_upgrades() -> void:
 	assert_string_contains(panel.threat.text, "Warded: It starts the fight behind a Shield.")
 	assert_true(U.text_of(panel).contains("Warded"), "its passives listed")
 	await wait_frames(1)
+
+
+## A transformation shows alone and large, once; then the day's choices, one
+## at a time.
+func test_a_transformation_then_one_choice_at_a_time() -> void:
+	var main: Main = _started()
+	var flow: RunFlow = _flow(main)
+	flow.state.phase = RunState.Phase.AFTER
+	flow.state.hero("maren").transformed = true
+	flow.state.just_transformed.assign(["maren"])
+	flow.state.pick = Offers.pick(flow.run, flow.state, 0)
+	flow.state.relic_choice = Offers.relics(flow.run, flow.state, RunFlow.RELIC_SHRINE, 2)
+	main.show_day()
+	var day: RunDayScreen = main.screen
+	assert_not_null(day._moment)
+	assert_string_contains(U.text_of(day), "Maren transforms: Deadeye")
+	assert_false(U.text_of(day).contains("Choose an upgrade"), "nothing else beside it")
+	assert_true(U.press(day, "Go on as the Deadeye"))
+	assert_null(day._moment)
+	assert_string_contains(U.text_of(day), "Choose an upgrade")
+	assert_false(U.text_of(day).contains("Choose a relic"), "one at a time")
+	assert_true(U.press(day, "shards instead"))
+	assert_string_contains(U.text_of(day), "Choose a relic")
+	main.show_day()
+	assert_null((main.screen as RunDayScreen)._moment, "shown once")
+	await wait_frames(1)
+
+
+## The top bar keeps its shards however many relics a run holds.
+func test_many_relics_leave_room_for_the_shards() -> void:
+	var main: Main = _started()
+	var state: RunState = _flow(main).state
+	state.relics.assign(_flow(main).run.relic_ids.slice(0, RunDayScreen.RELIC_SIGNS + 9))
+	main.show_day()
+	var text: String = U.text_of((main.screen as RunDayScreen)._top)
+	assert_string_contains(text, "+9")
+	assert_string_contains(text, "%d shards" % state.shards)
+	await wait_frames(1)
+	assert_lte((main.screen as RunDayScreen)._top.get_combined_minimum_size().x, 1920.0 - 88.0)
+
+
+## What the run can't pay for isn't offered in red.
+func test_a_ware_out_of_reach_is_dim() -> void:
+	var main: Main = _started()
+	var flow: RunFlow = _flow(main)
+	flow.state.phase = RunState.Phase.AFTER
+	flow.finish_day()
+	flow.state.shards = 0
+	main.show_day()
+	var ware: Button = U.button(main.screen, "Buy ·")
+	assert_not_null(ware)
+	assert_true(ware.disabled)
+	assert_string_contains(ware.tooltip_text, "more shard")
+	await wait_frames(1)

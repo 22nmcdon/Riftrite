@@ -61,7 +61,9 @@ const HERO_AREA := Color(0.90, 0.82, 0.68)
 ## The size of a hex that words and small rings are measured by, as a share
 ## of the real one.
 const WORDS: float = 0.5
-const CRUMBLED := Color(1.0, 1.0, 1.0, 0.95)
+const CRUMBLED := Color(1.0, 1.0, 1.0, 1.0)
+const SCORCHED := Color(0.065, 0.05, 0.045, 0.9)
+const BROKEN_EDGE := Color(0.88, 0.35, 0.18, 0.95)
 const WARNED := Color(1.0, 0.62, 0.35, 0.9)
 const TARGET_LINE := Color(1, 1, 1, 0.28)
 const TAUNT_LINE := Color(0.88, 0.44, 0.23, 0.8)
@@ -508,6 +510,11 @@ func draw_ground(canvas: CanvasItem) -> void:
 	_draw_between(canvas, _view.drawn_rect, standing, CRUMBLED, "collapse_tile")
 	if warned_safe.size != Vector2i.ZERO:
 		_draw_between(canvas, sim.safe, warned_safe, WARNED, "collapse_warn_tile")
+		_draw_broken_edge(canvas, warned_safe, Color(BROKEN_EDGE, 0.5))
+	if not standing.encloses(_view.drawn_rect):
+		# Out past the board the ground is only scorched, and unevenly.
+		_draw_broken_edge(canvas, _view.drawn_rect, SCORCHED, 2.6)
+		_draw_broken_edge(canvas, standing, BROKEN_EDGE)
 	_draw_placed(canvas, sim)
 	for fx: Fx in effects:
 		if fx.kind == Kind.GHOST and _falls(fx):
@@ -588,7 +595,18 @@ func _draw_placed(canvas: CanvasItem, sim: CombatSim) -> void:
 		if sim.tick >= wall.until_tick:
 			continue
 		var color: Color = HERO_AREA if wall.side == EffectSource.Team.HEROES else ENEMY_AREA
-		canvas.draw_line(_view.to_pixel_f(Vector2(wall.a)), _view.to_pixel_f(Vector2(wall.b)), color, 6.0, true)
+		# A low wall of slabs: its shadow, its dark face, and its lit top.
+		var a: Vector2 = _view.to_pixel_f(Vector2(wall.a))
+		var b: Vector2 = _view.to_pixel_f(Vector2(wall.b))
+		var tall: float = _view.hex_px() * 0.30
+		UiStyle.drag_along(canvas, a + Vector2(0.0, 4.0), b + Vector2(0.0, 4.0), tall * 0.7, Color(UiStyle.UMBER_950, 0.55))
+		var slabs: int = maxi(roundi(a.distance_to(b) / (_view.hex_px() * 0.42)), 1)
+		for i: int in slabs:
+			var from: Vector2 = a.lerp(b, float(i) / slabs)
+			var to: Vector2 = a.lerp(b, float(i + 1) / slabs)
+			var up := Vector2(0.0, -tall * (0.86 + 0.14 * float((i * 7) % 3)))
+			canvas.draw_colored_polygon(PackedVector2Array([from, to, to + up, from + up]), color.darkened(0.62 if i % 2 == 0 else 0.7))
+			UiStyle.drag_along(canvas, from + up, to + up, tall * 0.34, color.darkened(0.12))
 
 
 ## A ring lying on the ground.
@@ -627,6 +645,24 @@ func _draw_shape(canvas: CanvasItem, fx: Fx, fill: Color, line: Color) -> void:
 			var outline: PackedVector2Array = corners.duplicate()
 			outline.append(corners[0])
 			canvas.draw_polyline(outline, line, 2.0, true)
+
+
+## The edge the ground has broken off at: short ember strokes, no two alike,
+## so it never runs as a ruled line.
+func _draw_broken_edge(canvas: CanvasItem, inner: Rect2i, color: Color, wide: float = 0.7) -> void:
+	var on: Rect2 = _view.rect_to_pixels(inner)
+	var step: float = _view.hex_px() * 0.36
+	var corners: Array[Vector2] = [on.position, Vector2(on.end.x, on.position.y), on.end, Vector2(on.position.x, on.end.y)]
+	for side: int in 4:
+		var a: Vector2 = corners[side]
+		var b: Vector2 = corners[(side + 1) % 4]
+		var count: int = maxi(roundi(a.distance_to(b) / step), 1)
+		var away: Vector2 = (b - a).normalized().orthogonal()
+		var last: Vector2 = a
+		for i: int in count:
+			var next: Vector2 = a.lerp(b, float(i + 1) / count) + (away * (absf(sin((i + side * 5) * 2.4)) * step * 0.42) if i < count - 1 else Vector2.ZERO)
+			UiStyle.drag_along(canvas, last, next, step * (0.14 + 0.16 * absf(sin(i * 1.7 + side))) * wide, color)
+			last = next
 
 
 ## Covers what's in `outer` but not in `inner` (both on the plane) with a

@@ -292,3 +292,18 @@ func test_outcome_texts() -> void:
 	assert_eq(ArenaScreen.outcome_text(FightResult.Outcome.TIE, 180.0), "A tie at 180.0s (it counts as a win)")
 	assert_eq(ArenaScreen.speed_text(0.5), "0.5x")
 	assert_eq(ArenaScreen.speed_text(2.0), "2x")
+
+
+## A boss's name and HP are across the top; a fight with nobody of rank has
+## no such bar.
+func test_the_boss_bar() -> void:
+	for each: Array in [["old_mother_ash", "Old Mother Ash"], ["the_pack", ""]]:
+		var screen: ArenaScreen = ArenaScreen.make(PracticeSession.make(_content), each[0])
+		add_child_autofree(screen)
+		screen.build()
+		assert_false(screen.boss_bar.visible, "not while placing")
+		screen.start_fight(screen.current_setup())
+		screen._process(0.5)
+		assert_eq(screen.boss_bar.visible, not String(each[1]).is_empty())
+		if screen.boss_bar.visible:
+			assert_eq(screen.boss_bar.name_label.text, each[1])

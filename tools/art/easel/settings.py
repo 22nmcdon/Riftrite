@@ -3,7 +3,7 @@ things, in their own words (recipe.py has the ones they share). Words sit on
 most of these, so each says which part stays dark and quiet."""
 
 # The words go down the left, so what there is to see is on the right.
-LOW = "All of that is in the right third of the picture. The left two thirds are one quiet near-black rock face in a few broad dark slabs, almost empty."
+LOW = "It stands in the right third of the picture, close and large, lit by the tear. The left two thirds fall away into deep brown-black shadow: broken black cliffs and dim streaked rust clouds, barely seen, with nothing standing in them."
 MID = LOW
 # A backdrop's: the stage is painted over it (stage.py).
 HOLLOW = "The middle of the picture is dark, quiet and empty."
@@ -12,7 +12,7 @@ HOLLOW = "The middle of the picture is dark, quiet and empty."
 SCENES = {
     "backgrounds/title": (1, "A vast jagged tear of molten ivory and coral light splits a black storm sky from top to bottom, right of center. Three small cloaked travelers seen from behind stand on a dark broken ridge looking up at it, one in red, one in bone white, one in moss green, rim-lit by the tear. The left third of the picture is empty dark sky, quiet and low in contrast."),
     "backgrounds/draft": (1, "In the left third a single flat ledge of pale rock juts out low in the foreground, empty, lit from behind by a tall ember-coral rift in the sky. The right two thirds are one huge quiet near-black rock wall in a few broad dark slabs, almost empty."),
-    "backgrounds/loadout": (1, "One long flat ledge of pale ash-brown rock runs across the whole lower third of the picture from edge to edge, empty, its top lit warm from the right by a low ember fire just out of sight. Behind it one huge quiet near-black rock wall in a few broad dark slabs, almost empty."),
+    "backgrounds/loadout": (1, "The inside of a great overhang of black broken rock at night. A wide empty flat floor of ash-brown stone slabs fills the lower third of the picture from edge to edge. The back wall is deep brown-black broken cliff, dim and quiet, and a low ember fire just out of sight at the right edge rakes warm coral light along the floor and the lowest rocks. Nobody, nothing standing."),
     "backgrounds/practice": (1, "An old walled training yard cut into the rock at dusk, straw dummies and broken spears standing in it, a thin coral line of light in the clouds. " + MID),
     "backgrounds/codex": (1, "A cave archive, leaning towers of old books and loose pages stacked against the rock, one small lamp burning on them. " + MID),
     "backgrounds/route_act1": (1, "A wide valley of black broken cliffs and dead fields under a storm sky, a far jagged tear of ivory and coral light on the horizon. " + MID),

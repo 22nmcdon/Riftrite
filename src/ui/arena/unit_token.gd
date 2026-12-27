@@ -253,6 +253,12 @@ func figure_rect() -> Rect2:
 	return Rect2(Vector2(left, figure_bounds.position.y - figure_feet.y) * figure_scale + Vector2(aside, 0.0), figure_bounds.size * figure_scale)
 
 
+## The same, where it is in the view.
+func shown_rect() -> Rect2:
+	var covered: Rect2 = figure_rect()
+	return Rect2(center() + covered.position, covered.size)
+
+
 ## A point on the figure's canvas, relative to the unit's point (mirrored
 ## when it faces left).
 func canvas_offset(at: Vector2) -> Vector2:

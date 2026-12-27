@@ -243,8 +243,21 @@ func _run_screens() -> void:
 		flow.state.pick = Offers.pick(flow.run, flow.state, 0)
 		day.refresh()
 	flow.state.relic_choice = Offers.relics(flow.run, flow.state, RunFlow.RELIC_SHRINE, 2)
+	flow.state.just_transformed.assign(["maren"])
+	flow.state.hero("maren").transformed = true
 	day.refresh()
-	await _snap("run_pick_and_relic")
+	await _snap("run_transforms_light")
+	for frame: int in 60:
+		await process_frame
+	await _snap("run_transforms")
+	day.session.seen_moments.append(day._moment_key("maren", "deadeye"))
+	flow.state.just_transformed.clear()
+	flow.state.hero("maren").transformed = false
+	day.refresh()
+	await _snap("run_pick")
+	flow.state.pick.clear()
+	day.refresh()
+	await _snap("run_relic")
 	day.open_panel("maren")
 	await _snap("run_panel_maren")
 	day.hero_panel.close()

@@ -27,6 +27,8 @@ var new_furthest: bool = false
 var codex: Codex = null
 var opened_tier: int = 0
 var _noted: bool = false
+## The transformations already shown, large (RunDayScreen): "act:day:hero:form".
+var seen_moments: Array[String] = []
 
 
 static func begin(run_content: RunContent, run_seed: int, hero_vows: Dictionary[String, String], errors_out: Array[String], path: String = RunSave.PATH, testing: bool = false, tier: int = 0) -> RunSession:

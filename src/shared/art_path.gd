@@ -58,6 +58,20 @@ static func exists(path: String) -> bool:
 	return not resolve(path).is_empty()
 
 
+## Whether the file for `path` comes from a layer under the one `other`'s
+## comes from: an older hand's picture, where a newer look has painted the
+## other already.
+static func is_under(path: String, other: String) -> bool:
+	var file: String = resolve(path)
+	var over: String = resolve(other)
+	for pack: String in packs():
+		if file.begins_with(pack):
+			return false
+		if over.begins_with(pack):
+			return true
+	return false
+
+
 static func _in_layer(stem: String) -> String:
 	for kind: String in KINDS:
 		var file: String = "%s.%s" % [stem, kind]

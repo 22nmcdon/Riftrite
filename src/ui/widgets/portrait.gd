@@ -27,7 +27,9 @@ var radius: int = 6
 ## A portrait for the figure `key` ("heroes/maren/base", "enemies/rift_pup").
 static func make(key: String, min_size: Vector2, shown_share: float = 1.0, with_circle: bool = false) -> Portrait:
 	var portrait := Portrait.new()
-	portrait.texture = art_for(key)
+	# In the same hand as the hero's own (FigureArt.in_one_hand).
+	var base: String = key.get_base_dir() + "/base"
+	portrait.texture = art_for(base if key.begins_with("heroes/") and ArtPath.is_under(DIR + key, DIR + base) else key)
 	portrait.is_portrait = portrait.texture != null
 	if not portrait.is_portrait:
 		portrait.texture = FigureArt.texture(key)

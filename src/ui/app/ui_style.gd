@@ -331,6 +331,19 @@ static func quiet(button: Button) -> Button:
 	return button
 
 
+## A soft dark falling off from a screen's top left corner.
+static func corner_shade() -> Texture2D:
+	var fade := Gradient.new()
+	fade.colors = PackedColorArray([Color(UMBER_950, 0.72), Color(UMBER_950, 0.42), Color(UMBER_950, 0.0)])
+	fade.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	var made := GradientTexture2D.new()
+	made.gradient = fade
+	made.fill = GradientTexture2D.FILL_RADIAL
+	made.fill_from = Vector2.ZERO
+	made.fill_to = Vector2(1.0, 0.0)
+	return made
+
+
 ## Nothing drawn, with room round what it holds.
 static func room_box(across: float, down: float) -> StyleBoxEmpty:
 	var style := StyleBoxEmpty.new()
@@ -409,6 +422,15 @@ static func drag(on: CanvasItem, rect: Rect2, color: Color) -> void:
 		on.draw_rect(rect, color)
 	else:
 		on.draw_texture_rect(_drag, rect, false, color)
+
+
+## A stroke of paint from `a` to `b`, `wide` across: an edge that belongs to
+## the painting, where a drawn line would look like a diagram.
+static func drag_along(on: CanvasItem, a: Vector2, b: Vector2, wide: float, color: Color) -> void:
+	var along: Vector2 = b - a
+	on.draw_set_transform(a, along.angle())
+	drag(on, Rect2(-wide * 0.4, -wide * 0.5, along.length() + wide * 0.8, wide), color)
+	on.draw_set_transform(Vector2.ZERO)
 
 
 ## The bar bar() makes.

@@ -10,8 +10,8 @@ extends Control
 ##   - Today's fights stand on today's shelf: whoever leads each, painted.
 ##     A click selects one (`selected`, reported by `node_selected`), and
 ##     whoever shows the map says what that fight is.
-##   - Every other day's fights are dabs of paint on its shelf, by tier (an
-##     elite's burns, the boss's is the tear's own color), known from the
+##   - Every other day's fights are dabs of paint on its shelf, by tier (a
+##     shard stands on an elite's, three on the boss's), known from the
 ##     act's start. Past days are dim, with the fight fought there ringed
 ##     (bone won, red lost), and over them the node taken at that day's end
 ##     (phase 5c step 8: a camp's place, Rift Tear, or the Magpie;
@@ -38,6 +38,7 @@ const DAB_GAP: float = 96.0
 const PLACE_RISE: float = 74.0
 ## Sizes on the nearest shelf: whoever stands on today's, a dab, a place.
 const LEADER_SIDE: float = 216.0
+const LEADER_MOST: float = 460.0
 const DAB_SIDE: float = 88.0
 const PLACE_SIDE: float = 74.0
 const TIER_DABS: Dictionary[String, Color] = {
@@ -82,7 +83,8 @@ func _build() -> void:
 			var encounter: EncounterDef = content.encounters[options[i]]
 			var node := TextureButton.new()
 			if day == state.day:
-				node.texture_normal = FigureArt.texture("enemies/" + ActMap.leader(encounter, content))
+				node.set_meta("figure", "enemies/" + ActMap.leader(encounter, content))
+				node.texture_normal = FigureArt.texture(node.get_meta("figure"))
 				node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			else:
 				node.texture_normal = ArtFile.texture(UiStyle.FRAMES % "dab")
@@ -217,11 +219,14 @@ func _layout() -> void:
 			var node: TextureButton = nodes[i]
 			var at: Vector2 = to_view(fight_point(day, i, nodes.size(), _gap(day)))
 			if day == session.state().day:
-				# Standing there, feet on the shelf; never too small to read.
-				var side: float = LEADER_SIDE * _scale * maxf(ActMap.near(day), 0.62)
-				node.size = Vector2(side, side)
-				node.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-				node.position = at - Vector2(side * 0.5, side * 0.94)
+				# Standing there at their own size, feet on the shelf; never too
+				# small to read, nor a boss too large for the sky.
+				var key: String = node.get_meta("figure")
+				var drawn: Vector2 = FigureArt.canvas(key)
+				var by: float = LEADER_SIDE / StandingFigure.PERSON
+				by = minf(by, LEADER_MOST / maxf(drawn.x, drawn.y)) * _scale * maxf(ActMap.near(day), 0.62)
+				node.size = drawn * by
+				node.position = at - FigureArt.feet(key) * by
 			else:
 				var side: float = DAB_SIDE * _scale * ActMap.near(day) * TIER_SIZES.get(node.get_meta("tier"), 1.0)
 				node.size = Vector2(side, side * 0.5)
@@ -254,6 +259,21 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, radius * (1.5 - ring * 0.2), Color(glow, glow.a * 0.24))
 		draw_set_transform(Vector2.ZERO)
 		(today[i] as TextureButton).self_modulate = Color.WHITE if i == selected else Color(0.62, 0.58, 0.56)
+	# What's to come: an elite is a shard standing on its dab, a boss a crown
+	# of three.
+	for day: int in fights:
+		if day == state.day:
+			continue
+		for node: TextureButton in fights[day]:
+			var shards: int = {"elite": 1, "boss": 3}.get(node.get_meta("tier"), 0)
+			for i: int in shards:
+				var foot: Vector2 = node.position + node.size * Vector2(0.5, 0.42) + Vector2((i - (shards - 1) / 2.0) * node.size.x * 0.22, 0.0)
+				var tall: float = node.size.x * (0.62 if i * 2 == shards - 1 else 0.44)
+				var color: Color = Color(TIER_DABS[node.get_meta("tier")], node.modulate.a)
+				var tip: Vector2 = foot + Vector2((i - (shards - 1) / 2.0) * tall * 0.22, -tall)
+				var half: float = tall * 0.17
+				draw_colored_polygon(PackedVector2Array([foot - Vector2(half, 0.0), tip, foot]), color)
+				draw_colored_polygon(PackedVector2Array([foot, tip, foot + Vector2(half, 0.0)]), color.darkened(0.45))
 	# A past day's fight fought there: ringed, bone won or red lost.
 	for day: int in range(1, state.day):
 		var index: int = _fought_there(day)

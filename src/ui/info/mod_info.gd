@@ -341,7 +341,8 @@ static func item_numbers(item: ItemDef, kit: UnitDef, content: ContentDb, rank: 
 static func next_rank_line(item: ItemDef, content: ContentDb, rank: int) -> String:
 	if rank >= ItemDef.RANKS:
 		return ""
-	return "Rank %s: %s" % [ItemDef.RANK_NAMES[rank], item_numbers(item, null, content, rank + 1)]
+	var numbers: String = item_numbers(item, null, content, rank + 1)
+	return "" if numbers.is_empty() else "Rank %s: %s" % [ItemDef.RANK_NAMES[rank], numbers]
 
 
 ## An upgrade's: its mod's, what changes once the hero transforms, and how

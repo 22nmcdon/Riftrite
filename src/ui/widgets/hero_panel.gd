@@ -89,7 +89,7 @@ func _build() -> void:
 	# Their own place: the ledge the band arms itself on, in the dark.
 	clip_contents = true
 	var place := TextureRect.new()
-	place.texture = ArtFile.texture(Main.SCENES % "backgrounds/loadout")
+	place.texture = ArtFile.texture(Main.SCENES % Main.scene_shown("backgrounds/loadout", 1))
 	place.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	place.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	place.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -198,7 +198,7 @@ func show_hero(hero_id: String) -> void:
 	for child: Node in portrait_box.get_children():
 		portrait_box.remove_child(child)
 		child.free()
-	figure = StandingFigure.make(FigureArt.key_for(hero_id, true, path.id if transformed else "base"), 500.0)
+	figure = StandingFigure.make(FigureArt.key_for(hero_id, true, session.form_of(hero_id)), 500.0)
 	figure.feet_at = Vector2(0.5, 0.965)
 	figure.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	portrait_box.add_child(figure)
@@ -342,7 +342,9 @@ func _run_upgrades(run_session: RunSession) -> String:
 		var numbers: String = ModInfo.upgrade_numbers(upgrade, run_session.run.hero_kit(hero), run_session.content)
 		if upgrade.grows != null:
 			numbers += " · " + ModInfo.growth_now(upgrade.grows, hero.growth.get(upgrade.id, 0), run_session.run.hero_kit(hero), run_session.content)
-		var waits_for: String = run_session.content.apexes[upgrade.apex].name if upgrade.layer == UpgradeDef.Layer.APEX else run_session.content.paths[upgrade.path].name
+		var waits_for: String = ""
+		if waiting:
+			waits_for = run_session.content.apexes[upgrade.apex].name if upgrade.layer == UpgradeDef.Layer.APEX else run_session.content.paths[upgrade.path].name
 		names.append("%s%s: %s%s" % [upgrade.name, " (waits for %s)" % waits_for if waiting else "", upgrade.text,
 			"" if numbers.is_empty() else " (%s)" % numbers])
 	return "None yet: a pick comes after each won fight." if names.is_empty() else "\n".join(names)

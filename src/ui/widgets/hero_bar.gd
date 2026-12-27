@@ -230,7 +230,7 @@ func refresh(sim: CombatSim = null) -> void:
 		var stage: PathDef.Stage = session.stage_of(hero_id)
 		var transformed: bool = stage >= PathDef.Stage.TRANSFORMED
 		var kit: UnitDef = session.kit_of(hero_id)
-		var key: String = FigureArt.key_for(hero_id, true, path.id if transformed else "base")
+		var key: String = FigureArt.key_for(hero_id, true, session.form_of(hero_id))
 		var existing: Portrait = card.portrait_holder.get_child(0) as Portrait if card.portrait_holder.get_child_count() > 0 else null
 		if existing == null or existing.get_meta("key", "") != key:
 			for child: Node in card.portrait_holder.get_children():

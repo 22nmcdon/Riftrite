@@ -228,6 +228,22 @@ ENEMIES = {
 }
 
 
+# How tall each one stands (a person: 390), where the figure it replaces doesn't
+# say it right: beasts are long, bosses tower, and whoever crouches is low.
+HEIGHTS = {
+    "heroes/tamsin/base": 290, "heroes/maren/deadeye": 310, "heroes/maren/trapper": 300,
+    "enemies/rift_pup": 130, "enemies/rift_hound": 215, "enemies/hunt_hound": 200, "enemies/ash_hound": 225, "enemies/hound_alpha": 330,
+    "enemies/cinder_moth": 200, "enemies/bog_lurker": 260, "enemies/gloam_totem": 330, "enemies/gloam_witch": 400,
+    "enemies/rift_worn_sentinel": 500, "enemies/cairn_guardian": 450, "enemies/old_mother_ash": 760,
+    "enemies/mire_eel": 420, "enemies/drowned_thrall": 350, "enemies/drowned_warden": 480, "enemies/choir_tidecaller": 440,
+    "enemies/glass_shambler": 420, "enemies/brood_shambler": 420, "enemies/glass_matron": 620, "enemies/mournwater": 760,
+    "enemies/glass_shard": 120, "enemies/jagged_shard": 130, "enemies/clouded_shard": 110, "enemies/matron_shard": 130,
+    "enemies/cliffmite": 130, "enemies/cragram": 290, "enemies/herd_cragram": 280, "enemies/great_cragram": 440,
+    "enemies/gulf_angler": 340, "enemies/spire_chanter": 480, "enemies/unbinder": 460, "enemies/mirror_queen": 640,
+    "enemies/heart_of_the_rift": 720,
+}
+
+
 def figures():
     """Every figure's key, its kind of picture, and its words."""
     out = {}

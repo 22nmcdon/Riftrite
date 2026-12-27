@@ -64,6 +64,18 @@ func test_side_to_side() -> void:
 		assert_almost_eq(Vector2(back), Vector2(point), Vector2(2.0, 2.0))
 
 
+## The hex under a dragged hero says whether it takes them.
+func test_the_hex_under_a_dragged_hero() -> void:
+	var view: ArenaView = _view()
+	view.may_stand = func(_hero: String, hex: Vector2i) -> bool: return hex.y < 3
+	for each: Array in [[Vector2i(4, 1), true], [Vector2i(4, 6), false]]:
+		var hex: Vector2i = each[0]
+		assert_true(view._can_drop_data(view.to_pixel(view.grid.center(hex.x, hex.y)), {"hero": "maren"}))
+		assert_eq([view.over_hex, view.over_takes], [hex, each[1]])
+	view.notification(Node.NOTIFICATION_DRAG_END)
+	assert_eq(view.over_hex, Vector2i(-1, -1), "gone once it's let go")
+
+
 func test_every_unit_gets_a_token_on_its_hex() -> void:
 	var view: ArenaView = _view()
 	var encounter: EncounterDef = _content.encounters["sentinel_gate"]

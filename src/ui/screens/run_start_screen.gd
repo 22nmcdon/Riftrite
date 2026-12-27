@@ -24,7 +24,6 @@ const STANDS: float = 650.0
 const LEDGE := Vector2(385.0, 772.0)
 const WORDS_FROM: float = 760.0
 const PATH_NAME_WIDTH: float = 250.0
-const ROLE_COLORS: Array[Color] = [UiStyle.MOSS_400, UiStyle.EMBER_500, UiStyle.CLAY_500, UiStyle.RIFT_300]
 
 var run: RunContent
 ## The drafted heroes' vows (hero id -> path id), in the order drafted.
@@ -260,7 +259,7 @@ func _show_hero(hero: HeroDef, hero_id: String) -> void:
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 18)
 	_who.add_child(line)
-	line.add_child(UiStyle.over_scene(UiStyle.label("%s · %s" % [hero.title.capitalize(), HeroDef.ROLE_NAMES[hero.role].capitalize()], 22, ROLE_COLORS[hero.role]), 6))
+	line.add_child(UiStyle.over_scene(UiStyle.label("%s · %s" % [hero.title.capitalize(), HeroDef.ROLE_NAMES[hero.role].capitalize()], 22, UiStyle.BONE_300), 6))
 	send_back = UiStyle.quiet(UiStyle.button("Send back", draft_hero.bind(hero_id)))
 	send_back.visible = vows.has(hero_id)
 	line.add_child(send_back)
@@ -337,7 +336,7 @@ func _bust(hero_id: String) -> void:
 	var name_label: Label = UiStyle.over_scene(UiStyle.heading(hero_id.capitalize(), 20, UiStyle.TEXT if drafted or near else UiStyle.BONE_300), 5)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(name_label)
-	var under: Label = UiStyle.over_scene(UiStyle.label("", 13, UiStyle.EMBER_500 if drafted else ROLE_COLORS[hero.role]), 4)
+	var under: Label = UiStyle.over_scene(UiStyle.label("", 16, UiStyle.HIGHLIGHT if drafted else UiStyle.BONE_300), 4)
 	under.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	under.text = run.content.paths[vows[hero_id]].name if drafted else HeroDef.ROLE_NAMES[hero.role].capitalize()
 	column.add_child(under)
