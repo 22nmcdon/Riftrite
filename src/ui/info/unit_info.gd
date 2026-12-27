@@ -961,16 +961,17 @@ static func stats_text(unit_stats: UnitStats) -> String:
 
 ## The lines as labels in a column: the name and kind, the sentence, and the
 ## numbers under it.
-static func column(unit_lines: Array[Line]) -> VBoxContainer:
+## `more`: how much larger than on a hovered unit's card.
+static func column(unit_lines: Array[Line], more: int = 0) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 2)
 	for line: Line in unit_lines:
-		var heading: Label = UiStyle.label("%s · %s" % [line.name, line.kind.to_lower()], 16, UiStyle.HIGHLIGHT)
+		var heading: Label = UiStyle.label("%s · %s" % [line.name, line.kind.to_lower()], 16 + more, UiStyle.HIGHLIGHT)
 		box.add_child(heading)
 		for text: String in [line.text, line.numbers]:
 			if text.is_empty():
 				continue
-			var label: Label = UiStyle.label(text, 15 if text == line.text else 13, UiStyle.TEXT if text == line.text else UiStyle.TEXT_DIM)
+			var label: Label = UiStyle.label(text, (15 if text == line.text else 13) + more, UiStyle.TEXT if text == line.text else UiStyle.TEXT_DIM)
 			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			box.add_child(label)
 	return box

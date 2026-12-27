@@ -48,14 +48,15 @@ The colors are `UiStyle`'s: UMBER (surfaces), BONE and ASH (words), CLAY, MOSS, 
 
 Each screen is its own picture, with its own place for the eye to land. Only what matters now is on it; the rest opens when it's asked for.
 
-- **The fight** stands on a great shelf of rock out over the chasm (`ui/arena/stage`), and fills the screen. No board, no frame: the hexes show faintly while you place and are gone in the fight. The fight's name is in the top left corner, the heroes' heads and bars in the painting's dark near edge, and Fight (or the fight's few controls) in the bottom right. An enemy's details open while it's under the pointer, the damage chart with D, the log with L. Two layouts are built, and Noah chooses (`ArenaView.layout`):
-  - **Across:** the heroes on the left, the enemies on the right, the heads in a row along the bottom.
-  - **Away:** the heroes near, the enemies far, the heads down the left side.
+- **The fight** stands on a great shelf of rock out over the chasm (`ui/arena/stage`), and fills the screen. No board, no frame: the hexes show faintly while you place and are gone in the fight. The fight's name is in the top left corner, the heroes' heads and bars in the painting's dark near edge, and Fight (or the fight's few controls) in the bottom right. An enemy's details open while it's under the pointer, the damage chart with D, the log with L. The heroes are on the left and the enemies on the right (Noah chose this over near and far). The fight's one command is a red slab under each hero's HP, burnt out once it's given (`HeroBar.show_command`).
+- **A fight's end** darkens the same picture: the outcome large in the top left, the three standing as they came out, the chart beside them.
 - **The draft** is one hero at a time, painted large on a ledge with the rift behind them. Beside them, on the dark wall, their name and their three paths, words only; the one you vow to gets a slab. Everyone else is a row of heads along the bottom.
 - **The act map** is the view from up high: a broken road of rock shelves winding away to the tear. Today's fights stand on today's shelf, painted; the days to come are dabs of color. What the picked fight is, is told on the dark left side.
 - **Every day's screens** have the day in the top left corner and shards in the top right, on the picture, and the heroes' heads along the bottom, as in the fight.
-
-Still to lay out this way: camp and the other nodes, the shops, the loadout, the picks, the result, the codex, and Practice's list.
+- **What a day asks** (camp and the other nodes, the picks, an event) goes down the left, on the dark two thirds of the scene, and the scene's subject stands at the right. Each choice is a line: its sign (for an upgrade, the hero it's for), what it is, and its slab to press (`ChoiceRow`). In a shop the keeper is at the left, and the wares go down the right.
+- **The loadout and the hero's page** have the heroes standing on one ledge of rock, large, with their things beside them.
+- **What's read** (Practice, the Codex, how to play) is a list of names down the left with the open one's page beside it (`SideBook`). Practice's page has the fight's enemies standing in it.
+- **The title, the settings, and the Escape menu** are one column of words at the left, and one red slab for the way on.
 
 ## 6. How the pictures are made
 

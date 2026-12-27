@@ -37,17 +37,17 @@ static func make(in_run: bool, note: String = "") -> PauseMenu:
 	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu.add_child(scrim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	menu.add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(WIDTH, 0)
-	panel.add_theme_stylebox_override("panel", UiStyle.frame("panel", 40, 34))
-	center.add_child(panel)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_left", 96)
+	menu.add_child(margin)
 	menu._column = VBoxContainer.new()
 	menu._column.add_theme_constant_override("separation", 14)
-	panel.add_child(menu._column)
+	menu._column.custom_minimum_size.x = WIDTH
+	menu._column.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	menu._column.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	margin.add_child(menu._column)
 	menu.show_page("menu")
 	return menu
 
@@ -67,7 +67,6 @@ func show_page(which: String) -> void:
 		"abandon":
 			_title("Abandon this run?")
 			var line: Label = UiStyle.wrapped("It ends here as a loss, and can't be taken up again.", 19, UiStyle.TEXT)
-			line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			_column.add_child(line)
 			_button("Abandon it", func() -> void: abandon_requested.emit())
 			UiStyle.primary(_button("Keep going", show_page.bind("menu")))
@@ -82,22 +81,21 @@ func show_page(which: String) -> void:
 			_button("Quit the game", func() -> void: quit_requested.emit())
 			if not _note.is_empty():
 				var note: Label = UiStyle.wrapped(_note, 15, UiStyle.TEXT_DIM)
-				note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 				_column.add_child(note)
 
 
 func _title(text: String) -> void:
-	var title: Label = UiStyle.heading(text, 36, UiStyle.HIGHLIGHT)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var title: Label = UiStyle.heading(text, 60, UiStyle.TEXT)
 	_column.add_child(title)
-	_column.add_child(UiStyle.ornament())
 
 
 func _button(text: String, action: Callable) -> Button:
 	var button: Button = UiStyle.button(text, action)
 	button.size_flags_horizontal = Control.SIZE_FILL
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.custom_minimum_size = Vector2(0, 56)
-	button.add_theme_font_size_override("font_size", 21)
+	button.add_theme_font_size_override("font_size", 27)
+	UiStyle.quiet(button)
 	_column.add_child(button)
 	return button
 

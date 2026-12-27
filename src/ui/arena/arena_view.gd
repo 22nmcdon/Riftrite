@@ -6,14 +6,13 @@ extends Control
 ## setup or the fight; it never changes them.
 ##   - The board lies on the ground of the painting behind it (its stage),
 ##     seen from a little above: what's deep on the plane is drawn TILT as
-##     tall. It sits in `SEATS`' part of the 1920 by 1080 picture, wherever
-##     that lands in the view. Two layouts (docs/plans/art/painted-look.md):
-##     ACROSS has the heroes on the left and the enemies on the right (the
-##     plane's y, the sim's rows, grows to the right, and its columns come
-##     toward the viewer); AWAY has the heroes near and the enemies far (its
-##     columns go across and its rows away). A hex's corners reach past the
-##     plane's edge at the columns' ends, so the drawn area is that much
-##     wider than the plane (`drawn_rect`).
+##     tall. It sits in `SEAT`, a part of the 1920 by 1080 picture, wherever
+##     that lands in the view. The heroes are on the left and the enemies on
+##     the right (docs/plans/art/painted-look.md, section 5): the plane's y,
+##     the sim's rows, grows to the right, and its columns come toward the
+##     viewer. A hex's corners reach past the plane's edge at the columns'
+##     ends, so the drawn area is that much wider than the plane
+##     (`drawn_rect`).
 ##   - The ground is the stage's own, painted (ui/arena/stage), so nothing's
 ##     drawn under the fight. While placing, faint hexes show where heroes
 ##     can stand, and a wash of red where the enemies are.
@@ -64,13 +63,12 @@ signal ground_clicked
 signal hex_clicked(hex: Vector2i)
 
 enum Mode { PLACEMENT, FIGHT }
-enum Layout { ACROSS, AWAY }
 
 ## How much of its depth the ground keeps, seen from a little above.
 const TILT: float = 0.44
-## The stage's picture, and where the board lies on it in each layout.
+## The stage's picture, and where the board lies on it.
 const STAGE := Vector2(1920, 1080)
-const SEATS: Array[Rect2] = [Rect2(235, 362, 1450, 545), Rect2(360, 340, 1200, 570)]
+const SEAT := Rect2(235, 362, 1450, 545)
 ## Figures drawn apart in a melee (_part_figures): how close their feet are
 ## down the screen (hexes), how much of their widths they keep between them,
 ## the farthest one's drawn from its point (hexes), and how often it's tried.
@@ -119,8 +117,6 @@ const CLIFFS: Array[Color] = [Color("8c7450"), Color("5c7460"), Color("665679")]
 ## A bridge warned before it breaks (8c-5c).
 const WARNED_BRIDGE := Color(0.9, 0.35, 0.3, 0.45)
 
-## Which way the fight's laid out (every arena's).
-static var layout: Layout = Layout.ACROSS
 
 var mode: Mode = Mode.PLACEMENT
 var grid: HexGrid
@@ -481,17 +477,13 @@ func to_pixel(point: Vector2i) -> Vector2:
 
 ## to_pixel for a point between whole units (a unit drawn mid-step).
 func to_pixel_f(point: Vector2) -> Vector2:
-	if layout == Layout.ACROSS:
-		return _origin + Vector2(point.y - drawn_rect.position.y, (point.x - drawn_rect.position.x) * TILT) * scale_px
-	return _origin + Vector2(point.x - drawn_rect.position.x, (drawn_rect.end.y - point.y) * TILT) * scale_px
+	return _origin + Vector2(point.y - drawn_rect.position.y, (point.x - drawn_rect.position.x) * TILT) * scale_px
 
 
 ## The point on the plane under a pixel (rounded to a whole unit).
 func to_plane(pixel: Vector2) -> Vector2i:
 	var along: Vector2 = (pixel - _origin) / scale_px / Vector2(1.0, TILT)
-	if layout == Layout.ACROSS:
-		return Vector2i(roundi(along.y) + drawn_rect.position.x, roundi(along.x) + drawn_rect.position.y)
-	return Vector2i(roundi(along.x) + drawn_rect.position.x, drawn_rect.end.y - roundi(along.y))
+	return Vector2i(roundi(along.y) + drawn_rect.position.x, roundi(along.x) + drawn_rect.position.y)
 
 
 ## Where a rect on the plane is drawn.
@@ -505,7 +497,7 @@ func rect_to_pixels(rect: Rect2i) -> Rect2:
 func seat() -> Rect2:
 	var grown: float = maxf(size.x / STAGE.x, size.y / STAGE.y)
 	var corner: Vector2 = (size - STAGE * grown) / 2.0
-	return Rect2(corner + SEATS[layout].position * grown, SEATS[layout].size * grown)
+	return Rect2(corner + SEAT.position * grown, SEAT.size * grown)
 
 
 ## The hex under a pixel, or (-1, -1) off the board.
@@ -610,9 +602,7 @@ func _layout() -> void:
 	if grid == null:
 		return
 	var room: Rect2 = seat()
-	var flat := Vector2(drawn_rect.size.x, drawn_rect.size.y * TILT)
-	if layout == Layout.ACROSS:
-		flat = Vector2(drawn_rect.size.y, drawn_rect.size.x * TILT)
+	var flat := Vector2(drawn_rect.size.y, drawn_rect.size.x * TILT)
 	scale_px = maxf(minf(room.size.x / flat.x, room.size.y / flat.y), 0.001)
 	# _origin is the drawn area's top-left corner on the screen.
 	_origin = room.get_center() - flat * scale_px / 2.0

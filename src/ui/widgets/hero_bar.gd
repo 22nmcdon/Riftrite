@@ -2,8 +2,7 @@ class_name HeroBar
 extends PanelContainer
 ## The team, in the painting's near edge: each hero's painted head and
 ## shoulders with the few things that matter beside it, straight on the
-## picture, no cards. In heroes.json's order, across the bottom or, `upright`,
-## down the left side. Clicking a hero opens its panel (card_clicked). Each
+## picture, no cards. In heroes.json's order, across the bottom. Clicking a hero opens its panel (card_clicked). Each
 ## shows:
 ##   - its portrait (its path's once transformed);
 ##   - its name, and its path in clay ("Deadeye · vowed") or moss once
@@ -15,9 +14,18 @@ extends PanelContainer
 ##     put into it, or in a fight what this one has so far;
 ##   - its slots, out of the fight or under the pointer: Charm, Tactic, and
 ##     Sigil in Practice, each item by its sign in a run (its name and what
-##     it does on hover).
+##     it does on hover);
+##   - in a fight that has one, the command: once a fight, one hero uses
+##     their big move right then. While it's to give, each hero who can has
+##     it on a red slab under their HP (its press is command_given); given,
+##     the one who took it keeps it, burnt out (show_command).
 
 signal card_clicked(hero_id: String)
+signal command_given(hero_id: String)
+
+## A hero's command: none here, to give, not theirs to take right now, or
+## given to them.
+enum Command { NONE, READY, WAITING, USED }
 
 const CARD_SIZE := Vector2(372, 164)
 const PORTRAIT_SIZE := Vector2(140, 164)
@@ -27,9 +35,7 @@ const CHIP_ICON: float = 30.0
 
 var session: PracticeSession
 var cards: Dictionary[String, Card] = {}
-## Down the left side, not across the bottom.
-var upright: bool = false
-var _row: BoxContainer
+var _row: HBoxContainer
 
 
 ## One hero's card.
@@ -45,6 +51,7 @@ class Card:
 	var deed_text: Label
 	var deed_bar: UiStyle.Meter
 	var chips: HBoxContainer
+	var command: Button
 	var selected: bool = false
 	## In a fight its slots only show under the pointer.
 	var fighting: bool = false
@@ -69,16 +76,14 @@ class Card:
 			chips.visible = lit or not fighting
 
 
-static func make(practice: PracticeSession, upright_bar: bool = false) -> HeroBar:
+static func make(practice: PracticeSession) -> HeroBar:
 	var bar := HeroBar.new()
 	bar.session = practice
-	bar.upright = upright_bar
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_theme_stylebox_override("panel", UiStyle.room_box(24, 10))
-	bar._row = BoxContainer.new()
-	bar._row.vertical = upright_bar
+	bar._row = HBoxContainer.new()
 	bar._row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar._row.add_theme_constant_override("separation", 22 if upright_bar else 14)
+	bar._row.add_theme_constant_override("separation", 14)
 	bar.add_child(bar._row)
 	for hero_id: String in HeroTeam.ordered(practice.content, practice.team):
 		var card := Card.new()
@@ -133,6 +138,32 @@ func _build_card(card: Card) -> void:
 	column.add_child(card.chips)
 	for node: Node in column.find_children("*", "Control", true, false):
 		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.command = Button.new()
+	card.command.pressed.connect(func() -> void: command_given.emit(card.hero_id))
+	card.command.add_theme_font_size_override("font_size", 18)
+	card.command.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	card.command.focus_mode = Control.FOCUS_NONE
+	card.command.visible = false
+	column.add_child(card.command)
+
+
+## Shows `hero_id`'s command as it stands: `move` is their big move's name,
+## and `tip` what it would do (on hover).
+func show_command(hero_id: String, state: Command, move: String = "", tip: String = "") -> void:
+	var button: Button = cards[hero_id].command
+	button.visible = state != Command.NONE
+	button.disabled = state != Command.READY
+	button.text = move + (" · used" if state == Command.USED else "")
+	button.tooltip_text = tip
+	if button.get_meta("state", Command.NONE) == state:
+		return
+	button.set_meta("state", state)
+	button.modulate.a = 0.45 if state == Command.WAITING else 1.0
+	if state == Command.READY:
+		UiStyle.primary(button)
+	else:
+		UiStyle.quiet(UiStyle.plain(button))
+		button.add_theme_color_override("font_disabled_color", UiStyle.TEXT_DIM)
 
 
 func _on_card_input(event: InputEvent, hero_id: String) -> void:

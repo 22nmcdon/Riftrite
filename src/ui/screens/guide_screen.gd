@@ -39,78 +39,36 @@ const PAGES: Array[Array] = [
 ]
 
 var page: int = 0
-var _tabs: Array[Button] = []
+var _book: SideBook
 var _page: VBoxContainer
 
 
 func build() -> void:
 	scene = "backgrounds/codex"
-	shade = "all"
-	full_bleed = true
-	var margin := MarginContainer.new()
-	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	for side: Array in [["left", 120], ["right", 120], ["top", 48], ["bottom", 40]]:
-		margin.add_theme_constant_override("margin_" + String(side[0]), int(side[1]))
-	add_child(margin)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 20)
-	margin.add_child(column)
-	column.add_child(UiStyle.over_scene(UiStyle.heading("How to play", 44)))
-	var row := HBoxContainer.new()
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	row.add_theme_constant_override("separation", 32)
-	column.add_child(row)
-	var tabs := VBoxContainer.new()
-	tabs.custom_minimum_size = Vector2(300, 0)
-	tabs.add_theme_constant_override("separation", 10)
-	row.add_child(tabs)
+	_book = SideBook.make("How to play", show_page, func() -> void: back_requested.emit())
+	_book.fill(self)
 	for i: int in PAGES.size() + 2:
-		var tab: Button = UiStyle.button(PAGES[i][0] if i < PAGES.size() else ["Words", "Credits"][i - PAGES.size()], show_page.bind(i))
-		tab.size_flags_horizontal = Control.SIZE_FILL
-		tab.custom_minimum_size = Vector2(0, 54)
-		_tabs.append(tab)
-		tabs.add_child(tab)
-	var gap := Control.new()
-	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tabs.add_child(gap)
-	var back: Button = UiStyle.button("Back", func() -> void: back_requested.emit())
-	back.size_flags_horizontal = Control.SIZE_FILL
-	back.custom_minimum_size = Vector2(0, 54)
-	tabs.add_child(back)
-	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", UiStyle.frame("panel", 44, 34))
-	row.add_child(panel)
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	panel.add_child(scroll)
-	_page = VBoxContainer.new()
-	_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_page.add_theme_constant_override("separation", 18)
-	scroll.add_child(_page)
+		_book.add_name(PAGES[i][0] if i < PAGES.size() else ["Words", "Credits"][i - PAGES.size()])
+	_page = _book.page
 	show_page(page)
 
 
 func show_page(index: int) -> void:
 	page = index
-	for i: int in _tabs.size():
-		if i == index:
-			UiStyle.primary(_tabs[i])
-		else:
-			UiStyle.plain(_tabs[i])
-	for child: Node in _page.get_children():
-		_page.remove_child(child)
-		child.queue_free()
+	_book.turn_to(index)
 	if index == PAGES.size():
 		_words()
-		return
-	if index > PAGES.size():
+	elif index > PAGES.size():
 		_credits()
-		return
-	_page.add_child(UiStyle.heading(PAGES[index][0], 34))
-	for part: Array in PAGES[index][1]:
-		_page.add_child(UiStyle.strong(part[0], 23, UiStyle.TEXT))
-		_page.add_child(UiStyle.wrapped((part[1] as String).left(1).to_upper() + (part[1] as String).substr(1), 21, UiStyle.TEXT_DIM))
+	else:
+		_page.add_child(UiStyle.heading(PAGES[index][0], 38))
+		for part: Array in PAGES[index][1]:
+			var said := VBoxContainer.new()
+			said.add_theme_constant_override("separation", 0)
+			_page.add_child(said)
+			said.add_child(UiStyle.strong(part[0], 25, UiStyle.HIGHLIGHT))
+			said.add_child(UiStyle.wrapped((part[1] as String).left(1).to_upper() + (part[1] as String).substr(1), 22, UiStyle.BONE_300))
+	_book.ink()
 
 
 ## Every word cards use.

@@ -42,37 +42,26 @@ func test_every_hex_is_found_under_its_center_and_near_its_edge() -> void:
 
 
 func test_the_whole_board_lies_on_the_shelf() -> void:
-	for layout: ArenaView.Layout in [ArenaView.Layout.ACROSS, ArenaView.Layout.AWAY]:
-		ArenaView.layout = layout
-		for view_size: Vector2 in [Vector2(1920, 1080), Vector2(1280, 800), Vector2(1600, 700)]:
-			var view: ArenaView = _view("sentinel_gate", view_size)
-			var seat: Rect2 = view.seat().grow(0.5)
-			for index: int in view.grid.size():
-				for corner: Vector2 in view.hex_corners(view.grid.center(view.grid.col_of(index), view.grid.row_of(index))):
-					assert_true(seat.has_point(corner), "%s, %s: a corner at %s" % [layout, view_size, corner])
-			var drawn: Rect2 = view.rect_to_pixels(view.drawn_rect)
-			assert_almost_eq(drawn.get_center(), view.seat().get_center(), Vector2(1.0, 1.0), "in the middle of it")
-			assert_true(is_equal_approx(drawn.size.x, view.seat().size.x) or is_equal_approx(drawn.size.y, view.seat().size.y), "it fills one way")
-	ArenaView.layout = ArenaView.Layout.ACROSS
+	for view_size: Vector2 in [Vector2(1920, 1080), Vector2(1280, 800), Vector2(1600, 700)]:
+		var view: ArenaView = _view("sentinel_gate", view_size)
+		var seat: Rect2 = view.seat().grow(0.5)
+		for index: int in view.grid.size():
+			for corner: Vector2 in view.hex_corners(view.grid.center(view.grid.col_of(index), view.grid.row_of(index))):
+				assert_true(seat.has_point(corner), "%s: a corner at %s" % [view_size, corner])
+		var drawn: Rect2 = view.rect_to_pixels(view.drawn_rect)
+		assert_almost_eq(drawn.get_center(), view.seat().get_center(), Vector2(1.0, 1.0), "in the middle of it")
+		assert_true(is_equal_approx(drawn.size.x, view.seat().size.x) or is_equal_approx(drawn.size.y, view.seat().size.y), "it fills one way")
 
 
-## The heroes on the left and the enemies on the right, or near and far; and
-## a pixel finds its way back to the plane in both.
-func test_the_two_layouts() -> void:
-	for layout: ArenaView.Layout in [ArenaView.Layout.ACROSS, ArenaView.Layout.AWAY]:
-		ArenaView.layout = layout
-		var view: ArenaView = _view()
-		var ours: Vector2 = view.to_pixel(view.grid.center(3, 0))
-		var theirs: Vector2 = view.to_pixel(view.grid.center(3, 7))
-		if layout == ArenaView.Layout.ACROSS:
-			assert_lt(ours.x, theirs.x, "ours on the left")
-		else:
-			assert_gt(ours.y, theirs.y, "ours nearer")
-		for hex: Vector2i in [Vector2i(0, 0), Vector2i(5, 2), Vector2i(3, 7)]:
-			var point: Vector2i = view.grid.center(hex.x, hex.y)
-			var back: Vector2i = view.to_plane(view.to_pixel(point))
-			assert_almost_eq(Vector2(back), Vector2(point), Vector2(2.0, 2.0))
-	ArenaView.layout = ArenaView.Layout.ACROSS
+## The heroes on the left and the enemies on the right, and a pixel finds its
+## way back to the plane.
+func test_side_to_side() -> void:
+	var view: ArenaView = _view()
+	assert_lt(view.to_pixel(view.grid.center(3, 0)).x, view.to_pixel(view.grid.center(3, 7)).x, "ours on the left")
+	for hex: Vector2i in [Vector2i(0, 0), Vector2i(5, 2), Vector2i(3, 7)]:
+		var point: Vector2i = view.grid.center(hex.x, hex.y)
+		var back: Vector2i = view.to_plane(view.to_pixel(point))
+		assert_almost_eq(Vector2(back), Vector2(point), Vector2(2.0, 2.0))
 
 
 func test_every_unit_gets_a_token_on_its_hex() -> void:

@@ -218,6 +218,11 @@ def main():
     write("shade_dusk", np.dstack([dark, np.clip(np.maximum((yy - 0.70) * 2.6, (0.17 - yy) * 3.2) + 0.10 * np.abs(xx * 2 - 1) ** 3, 0, 0.80)]))
     # The draft's right side, where the paths are read.
     write("shade_draft", np.dstack([dark, np.clip(np.maximum(np.clip((xx - 0.34) * 3.2, 0, 0.60), np.maximum((yy - 0.72) * 2.8, 0.05)), 0, 0.80)]))
+    # A day's words down the left; the loadout's ledge; and a shop's right.
+    edge = np.maximum((yy - 0.76) * 2.4, (0.13 - yy) * 2.6)
+    write("shade_words", np.dstack([dark, np.clip(np.maximum(np.clip((0.74 - xx) * 2.0, 0, 0.58), edge), 0.04, 0.78)]))
+    write("shade_loadout", np.dstack([dark, np.clip(np.maximum(edge, 0.30 * (1 - yy)), 0.10, 0.74)]))
+    write("shade_shop", np.dstack([dark, np.clip(np.maximum(np.clip((xx - 0.36) * 2.2, 0, 0.60), edge), 0.04, 0.78)]))
     # The act map's left side, where the day's fight is told.
     write("shade_route", np.dstack([dark, np.clip(np.maximum((0.42 - xx) * 2.4, np.maximum((yy - 0.74) * 2.4, (0.14 - yy) * 3.0)), 0, 0.72)]))
     write("shade_soft", np.dstack([dark, np.clip(0.10 + 0.55 * yy ** 2, 0, 1)]))

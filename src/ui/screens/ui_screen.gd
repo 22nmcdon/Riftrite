@@ -61,7 +61,7 @@ func hint(text: String) -> void:
 	add_child(UiStyle.over_scene(UiStyle.wrapped(text, 19, UiStyle.BONE_300), 3))
 
 
-## A centered panel (the mock's rounded navy box) holding a column; returns
+## A centered panel holding a column; returns
 ## the column. `width` 0 lets it size to its content.
 func card(_kind: String = "", width: int = 0) -> VBoxContainer:
 	var panel := PanelContainer.new()

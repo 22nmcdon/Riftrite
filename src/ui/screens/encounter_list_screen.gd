@@ -1,20 +1,23 @@
 class_name EncounterListScreen
 extends UiScreen
 ## Practice's list of fights (docs/plans/phases/rebuild-phase3-fight-sandbox.md,
-## section 1): every encounter in encounters.json's order (Act 1's, then
-## Act 2's since phase 8 part 3), a card each with its name, what it tests,
-## its act (from Act 2) and days, and its enemies (how many, name,
-## archetype, and threat line). Picking one goes to its placement.
-## Above them, the team (phase 8 part 4, Decision 6): a toggle per hero,
-## three on; a hero whose paths aren't built yet fights at base. Below it,
+## section 1): every encounter's name down the left, in encounters.json's
+## order under its act, and beside them the one that's open: what it tests,
+## its act (from Act 2) and days, and its enemies standing in the painting
+## with how many, name, archetype, and threat line. Picking one goes to its
+## placement.
+## Under it, the team (phase 8 part 4, Decision 6): a toggle per hero,
+## three on; a hero whose paths aren't built yet fights at base. And
 ## the shards held (phase 8 part 5, Decision 4): what Practice's fights hold
 ## for what reads them (Golden Aegis), from 0, in steps of 10.
 
 signal encounter_picked(encounter_id: String)
 signal back_requested
 
-const COLUMNS: int = 3
-const CARD_WIDTH: int = 580
+## How tall a person stands beside their fight.
+const TALL: float = 300.0
+## The most kinds of enemy that stand side by side.
+const ACROSS: int = 4
 
 var content: ContentDb
 ## Practice's session, whose team the row sets (none: no row).
@@ -23,7 +26,9 @@ var session: PracticeSession = null
 var picked: Array[String] = []
 var team_buttons: Dictionary[String, Button] = {}
 var _team_note: Label
-var _place_buttons: Array[Button] = []
+var shown: String = ""
+var _book: SideBook
+var _place: Button = null
 var shards_label: Label
 
 const SHARDS_STEP: int = 10
@@ -41,63 +46,74 @@ static func make(content_db: ContentDb, practice: PracticeSession = null) -> Enc
 
 func build() -> void:
 	scene = "backgrounds/practice"
-	shade = "all"
-	var head := HBoxContainer.new()
-	add_child(head)
-	var title: Label = UiStyle.over_scene(UiStyle.heading("Practice", 40))
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title)
-	var back: Button = UiStyle.button("Back", func() -> void: back_requested.emit())
-	back.custom_minimum_size = Vector2(130, 52)
-	head.add_child(back)
-	hint("Pick a fight. Act 2's are built for transformed heroes, Act 3's for heroes at an apex: set them in their panels. Your heroes start where you last placed them.")
-	if session != null:
-		_team_row()
-		_shards_row()
+	_book = SideBook.make("Practice", _open_at, func() -> void: back_requested.emit(), 1240.0)
+	_book.fill(self)
 	var act: int = 0
-	var grid: GridContainer = null
 	for encounter_id: String in content.encounter_ids:
 		var encounter: EncounterDef = content.encounters[encounter_id]
 		if encounter.act != act:
 			act = encounter.act
-			add_child(UiStyle.over_scene(UiStyle.heading("Act %d" % act, 30, UiStyle.TEXT)))
-			grid = GridContainer.new()
-			grid.columns = COLUMNS
-			grid.add_theme_constant_override("h_separation", 18)
-			grid.add_theme_constant_override("v_separation", 18)
-			add_child(grid)
-		grid.add_child(_card(encounter))
+			_book.add_heading("Act %d" % act)
+		_book.add_name(encounter.name, 20)
+	if session != null:
+		_team_row()
+		_shards_row()
+	_open_at(0)
 
 
-func _card(encounter: EncounterDef) -> PanelContainer:
-	var card: UiStyle.CardPanel = UiStyle.card_panel({"elite": UiStyle.EMBER_500, "boss": UiStyle.RIFT_300}.get(encounter.tier, UiStyle.LINE_500))
-	card.custom_minimum_size = Vector2(CARD_WIDTH, 0)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 4)
-	card.add_child(column)
-	column.add_child(UiStyle.heading(encounter.name, 24, UiStyle.HIGHLIGHT))
-	var tests: Label = UiStyle.label("Tests %s · %s" % [encounter.tests, when_text(encounter)], 16, UiStyle.TEXT_DIM)
-	tests.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(tests)
-	for line: String in enemy_lines(encounter, content):
-		var enemy: Label = UiStyle.label(line, 15, UiStyle.ENEMY_TEXT)
-		enemy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		column.add_child(enemy)
-	var gap := Control.new()
-	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(gap)
-	var pick: Button = UiStyle.primary(UiStyle.button("Place your heroes", func() -> void: encounter_picked.emit(encounter.id)))
-	pick.size_flags_horizontal = Control.SIZE_SHRINK_END
-	column.add_child(pick)
-	_place_buttons.append(pick)
-	pick.disabled = picked.size() != HeroTeam.SIZE
-	return card
+func _open_at(index: int) -> void:
+	show_encounter(content.encounter_ids[index])
+
+
+## Opens `encounter_id`'s page.
+func show_encounter(encounter_id: String) -> void:
+	shown = encounter_id
+	_book.turn_to(content.encounter_ids.find(encounter_id))
+	var encounter: EncounterDef = content.encounters[encounter_id]
+	var page: VBoxContainer = _book.page
+	if encounter.tier != "normal":
+		page.add_child(UiStyle.caps(encounter.tier.to_upper(), 17, {"elite": UiStyle.EMBER_500, "boss": UiStyle.RIFT_300}.get(encounter.tier, UiStyle.TEXT_DIM)))
+	page.add_child(UiStyle.heading(encounter.name, 44, UiStyle.TEXT))
+	page.add_child(UiStyle.wrapped("Tests %s · %s" % [encounter.tests, when_text(encounter)], 21, UiStyle.BONE_300))
+	var stand := GridContainer.new()
+	stand.add_theme_constant_override("h_separation", 26)
+	stand.add_theme_constant_override("v_separation", 14)
+	page.add_child(stand)
+	var kinds: Array[String] = []
+	for placed: EncounterDef.Placed in encounter.enemies:
+		if not kinds.has(placed.enemy):
+			kinds.append(placed.enemy)
+	stand.columns = clampi(kinds.size(), 1, ACROSS)
+	var lines: Array[String] = enemy_lines(encounter, content)
+	var room: float = minf(1200.0 / stand.columns - 26.0, 420.0)
+	var tall: float = TALL if kinds.size() <= ACROSS else TALL * 0.6
+	for i: int in kinds.size():
+		var one := VBoxContainer.new()
+		one.custom_minimum_size.x = room
+		one.add_theme_constant_override("separation", 4)
+		stand.add_child(one)
+		var figure: StandingFigure = StandingFigure.make("enemies/" + kinds[i], tall)
+		# The great ones are drawn larger than a person: fit them to the room.
+		var canvas: Vector2 = FigureArt.canvas(figure.key)
+		figure.tall = minf(tall, minf(room / canvas.x, tall * 1.15 / canvas.y) * StandingFigure.PERSON)
+		figure.custom_minimum_size = Vector2(room, tall * 1.1)
+		figure.feet_at = Vector2(0.5, 0.95)
+		one.add_child(figure)
+		one.add_child(UiStyle.wrapped(lines[i], 18, UiStyle.ENEMY_TEXT))
+	_place = UiStyle.primary(UiStyle.button("Place your heroes", func() -> void: encounter_picked.emit(encounter_id)))
+	_place.add_theme_font_size_override("font_size", 25)
+	_place.custom_minimum_size = Vector2(320, 70)
+	_place.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_place.disabled = picked.size() != HeroTeam.SIZE
+	page.add_child(_place)
+	_book.ink()
 
 
 func _team_row() -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	add_child(row)
+	_book.foot.add_child(UiStyle.over_scene(UiStyle.wrapped("Act 2's fights are built for transformed heroes, Act 3's for heroes at an apex: set them in their panels.", 17, UiStyle.TEXT_DIM), 5))
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 2)
+	_book.foot.add_child(row)
 	var title: Label = UiStyle.label("Team:", 18, UiStyle.TEXT_DIM)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(title)
@@ -117,7 +133,7 @@ func _team_row() -> void:
 func _shards_row() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	add_child(row)
+	_book.foot.add_child(row)
 	var title: Label = UiStyle.label("Shards held:", 18, UiStyle.TEXT_DIM)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(title)
@@ -155,7 +171,7 @@ func _show_team() -> void:
 		if picked.has(hero_id):
 			UiStyle.primary(button)
 		else:
-			UiStyle.plain(button)
+			UiStyle.quiet(UiStyle.plain(button))
 		button.disabled = not picked.has(hero_id) and picked.size() >= HeroTeam.SIZE
 	var at_base: Array[String] = []
 	for hero_id: String in picked:
@@ -167,8 +183,8 @@ func _show_team() -> void:
 		_team_note.text = "%s fight%s at base: paths aren't built yet." % [" and ".join(at_base), "s" if at_base.size() == 1 else ""]
 	else:
 		_team_note.text = ""
-	for pick: Button in _place_buttons:
-		pick.disabled = picked.size() != HeroTeam.SIZE
+	if _place != null:
+		_place.disabled = picked.size() != HeroTeam.SIZE
 
 
 ## Its days, after its act from Act 2 on: "Days 1-3", "Act 2 · Days 1-2".

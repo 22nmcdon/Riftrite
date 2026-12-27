@@ -50,24 +50,19 @@ func test_the_encounter_list() -> void:
 	assert_true(main.screen is EncounterListScreen)
 	assert_not_null(main.practice, "Practice's session is made on the way in")
 	var list: EncounterListScreen = main.screen
-	var cards: Array[Node] = U.find_all(list, Button).filter(func(node: Node) -> bool: return (node as Button).text == "Place your heroes")
-	assert_eq(cards.size(), _content.encounter_ids.size(), "every Act 1 encounter (Decision 7), the run's new ones too")
 	var picked: Array[String] = []
 	list.encounter_picked.disconnect(main.show_arena)
 	list.encounter_picked.connect(func(encounter_id: String) -> void: picked.append(encounter_id))
-	for card: Node in cards:
-		(card as Button).pressed.emit()
-	assert_eq(picked, _content.encounter_ids, "each card picks its own encounter")
-	var text: String = U.text_of(list)
-	var at: int = -1
 	for encounter_id: String in _content.encounter_ids:
 		var encounter: EncounterDef = _content.encounters[encounter_id]
-		var found: int = text.find(encounter.name + "\n")
-		assert_gt(found, at, "%s, in encounters.json's order" % encounter.name)
-		at = found
+		assert_true(U.press(list, encounter.name), "%s is in the list" % encounter.name)
+		assert_eq(list.shown, encounter_id)
+		var text: String = U.text_of(list)
 		assert_string_contains(text, "Tests %s · %s" % [encounter.tests, EncounterListScreen.when_text(encounter)])
 		for line: String in EncounterListScreen.enemy_lines(encounter, _content):
 			assert_string_contains(text, line)
+		assert_true(U.press(list, "Place your heroes"))
+	assert_eq(picked, _content.encounter_ids, "each page picks its own encounter")
 	assert_eq(EncounterListScreen.enemy_lines(_content.encounters["moth_cloud"], _content),
 		["2 × Cinder Moth (caster): Burns whoever stands together", "2 × Rift Pup (swarm): Swarms, stronger in packs"] as Array[String])
 	assert_true(U.press(list, "Back"))
@@ -94,12 +89,12 @@ func _to_arena(main: Main, encounter_id: String) -> ArenaScreen:
 func test_pick_place_fight_and_the_result() -> void:
 	var main: Main = _main()
 	U.press(main.screen, "Practice")
-	var cards: Array[Node] = U.find_all(main.screen, Button).filter(func(node: Node) -> bool: return (node as Button).text == "Place your heroes")
-	(cards[4] as Button).pressed.emit()
+	U.press(main.screen, _content.encounters["the_pack"].name)
+	U.press(main.screen, "Place your heroes")
 	await wait_process_frames(2)
 	assert_true(main.screen is ArenaScreen)
 	var arena: ArenaScreen = main.screen
-	assert_eq(arena.encounter.id, "the_pack", "the fifth card is the fifth encounter (after the two day-1 fights)")
+	assert_eq(arena.encounter.id, "the_pack")
 	assert_false(main.backdrop.visible, "the board reads on a quiet background")
 	assert_eq(arena.formation, PracticeSession.DEFAULT_FORMATION, "the heroes start guarded the first time")
 	arena.move_hero("vell", Vector2i(6, 1))

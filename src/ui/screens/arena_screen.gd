@@ -12,14 +12,14 @@ extends UiScreen
 ##   - During the fight: pause, 0.5x, 1x, 2x, skip to the end, and restart,
 ##     with keys Space, 1-3, and S. Place again goes back to placement with
 ##     the same formation.
-##   - The result (section 1), in a panel over the board when the fight ends:
+##   - The result (section 1), over the darkened board when the fight ends:
 ##     the outcome and length, how each hero came out, and the
 ##     fight chart (and, with the testing tools on, the seed, paths, tactics,
 ##     and deeds in words); Rematch fights the same placement with the next seed, and
 ##     Watch again replays this one. Back returns to the encounter list.
 ##   - The layout (docs/plans/art/painted-look.md, section 5): the painting
-##     fills the screen and the fight stands on its ground (ArenaView's two
-##     layouts). Over it, only what matters now: the fight's name in the top
+##     fills the screen and the fight stands on its ground, side to side
+##     (ArenaView). Over it, only what matters now: the fight's name in the top
 ##     left corner, the heroes in the painting's near edge, and the one thing
 ##     to press in the bottom right. Everything else opens when it's asked
 ##     for: an enemy's details beside the fight while it's hovered, the fight
@@ -54,7 +54,7 @@ const SIDE_WIDTH: int = 380
 const LOG_WIDTH: int = 440
 const EDGE: float = 44.0
 const FIGHT_HINT: String = "Hover an enemy to read it. Pause to read a hero."
-## The result's panel, over the board.
+## How wide the result's chart is.
 const RESULT_WIDTH: float = 760.0
 
 var session: PracticeSession
@@ -81,6 +81,7 @@ var clock_label: Label
 var outcome_label: Label
 ## The result, shown when the fight ends in place of the controls.
 var result_box: VBoxContainer
+var _title_box: VBoxContainer
 var result_panel: PanelContainer
 var _result_heroes: HBoxContainer
 var _resume_after: bool = false
@@ -158,7 +159,8 @@ func build() -> void:
 	dusk.stretch_mode = TextureRect.STRETCH_SCALE
 	dusk.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ground.add_child(dusk)
-	ground.add_child(_build_title())
+	_title_box = _build_title()
+	ground.add_child(_title_box)
 	ground.add_child(_build_purse())
 	ground.add_child(_build_actions())
 	enemy_panel = EnemyPanel.make()
@@ -198,15 +200,10 @@ func build() -> void:
 	view.hex_clicked.connect(_place_rock)
 	hero_panel = HeroPanel.make(session)
 	hero_panel.z_index = 5
-	hero_bar = HeroBar.make(session, ArenaView.layout == ArenaView.Layout.AWAY)
-	if hero_bar.upright:
-		hero_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
-		hero_bar.grow_vertical = Control.GROW_DIRECTION_BOTH
-		hero_bar.position.x += 20.0
-	else:
-		hero_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-		hero_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		hero_bar.position += Vector2(20.0, -10.0)
+	hero_bar = HeroBar.make(session)
+	hero_bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	hero_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	hero_bar.position += Vector2(20.0, -10.0)
 	ground.add_child(hero_bar)
 	ground.add_child(hero_panel)
 	hero_bar.card_clicked.connect(open_panel)
@@ -615,51 +612,64 @@ func _build_chart_panel() -> PanelContainer:
 	return panel
 
 
-## The result, over the middle of the board: the outcome, each hero as it came
-## out, the chart, and what to do next.
+## The result, over the darkened fight: the outcome large at the top left,
+## each hero standing as they came out, the chart beside them, and the way on
+## in the bottom right corner.
 func _build_result() -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiStyle.frame("panel", 40, 26))
-	panel.custom_minimum_size = Vector2(RESULT_WIDTH, 0)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var dark: StyleBoxFlat = UiStyle.box(Color(UiStyle.UMBER_950, 0.84), Color(0, 0, 0, 0), 0, 0)
+	dark.content_margin_left = 64
+	dark.content_margin_right = 44
+	dark.content_margin_top = 44
+	dark.content_margin_bottom = 32
+	panel.add_theme_stylebox_override("panel", dark)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.z_index = 4
 	panel.visible = false
 	result_box = VBoxContainer.new()
 	result_box.add_theme_constant_override("separation", 12)
 	result_box.visible = false
 	panel.add_child(result_box)
-	outcome_label = UiStyle.heading("", 38, UiStyle.HIGHLIGHT)
+	outcome_label = UiStyle.heading("", 72, UiStyle.TEXT)
 	outcome_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	outcome_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	result_box.add_child(outcome_label)
-	result_box.add_child(UiStyle.ornament())
+	var middle := HBoxContainer.new()
+	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	middle.add_theme_constant_override("separation", 50)
+	result_box.add_child(middle)
 	_result_heroes = HBoxContainer.new()
-	_result_heroes.alignment = BoxContainer.ALIGNMENT_CENTER
+	_result_heroes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_result_heroes.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_result_heroes.add_theme_constant_override("separation", 20)
-	result_box.add_child(_result_heroes)
+	middle.add_child(_result_heroes)
+	var told := VBoxContainer.new()
+	told.custom_minimum_size.x = RESULT_WIDTH
+	told.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	told.add_theme_constant_override("separation", 16)
+	middle.add_child(told)
 	result_details = UiStyle.label("", 16, UiStyle.TEXT)
 	result_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	result_details.visible = Settings.testing_tools()
-	result_box.add_child(result_details)
+	told.add_child(result_details)
 	result_chart = FightChart.make(null)
-	result_box.add_child(result_chart)
+	told.add_child(result_chart)
 	var again := HBoxContainer.new()
-	again.alignment = BoxContainer.ALIGNMENT_CENTER
+	again.alignment = BoxContainer.ALIGNMENT_END
 	again.add_theme_constant_override("separation", 14)
 	result_box.add_child(again)
 	for each: Array in [["Watch again", restart, false], ["Continue", continue_run, true] if run_session != null else ["Rematch", rematch, true]]:
 		var button: Button = UiStyle.button(each[0], each[1])
-		button.custom_minimum_size = Vector2(230, 56)
-		button.add_theme_font_size_override("font_size", 21)
+		button.add_theme_font_size_override("font_size", 25 if each[2] else 21)
 		if each[2]:
+			button.custom_minimum_size = Vector2(320, 74)
 			UiStyle.primary(button)
+		else:
+			UiStyle.quiet(button)
 		again.add_child(button)
 	return panel
 
 
-## Each hero's portrait in the result, with what's left of its HP and what
+## Each hero standing in the result, with what's left of its HP and what
 ## the fight put into its deed.
 func _fill_result_heroes() -> void:
 	for child: Node in _result_heroes.get_children():
@@ -673,14 +683,16 @@ func _fill_result_heroes() -> void:
 		if hero == null or not session.content.heroes.has(hero.def.id):
 			continue
 		var column := VBoxContainer.new()
-		column.custom_minimum_size = Vector2(200, 0)
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		column.add_theme_constant_override("separation", 3)
 		_result_heroes.add_child(column)
 		var form: String = placed.path.id if placed.path != null and placed.stage >= PathDef.Stage.TRANSFORMED else "base"
-		var portrait: Portrait = Portrait.make(FigureArt.key_for(hero.def.id, true, form), Vector2(200, 170), 0.5)
-		portrait.modulate = Color.WHITE if hero.alive else Color(0.4, 0.37, 0.35)
-		column.add_child(portrait)
-		var hero_name: Label = UiStyle.heading(names.name_of(hero.id), 22, UiStyle.TEXT)
+		var figure: StandingFigure = StandingFigure.make(FigureArt.key_for(hero.def.id, true, form), 430.0)
+		figure.custom_minimum_size = Vector2(240, 470)
+		figure.feet_at = Vector2(0.5, 0.96)
+		figure.modulate = Color.WHITE if hero.alive else Color(0.4, 0.37, 0.35)
+		column.add_child(figure)
+		var hero_name: Label = UiStyle.heading(names.name_of(hero.id), 30, UiStyle.TEXT)
 		hero_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		column.add_child(hero_name)
 		var bar := UiStyle.bar(float(hero.hp) / maxf(hero.max_hp, 1) if hero.alive else 0.0, UiStyle.GOOD, 8)
@@ -945,6 +957,7 @@ func place_again() -> void:
 	hint_label.text = placement_hint()
 	_fight_box.visible = false
 	result_panel.visible = false
+	_title_box.visible = true
 	_placement_box.visible = true
 	log_popup.visible = false
 	chart_panel.visible = false
@@ -977,6 +990,7 @@ func _on_frame() -> void:
 	result_box.visible = player.finished()
 	result_panel.visible = player.finished()
 	hero_bar.visible = not player.finished()
+	_title_box.visible = not player.finished()
 	_fight_box.visible = not player.finished()
 	if player.finished():
 		chart_panel.visible = false

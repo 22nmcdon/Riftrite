@@ -6,8 +6,9 @@ extends UiScreen
 ## and the hero bar along the bottom (a hero's card opens its panel, where
 ## its vow can be switched until it transforms). Each step stands over its own
 ## scene (UiScreen.scene; finish-plan.md, F-4): the act map, camp's place, an
-## event's, the Pedlar's stall; cards sit in centered rows, and the button
-## that moves the day on is always in the footer over the hero bar. Every button is a RunFlow
+## event's, the Pedlar's stall; its words and choices go down the picture's
+## quiet side, a line each (ChoiceRow), and the button that moves the day on
+## is always in the bottom right corner. Every button is a RunFlow
 ## action through the session, which saves; the screen then shows the run
 ## again. What's waiting comes first, wherever the day is:
 ##   - a transformation ("Maren transforms: Deadeye");
@@ -37,23 +38,21 @@ signal fight_requested
 ## The run is over and the player is done with it.
 signal finished
 
-## An item's, relic's, or upgrade's icon at the head of its card.
 ## Each relic tier's color on its card (phase 5c step 5a; the frames per tier
 ## are the UI redesign's).
 const TIER_COLORS: Array[Color] = [UiStyle.TEXT_DIM, UiStyle.MOSS_400, UiStyle.RIFT_300, UiStyle.CLAY_500, UiStyle.HIGHLIGHT, UiStyle.GOOD]
+## An item's or a relic's sign at the left of its line.
 const CARD_ICON: float = 60.0
-## A camp option's icon, and the place's node beside the camp's heading.
+## How wide the slab that takes a choice is.
+const ACT_WIDTH: float = 210.0
+## A node's or a camp option's sign.
 const OPTION_ICON: float = 56.0
-const PLACE_ICON: float = 64.0
 ## Up to this many relics are named on the top bar.
 const RELIC_NAMES: int = 4
-## A card in a row, and a ware's over the shop's scene.
-const CARD_WIDTH: float = 400.0
-const WARE_WIDTH: float = 318.0
 ## The column at the right of the act map (the selected fight's card).
 const ROUTE_CARD_WIDTH: float = 600.0
-## A line of text over a scene is never wider than this.
-const LINE_WIDTH: float = 1100.0
+## How much of the picture's left the day's words and choices take.
+const WORDS_WIDTH: float = 1180.0
 ## The share of the screen the wares take beside the shop's keeper.
 const SHOP_SHARE: float = 0.62
 
@@ -65,8 +64,8 @@ var _keeper: ShopStage = null
 var hero_bar: HeroBar
 var hero_panel: HeroPanel
 var body: VBoxContainer
-## The day's way on (To the fight, Leave the Pedlar, ...), over the hero bar.
-var footer: HBoxContainer
+## The day's way on (To the fight, Leave the Pedlar, ...), in the corner.
+var footer: VBoxContainer
 var _scroll: ScrollContainer
 var _margin: MarginContainer
 var _upper: Control
@@ -111,21 +110,28 @@ func build() -> void:
 	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message.visible = false
 	column.add_child(message)
-	var under := MarginContainer.new()
-	under.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	under.add_theme_constant_override("margin_top", 6)
-	under.add_theme_constant_override("margin_bottom", 14)
-	column.add_child(under)
-	footer = HBoxContainer.new()
-	footer.alignment = BoxContainer.ALIGNMENT_CENTER
-	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	footer.add_theme_constant_override("separation", 18)
-	under.add_child(footer)
 	hero_panel = HeroPanel.make(session)
+	# The near edge, as in the fight: the heroes, and in the bottom right
+	# corner the way on.
+	var edge := HBoxContainer.new()
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(edge)
+	hero_bar = HeroBar.make(session)
+	hero_bar.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_BEGIN
+	edge.add_child(hero_bar)
+	var corner := MarginContainer.new()
+	corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corner.size_flags_vertical = Control.SIZE_SHRINK_END
+	corner.add_theme_constant_override("margin_right", 44)
+	corner.add_theme_constant_override("margin_bottom", 28)
+	edge.add_child(corner)
+	footer = VBoxContainer.new()
+	footer.alignment = BoxContainer.ALIGNMENT_END
+	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	footer.add_theme_constant_override("separation", 6)
+	corner.add_child(footer)
 	hero_panel.z_index = 5
 	_upper.add_child(hero_panel)
-	hero_bar = HeroBar.make(session)
-	add_child(hero_bar)
 	hero_bar.card_clicked.connect(open_panel)
 	hero_panel.closed.connect(func() -> void: hero_bar.select(""))
 	hero_panel.path_chosen.connect(_switch_vow, CONNECT_DEFERRED)
@@ -319,56 +325,52 @@ func refresh() -> void:
 ## map or the keeper on the right, low over a place's scene, or in the
 ## middle.
 func _lay_out(state: RunState) -> void:
-	var waiting: bool = not state.pick.is_empty() or not state.relic_choice.is_empty()
 	var beside: float = 0.0
-	var low: bool = false
+	var wide: bool = false
 	# The act map's words are on its left, under its title.
 	var on_map: bool = state.phase == RunState.Phase.ROUTE and session.flow.floor_number() == 0
 	var act_scene: String = "backgrounds/route_act%d" % clampi(state.act, 1, 3)
 	match state.phase:
 		RunState.Phase.ROUTE:
 			if not on_map:
-				set_scene(act_scene, "soft")
+				set_scene(act_scene, "words")
 			else:
 				set_scene("map/act_map" + ("_act%d" % state.act if state.act > 1 else ""), "route")
 				beside = ROUTE_CARD_WIDTH
 		RunState.Phase.LOADOUT:
-			set_scene("backgrounds/loadout", "all")
+			set_scene("backgrounds/loadout", "loadout")
+			wide = true
 		RunState.Phase.SHOP:
-			set_scene("shops/pedlar_scene", "")
+			set_scene("shops/pedlar_scene", "shop")
 			beside = SHOP_SHARE
 		RunState.Phase.NODES:
-			set_scene(act_scene, "soft")
-			low = true
+			set_scene(act_scene, "words")
 		RunState.Phase.NODE:
-			low = not waiting
 			match state.node:
 				"camp":
-					set_scene("backgrounds/camp_" + state.place, "all" if waiting else "soft")
+					set_scene("backgrounds/camp_" + state.place, "words")
 				"magpie":
-					set_scene("shops/magpie_scene", "")
+					set_scene("shops/magpie_scene", "shop")
 					beside = SHOP_SHARE
-					low = false
 				"rift_tear":
-					set_scene("backgrounds/rift_tear")
+					set_scene("backgrounds/rift_tear", "words")
 				"oath":
-					set_scene("backgrounds/oath")
+					set_scene("backgrounds/oath", "words")
 				_:
-					set_scene("backgrounds/event_" + state.node.trim_prefix("event:"))
+					set_scene("backgrounds/event_" + state.node.trim_prefix("event:"), "words")
 		RunState.Phase.ENDED:
-			set_scene("backgrounds/won" if Codex.beat_the_rift(session.run, state) else "backgrounds/lost", "all")
+			set_scene("backgrounds/won" if Codex.beat_the_rift(session.run, state) else "backgrounds/lost", "words")
 		_:
-			set_scene(act_scene, "all" if waiting else "soft")
+			set_scene(act_scene, "words")
 	var width: float = get_viewport_rect().size.x if is_inside_tree() else 1920.0
-	if beside > 0.0:
-		_scroll.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if on_map else Control.SIZE_SHRINK_END
-		_scroll.custom_minimum_size.x = beside if beside > 1.0 else width * beside
-	else:
-		_scroll.size_flags_horizontal = Control.SIZE_FILL
-		_scroll.custom_minimum_size.x = 0.0
-	for side: Array in [["left", 44 if on_map else (12 if beside > 0.0 else 60)], ["right", 28 if beside > 0.0 else 60], ["top", 106 if on_map else 24], ["bottom", 18]]:
+	# The words go down the picture's quiet side: the left, or a shop's right.
+	var at_shop: bool = beside > 0.0 and not on_map
+	if beside <= 0.0:
+		beside = width - 30.0 if wide else WORDS_WIDTH
+	_scroll.size_flags_horizontal = Control.SIZE_SHRINK_END if at_shop else Control.SIZE_SHRINK_BEGIN
+	_scroll.custom_minimum_size.x = beside if beside > 1.0 else width * beside
+	for side: Array in [["left", 12 if at_shop else 44], ["right", 28], ["top", 106 if on_map else 14], ["bottom", 12]]:
 		_margin.add_theme_constant_override("margin_" + String(side[0]), int(side[1]))
-	body.alignment = BoxContainer.ALIGNMENT_END if low else (BoxContainer.ALIGNMENT_BEGIN if beside > 0.0 else BoxContainer.ALIGNMENT_CENTER)
 	_scroll.scroll_vertical = 0
 
 
@@ -396,13 +398,17 @@ func _ask_for_tips(state: RunState) -> void:
 		tip.emit("wound")
 
 
-## A button in the footer: the day's way on (gold), or beside it.
+## In the bottom right corner: the day's way on (red rock), or the quiet other
+## way.
 func _way_on(text: String, action: Callable, main_one: bool = true) -> Button:
 	var button: Button = UiStyle.button(text, action)
-	button.custom_minimum_size = Vector2(300, 58)
-	button.add_theme_font_size_override("font_size", 22)
 	if main_one:
+		button.custom_minimum_size = Vector2(320, 74)
+		button.add_theme_font_size_override("font_size", 25)
 		UiStyle.primary(button)
+	else:
+		button.add_theme_font_size_override("font_size", 21)
+		UiStyle.quiet(button)
 	footer.add_child(button)
 	return button
 
@@ -453,35 +459,29 @@ func _do(action: Callable) -> void:
 
 func _section(title: String, line: String = "") -> VBoxContainer:
 	var section := VBoxContainer.new()
-	section.add_theme_constant_override("separation", 18)
+	section.add_theme_constant_override("separation", 14)
 	var words := VBoxContainer.new()
-	words.add_theme_constant_override("separation", 5)
-	words.custom_minimum_size = Vector2(minf(LINE_WIDTH, _room()), 0)
-	# Over a shop's bright, busy scene it needs a real panel to read.
-	section.add_child(_plate(words) if _keeper != null or shade != "all" else UiStyle.veil(words))
+	words.add_theme_constant_override("separation", 2)
+	section.add_child(words)
 	section.set_meta("words", words)
-	var head: Label = UiStyle.over_scene(UiStyle.heading(title, 38, UiStyle.HIGHLIGHT), 6)
-	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var first: bool = body.get_child_count() == 0
+	var head: Label = UiStyle.over_scene(UiStyle.heading(title, 54 if first else 32, UiStyle.TEXT), 6)
 	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(head)
-	words.add_child(UiStyle.ornament())
 	if not line.is_empty():
 		_line(section, line, 19, UiStyle.BONE_300)
 	body.add_child(section)
 	return section
 
 
-## A centered line of text over the scene, no wider than LINE_WIDTH.
+## A line of text over the scene.
 func _line(section: Container, text: String, size: int, color: Color) -> Label:
-	var line: Label = UiStyle.over_scene(UiStyle.wrapped(text, size + 1, color), 3)
-	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	line.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
-	line.custom_minimum_size = Vector2(minf(LINE_WIDTH, _room()), 0)
-	# With the section's heading, or under its cards on a dark of its own.
+	var line: Label = UiStyle.over_scene(UiStyle.wrapped(text, size + 1, color), 5)
+	# With the section's heading, or under what's in it.
 	if section.has_meta("words") and section.get_child_count() == 1:
 		(section.get_meta("words") as Control).add_child(line)
 	else:
-		section.add_child(_plate(line) if _keeper != null or shade != "all" else UiStyle.veil(line))
+		section.add_child(line)
 	return line
 
 
@@ -490,67 +490,76 @@ static func _count(number: int, what: String) -> String:
 	return "%s %s%s" % ["no" if number == 0 else str(number), what, "" if number == 1 else "s"]
 
 
-func _plate(child: Control) -> PanelContainer:
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiStyle.frame("panel_plain", 24, 12))
-	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	child.custom_minimum_size.x = minf(child.custom_minimum_size.x, _room() - 60.0)
-	panel.add_child(child)
-	return panel
-
-
 ## How wide the body is.
 func _room() -> float:
-	var width: float = get_viewport_rect().size.x if is_inside_tree() else 1920.0
-	return _scroll.custom_minimum_size.x - 48.0 if _scroll.custom_minimum_size.x > 0.0 else width - 140.0
+	return _scroll.custom_minimum_size.x - 80.0
 
 
-## A card (UiStyle.CardPanel) in `row`, `width` wide (0: CARD_WIDTH), holding
-## a column. Cards in a row are as tall as the tallest; `_act` puts a card's
-## button at its foot.
+## One thing to choose, in `row`: its sign at the left (_card_head), what it
+## is in the middle (the column this returns), and what to do with it at the
+## right (_act). It lies straight on the picture; a slab shows under the one
+## the pointer's on. `rim` is its kind's color.
 static func _card(row: Container, width: float = 0.0, rim: Color = UiStyle.LINE_500) -> VBoxContainer:
-	var panel: UiStyle.CardPanel = UiStyle.card_panel(rim)
-	panel.custom_minimum_size = Vector2(width if width > 0.0 else CARD_WIDTH, 0)
-	row.add_child(panel)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 8)
-	panel.add_child(column)
-	return column
+	var line := ChoiceRow.new()
+	line.rim = rim
+	line.custom_minimum_size = Vector2(width, 0)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL if width <= 0.0 else Control.SIZE_SHRINK_BEGIN
+	row.add_child(line)
+	return line.words
 
 
-## Puts `button` at the foot of a card (more go under it).
+## Puts `button` at the right of a choice (more go under it).
 static func _act(card: VBoxContainer, button: Button) -> Button:
-	if not card.has_meta("foot"):
-		var gap := Control.new()
-		gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		card.add_child(gap)
-		card.set_meta("foot", true)
-	button.size_flags_horizontal = Control.SIZE_FILL
-	button.custom_minimum_size.y = 46
-	card.add_child(button)
+	button.custom_minimum_size = Vector2(ACT_WIDTH, 48)
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	(card.get_meta("row") as ChoiceRow).acts.add_child(button)
 	return button
 
 
-## A card's head: its icon (ItemIcon; phase 5b) beside its kind and name.
+## A choice's sign at its left, and its name over its kind.
 static func _card_head(card: VBoxContainer, icon: Control, kind: Control, title: Control) -> void:
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 14)
-	card.add_child(head)
-	head.add_child(icon)
-	var words := VBoxContainer.new()
-	words.add_theme_constant_override("separation", 2)
-	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	head.add_child(words)
-	words.add_child(kind)
+	(card.get_meta("row") as ChoiceRow).put_sign(icon)
+	var words := HBoxContainer.new()
+	words.add_theme_constant_override("separation", 14)
+	card.add_child(words)
 	words.add_child(title)
+	kind.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	words.add_child(kind)
 
 
-static func _row() -> HFlowContainer:
-	var row := HFlowContainer.new()
-	row.alignment = FlowContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("h_separation", 20)
-	row.add_theme_constant_override("v_separation", 16)
+## Choices, one under the other.
+static func _row() -> VBoxContainer:
+	var row := VBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
 	return row
+
+
+## A hero standing in the picture, `tall` for a person, as they are now, and
+## the column for their words beside them (or `below`).
+func _stand(row: Container, hero: RunState.Hero, tall: float, below: bool = false) -> VBoxContainer:
+	var place := BoxContainer.new()
+	place.vertical = below
+	place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	place.add_theme_constant_override("separation", 6)
+	row.add_child(place)
+	var figure: StandingFigure = StandingFigure.make(FigureArt.key_for(hero.id, true, hero.path if hero.transformed else "base"), tall)
+	figure.custom_minimum_size = Vector2(tall * 0.56, tall * 1.08)
+	figure.feet_at = Vector2(0.5, 0.96)
+	place.add_child(figure)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	words.add_theme_constant_override("separation", 6)
+	place.add_child(words)
+	return words
+
+
+## Small things to press, side by side.
+static func _flow() -> HFlowContainer:
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 10)
+	flow.add_theme_constant_override("v_separation", 6)
+	return flow
 
 
 ## A line for each growing card the last fight stepped up (phase 5c step 4):
@@ -628,7 +637,7 @@ func _fill_apex_vows() -> void:
 	for hero_id: String in waiting:
 		var path: PathDef = session.path_of(hero_id)
 		section.add_child(UiStyle.strong("%s (%s)" % [_hero_name(hero_id), path.name], 20, UiStyle.TEXT))
-		var row: HFlowContainer = _row()
+		var row: VBoxContainer = _row()
 		section.add_child(row)
 		for apex: ApexDef in path.apexes:
 			var card: VBoxContainer = _card(row, 0, UiStyle.CLAY_500)
@@ -642,15 +651,18 @@ func _fill_apex_vows() -> void:
 
 func _fill_pick() -> void:
 	var state: RunState = session.state()
-	var section: VBoxContainer = _section("Choose an upgrade", "Upgrades are permanent. Each card names the hero it's for.")
-	var row: HFlowContainer = _row()
+	var section: VBoxContainer = _section("Choose an upgrade", "Upgrades are permanent. Each is for the hero beside it.")
+	var row: VBoxContainer = _row()
 	section.add_child(row)
 	for i: int in state.pick.size():
 		var upgrade: UpgradeDef = session.run.upgrades[state.pick[i]]
 		var card: VBoxContainer = _card(row, 0, UiStyle.CLAY_500)
-		_card_head(card, ItemIcon.for_upgrade(upgrade, CARD_ICON), UiStyle.caps(RunDayScreen.upgrade_source(upgrade, session.content), 14, UiStyle.HIGHLIGHT),
-			UiStyle.heading(upgrade.name, 26, UiStyle.TEXT))
-		card.add_child(UiStyle.label("for %s" % _hero_name(upgrade.hero), 16, UiStyle.TEXT_DIM))
+		# Whose it is, before what it is: the hero themself is its sign.
+		var hero: RunState.Hero = state.hero(upgrade.hero)
+		var face: Portrait = Portrait.make(FigureArt.key_for(hero.id, true, hero.path if hero.transformed else "base"), Vector2(128, 128), 0.5)
+		face.fill = Color(0, 0, 0, 0)
+		face.tooltip_text = _hero_name(hero.id)
+		_card_head(card, face, UiStyle.caps(RunDayScreen.upgrade_source(upgrade, session.content), 14, UiStyle.HIGHLIGHT), UiStyle.heading(upgrade.name, 30, UiStyle.TEXT))
 		card.add_child(UiStyle.wrapped(upgrade.text, 17, UiStyle.TEXT))
 		var numbers: String = ModInfo.upgrade_numbers(upgrade, session.run.hero_kit(state.hero(upgrade.hero)), session.content)
 		if upgrade.stacks():
@@ -674,7 +686,7 @@ func _fill_relic_choice() -> void:
 	var state: RunState = session.state()
 	var price: int = state.relic_choice_price
 	var section: VBoxContainer = _section("Choose a relic, or neither", "Once taken, a relic stays for the run (%d so far)." % state.relics.size())
-	var row: HFlowContainer = _row()
+	var row: VBoxContainer = _row()
 	section.add_child(row)
 	for i: int in state.relic_choice.size():
 		var relic: RelicDef = session.run.relics[state.relic_choice[i]]
@@ -703,21 +715,13 @@ func _relic_card(row: Container, relic: RelicDef) -> VBoxContainer:
 func _fill_nodes() -> void:
 	var state: RunState = session.state()
 	var section: VBoxContainer = _section("Where to, before day %d" % (state.day + 1), "Take one. Camp's options and the Magpie happen now; a Rift Tear is for tomorrow's fight.")
-	var row: HFlowContainer = _row()
+	var row: VBoxContainer = _row()
 	section.add_child(row)
 	for i: int in state.nodes.size():
 		var id: String = state.nodes[i]
 		var node_name: String = RunDayScreen.node_name(session.run, id)
 		var card: VBoxContainer = _card(row)
-		var title := HBoxContainer.new()
-		title.add_theme_constant_override("separation", 12)
-		card.add_child(title)
-		title.add_child(RunDayScreen.art_icon(RunDayScreen.node_icon(session.run, id), OPTION_ICON))
-		var name_label: Label = UiStyle.heading(node_name, 26, UiStyle.TEXT)
-		name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		title.add_child(name_label)
-		if id.begins_with("event:"):
-			card.add_child(UiStyle.caps("EVENT", 14, UiStyle.HIGHLIGHT))
+		_card_head(card, RunDayScreen.art_icon(RunDayScreen.node_icon(session.run, id), OPTION_ICON), UiStyle.caps("EVENT" if id.begins_with("event:") else "", 14, UiStyle.HIGHLIGHT), UiStyle.heading(node_name, 30, UiStyle.TEXT))
 		card.add_child(UiStyle.wrapped(RunDayScreen.node_text(session.run, id), 17, UiStyle.TEXT))
 		_act(card, UiStyle.primary(UiStyle.button("Go to %s" % node_name, _do.bind(session.flow.choose_node.bind(i)))))
 
@@ -762,7 +766,7 @@ func _fill_event() -> void:
 		if not state.hunt.is_empty():
 			_fill_hunt()
 		return
-	var row: HFlowContainer = _row()
+	var row: VBoxContainer = _row()
 	section.add_child(row)
 	for i: int in scene.choices.size():
 		var choice: EventDef.Choice = scene.choices[i]
@@ -803,7 +807,7 @@ func _fill_oath() -> void:
 	if state.event_done:
 		_line(section, "Sworn.", 18, UiStyle.ACCENT_TEXT)
 		return
-	var row: HFlowContainer = _row()
+	var row: VBoxContainer = _row()
 	section.add_child(row)
 	for i: int in state.oath_offer.size():
 		var oath: EventDef.Oath = events.oath(state.oath_offer[i].get_slice(":", 0))
@@ -826,7 +830,7 @@ func _fill_depths() -> void:
 		_section("Rift Tear: %s" % run.camps.depth(state.rift_depth).name, RunDayScreen.rift_line(run, state))
 		return
 	var section: VBoxContainer = _section("Rift Tear: how deep?", "Tomorrow's fight comes through the tear. The deeper, the harder, and the better the relics for winning it.")
-	var row: HFlowContainer = _row()
+	var row: VBoxContainer = _row()
 	section.add_child(row)
 	var drawn: Array[String] = Offers.rift_modifiers(run, state)
 	for i: int in run.camps.depths.size():
@@ -846,27 +850,27 @@ func _fill_shrine() -> void:
 	var state: RunState = session.state()
 	var run: RunContent = session.run
 	var section: VBoxContainer = _section("The Shrine asks an offering", "Offer something for a relic. Nothing is given up unless you take the relic.")
-	var row: HFlowContainer = _row()
+	var row: VBoxContainer = _row()
 	section.add_child(row)
 	var shards: VBoxContainer = _card(row)
 	shards.add_child(UiStyle.heading("Shards", 24, UiStyle.TEXT))
 	shards.add_child(UiStyle.wrapped("For a rare relic.", 16, UiStyle.TEXT_DIM))
 	var pay: Button = UiStyle.button("Offer %d shards" % session.flow.act.shrine_price, _do.bind(session.flow.shrine_offer.bind("shards", "")))
 	pay.disabled = state.shards < session.flow.act.shrine_price
-	shards.add_child(pay)
+	_act(shards, pay)
 	var blood: VBoxContainer = _card(row)
 	blood.add_child(UiStyle.heading("Blood", 24, UiStyle.TEXT))
 	blood.add_child(UiStyle.wrapped("A wound on a hero, for a rare relic.", 16, UiStyle.TEXT_DIM))
 	for hero: RunState.Hero in state.heroes:
 		if hero.wounds < session.content.tuning.max_wounds:
-			blood.add_child(UiStyle.button("Offer a wound on %s" % _hero_name(hero.id), _do.bind(session.flow.shrine_offer.bind("wound", hero.id))))
+			_act(blood, UiStyle.button("Offer a wound on %s" % _hero_name(hero.id), _do.bind(session.flow.shrine_offer.bind("wound", hero.id))))
 	var relics: VBoxContainer = _card(row)
 	relics.add_child(UiStyle.heading("A relic", 24, UiStyle.TEXT))
 	relics.add_child(UiStyle.wrapped("One you hold, for a relic a tier higher.", 16, UiStyle.TEXT_DIM))
 	for id: String in state.relics:
 		var tier: String = session.flow.shrine_tier(id)
 		if not tier.is_empty():
-			relics.add_child(UiStyle.button("Offer %s (for %s)" % [run.relics[id].name, "an " + tier if tier == "epic" else "a " + tier], _do.bind(session.flow.shrine_offer.bind("relic", id))))
+			_act(relics, UiStyle.button("Offer %s (for %s)" % [run.relics[id].name, "an " + tier if tier == "epic" else "a " + tier], _do.bind(session.flow.shrine_offer.bind("relic", id))))
 
 
 # --- camp -------------------------------------------------------------------------
@@ -878,24 +882,14 @@ func _fill_camp() -> void:
 	for place: CampsDef.Place in camps.places:
 		if place.id == state.place:
 			place_line = place.text
-	var section: VBoxContainer = _section("Camp: %s" % RunDayScreen.place_name(session), place_line)
-	# The place's node over its name (phase 5b).
-	var icon: TextureRect = RunDayScreen.art_icon(RunDayScreen.place_icon(session), PLACE_ICON)
-	(section.get_meta("words") as Control).add_child(icon)
-	(section.get_meta("words") as Control).move_child(icon, 0)
+	var section: VBoxContainer = _section(RunDayScreen.place_name(session), place_line)
 	if state.camp_used.is_empty():
-		var row: HFlowContainer = _row()
+		var row: VBoxContainer = _row()
 		section.add_child(row)
 		for i: int in state.camp.size():
 			var option: CampsDef.Option = camps.options[state.camp[i]]
 			var card: VBoxContainer = _card(row)
-			var title := HBoxContainer.new()
-			title.add_theme_constant_override("separation", 12)
-			card.add_child(title)
-			title.add_child(RunDayScreen.art_icon(option.icon, OPTION_ICON))
-			var name_label: Label = UiStyle.heading(option.name, 26, UiStyle.TEXT)
-			name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			title.add_child(name_label)
+			_card_head(card, RunDayScreen.art_icon(option.icon, OPTION_ICON), UiStyle.caps("", 14), UiStyle.heading(option.name, 30, UiStyle.TEXT))
 			card.add_child(UiStyle.wrapped(option.text, 17, UiStyle.TEXT))
 			_act(card, UiStyle.primary(UiStyle.button("Choose", _do.bind(session.flow.choose_camp.bind(i)))))
 	else:
@@ -914,16 +908,16 @@ func _fill_camp() -> void:
 func _fill_hunt() -> void:
 	var hunt: EncounterDef = session.content.encounters[session.state().hunt]
 	var hunt_section: VBoxContainer = _section("The Hunt: %s" % hunt.name, "A small pack, fought now for %d shards. Losing it isn't a loss." % session.flow.act.pay["hunt"])
-	var hunt_row: HFlowContainer = _row()
+	var hunt_row: VBoxContainer = _row()
 	hunt_section.add_child(hunt_row)
-	_enemies(_card(hunt_row, 560.0), hunt)
+	_enemies(_card(hunt_row), hunt)
 	_way_on("Fight the Hunt", func() -> void: fight_requested.emit())
 
 
 func _fill_mapping() -> void:
 	var state: RunState = session.state()
 	var section: VBoxContainer = _section("Map the Rift", "Swap one of tomorrow's fights for another of its kind.")
-	var row: HFlowContainer = _row()
+	var row: VBoxContainer = _row()
 	section.add_child(row)
 	var tomorrow: Array = state.options[state.day]
 	for i: int in tomorrow.size():
@@ -943,7 +937,7 @@ func _fill_shop() -> void:
 	var section: VBoxContainer = _section("The Magpie" if magpie else "The Pedlar",
 		"What he took from bands who fell in the rift: charms already at rank II, a relic cheap. One look. He buys relics, and swaps one a visit." if magpie
 			else "Charms, tactics, sigils, and gambits; one you own comes a rank up. He buys yours back for half.")
-	var row: HFlowContainer = _row()
+	var row: VBoxContainer = _row()
 	section.add_child(row)
 	for i: int in state.wares.size():
 		if state.wares[i].is_empty():
@@ -953,13 +947,11 @@ func _fill_shop() -> void:
 		# rank II at least.
 		var rank: int = session.flow.ware_rank(i)
 		var card: VBoxContainer = _item_card(row, item, rank)
-		(card.get_parent() as Control).custom_minimum_size = Vector2(WARE_WIDTH, 0)
 		_act(card, UiStyle.primary(UiStyle.button("Buy · %d shards" % session.flow.price_of(item.id), _do.bind(session.flow.buy.bind(i)))))
 	for i: int in state.shop_relics.size():
 		if state.shop_relics[i].is_empty():
 			continue
 		var card: VBoxContainer = _relic_card(row, session.run.relics[state.shop_relics[i]])
-		(card.get_parent() as Control).custom_minimum_size = Vector2(WARE_WIDTH, 0)
 		if i == state.black_market_slot:
 			# Black Market (phase 8 part 6): a tier up, at the lower tier's price.
 			card.add_child(UiStyle.wrapped("Black market: a tier up, at a %s's price" % state.black_market_tier, 15, UiStyle.TEXT_DIM))
@@ -967,7 +959,7 @@ func _fill_shop() -> void:
 		_act(card, UiStyle.primary(UiStyle.button("Take · free" if price == 0 else "Buy · %d shards" % price, _do.bind(session.flow.buy_relic.bind(i)))))
 		if i == state.black_market_slot and session.flow.black_market_rerolls_left() > 0:
 			_act(card, UiStyle.button("Reroll it · free", _do.bind(session.flow.reroll_black_market)))
-	var more: HFlowContainer = _row()
+	var more: HFlowContainer = _flow()
 	section.add_child(more)
 	for hero: RunState.Hero in state.heroes:
 		if hero.wounds > 0:
@@ -989,9 +981,7 @@ func _fill_shop() -> void:
 	if magpie:
 		more.add_child(UiStyle.label("One look", 17, UiStyle.TEXT_DIM))
 		# He buys relics, and swaps one a visit (phase 5c step 6e).
-		var dealing: HFlowContainer = HFlowContainer.new()
-		dealing.add_theme_constant_override("h_separation", 12)
-		dealing.add_theme_constant_override("v_separation", 8)
+		var dealing: HFlowContainer = _flow()
 		section.add_child(dealing)
 		for id: String in state.relics:
 			var relic: RelicDef = session.run.relics[id]
@@ -1161,7 +1151,7 @@ func _fill_floor(kind: String) -> void:
 		gathered.append("%s: %s" % [modifier.name, modifier.text])
 	if not gathered.is_empty():
 		_line(section, "The rift's modifiers, for good:\n" + "\n".join(gathered), 18, UiStyle.RIFT_300)
-	var beside: HFlowContainer = _row()
+	var beside: VBoxContainer = _row()
 	section.add_child(beside)
 	_show_route_card(0, beside)
 
@@ -1310,29 +1300,23 @@ func _fill_loadout() -> void:
 	var state: RunState = session.state()
 	var encounter: EncounterDef = session.content.encounters[state.chosen]
 	var section: VBoxContainer = _section("Loadout for %s" % encounter.name, "Any hero can hold any item; one slot holds one thing, and a hero holds one tactic and one gambit. Click a filled slot to take it off.")
-	var team: HFlowContainer = _row()
+	var team := HBoxContainer.new()
+	team.add_theme_constant_override("separation", 24)
 	section.add_child(team)
 	for hero: RunState.Hero in state.heroes:
-		var card: VBoxContainer = _card(team, 540.0)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 18)
-		card.add_child(row)
-		row.add_child(Portrait.make(FigureArt.key_for(hero.id, true, hero.path if hero.transformed else "base"), Vector2(120, 150), 0.55))
-		var slots := VBoxContainer.new()
-		slots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		slots.add_theme_constant_override("separation", 8)
-		row.add_child(slots)
-		slots.add_child(UiStyle.heading(_hero_name(hero.id), 26, UiStyle.TEXT))
+		var card: VBoxContainer = _stand(team, hero, 430.0)
+		card.add_child(UiStyle.over_scene(UiStyle.heading(_hero_name(hero.id), 34, UiStyle.TEXT), 6))
 		for i: int in hero.slots.size():
 			var id: String = hero.slots[i]
 			var text: String = "Empty" if id.is_empty() else "%s %s" % [session.run.items[id].name, ItemDef.RANK_NAMES[state.item_ranks.get(id, 1) - 1]]
 			var line := HBoxContainer.new()
 			line.add_theme_constant_override("separation", 10)
-			slots.add_child(line)
-			var icon: Control = ItemIcon.for_item(session.run.items[id], 40.0) if not id.is_empty() else Control.new()
-			icon.custom_minimum_size = Vector2(40, 40)
+			card.add_child(line)
+			var icon: Control = ItemIcon.for_item(session.run.items[id], 44.0) if not id.is_empty() else ItemIcon.make("charm", "", 44.0)
+			icon.modulate.a = 0.4 if id.is_empty() else 1.0
 			line.add_child(icon)
-			var slot: Button = UiStyle.button(text, _do.bind(session.flow.unequip.bind(hero.id, i)))
+			var slot: Button = UiStyle.quiet(UiStyle.button(text, _do.bind(session.flow.unequip.bind(hero.id, i))))
+			slot.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			slot.disabled = id.is_empty()
 			if not id.is_empty():
@@ -1351,7 +1335,7 @@ func _fill_loadout() -> void:
 				button.disabled = seconds == moment
 				moments.add_child(button)
 	var stash: VBoxContainer = _section("Stash", "" if not state.stash.is_empty() else "Nothing yet: the Pedlar sells charms, tactics, and sigils.")
-	var cards: HFlowContainer = _row()
+	var cards: VBoxContainer = _row()
 	stash.add_child(cards)
 	for id: String in state.stash:
 		var item: ItemDef = session.run.items[id]
@@ -1359,18 +1343,11 @@ func _fill_loadout() -> void:
 		var progress: String = _rank_progress(item)
 		if not progress.is_empty():
 			card.add_child(UiStyle.wrapped(progress, 15, UiStyle.TEXT_DIM))
-		var gap := Control.new()
-		gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		card.add_child(gap)
-		var buttons := HBoxContainer.new()
-		buttons.add_theme_constant_override("separation", 8)
-		card.add_child(buttons)
 		for hero: RunState.Hero in state.heroes:
 			var free: int = hero.slots.find("")
 			var equip: Button = UiStyle.button("To %s" % _hero_name(hero.id), _do.bind(session.flow.equip.bind(hero.id, maxi(free, 0), id)))
 			equip.disabled = free < 0
-			equip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			buttons.add_child(equip)
+			_act(card, equip).custom_minimum_size.y = 40
 	_way_on("To the fight", func() -> void: fight_requested.emit())
 
 
@@ -1387,7 +1364,7 @@ func _fill_after() -> void:
 		var title: String = "%s: %s" % [encounter.name, RunDayScreen.outcome_word(last.outcome)]
 		if waiting:
 			# What's to choose comes first; how the fight went is a line over it.
-			body.move_child(_line(body, "%s. %s" % [title, said], 19, UiStyle.BONE_300).get_parent(), 0)
+			body.move_child(_line(body, "%s. %s" % [title, said], 19, UiStyle.BONE_300), 0)
 		else:
 			_section(title, said)
 	if not waiting:
@@ -1436,20 +1413,19 @@ func _fill_end() -> void:
 			_line(section, "Your furthest yet: Act %d, day %d." % [state.act, state.day], 20, UiStyle.HIGHLIGHT)
 		elif not furthest.is_empty():
 			_line(section, "Your furthest: Act %d, day %d." % [int(furthest["act"]), int(furthest["day"])], 18, UiStyle.TEXT_DIM)
-	var row: HFlowContainer = _row()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
 	section.add_child(row)
 	for hero: RunState.Hero in state.heroes:
-		var card: VBoxContainer = _card(row, 330.0, UiStyle.CLAY_500 if won else UiStyle.LINE_500)
-		var form: String = hero.path if hero.transformed else "base"
-		var portrait: Portrait = Portrait.make(FigureArt.key_for(hero.id, true, form), Vector2(286, 210), 0.62)
-		card.add_child(portrait)
-		card.add_child(UiStyle.heading(_hero_name(hero.id), 26, UiStyle.TEXT))
+		var card: VBoxContainer = _stand(row, hero, 330.0, true)
+		card.add_child(UiStyle.over_scene(UiStyle.heading(_hero_name(hero.id), 32, UiStyle.TEXT), 6))
 		var became: String = session.content.apexes[hero.apex].name if hero.apex_earned else (session.content.paths[hero.path].name if hero.transformed else "%s, never filled" % session.content.paths[hero.path].name)
-		card.add_child(UiStyle.label("%s · %s" % [became, _count(hero.upgrades.size(), "upgrade")], 17, UiStyle.ACCENT_TEXT if hero.transformed else UiStyle.TEXT_DIM))
-	var history: VBoxContainer = _card(row, 640.0)
-	history.add_child(UiStyle.heading("The road", 26, UiStyle.TEXT))
+		card.add_child(UiStyle.over_scene(UiStyle.wrapped("%s · %s" % [became, _count(hero.upgrades.size(), "upgrade")], 17, UiStyle.ACCENT_TEXT if hero.transformed else UiStyle.TEXT_DIM), 5))
+	var history := VBoxContainer.new()
+	section.add_child(history)
+	history.add_child(UiStyle.over_scene(UiStyle.heading("The road", 28, UiStyle.TEXT), 6))
 	var road := ScrollContainer.new()
-	road.custom_minimum_size = Vector2(0, 250)
+	road.custom_minimum_size = Vector2(0, 170)
 	road.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	road.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	history.add_child(road)

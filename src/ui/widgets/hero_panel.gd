@@ -1,17 +1,16 @@
 class_name HeroPanel
 extends Control
-## A hero's panel (docs/plans/phases/rebuild-phase4-paths.md, section 6), laid out
-## and colored after the playtester's mock (docs/mockups/hero-panel-layout.pdf,
-## page 1). It opens over the screen above the hero bar when a hero's card in
-## the bar is clicked; it reads the Practice session and asks ArenaScreen for
-## every change (path_chosen, tactic_chosen), then shows the hero again.
-##   - The left side: the hero's figure large on a circle (the path's once
-##     transformed), its form in a tag over it ("Base form"), then name,
-##     title and role, the HP bar, and HP and wounds under it (Practice has
-##     no wounds); the stats under those.
+## A hero's page (docs/plans/phases/rebuild-phase4-paths.md, section 6). It
+## opens over the screen above the hero bar when a hero's card in the bar is
+## clicked; it reads the Practice session and asks ArenaScreen for every
+## change (path_chosen, tactic_chosen), then shows the hero again. Everything
+## lies straight on the painting, no box.
+##   - The left side: the hero standing (as their path once transformed), the
+##     form's name under them ("Base form"), then name, title and role, the HP
+##     bar, and HP and wounds under it (Practice has no wounds); the stats
+##     under those.
 ##   - Along the top of the right side: the Path, Kit, and Loadout tabs (the
-##     open one gold), and back, forward, and close. Escape or a click beside
-##     the panel closes it too.
+##     open one red), and back, forward, and close. Escape closes it too.
 ##   - The Path tab (it opens on this one): the track (Base, Vow, Transform,
 ##     Upgrades, Apex: done steps teal, the current one a gold ring, later
 ##     ones grey), the vowed path's card (teal rim: its figure, name, VOWED
@@ -44,10 +43,8 @@ signal closed
 enum Tab { PATH, KIT, LOADOUT }
 
 const TAB_NAMES: Array[String] = ["Path", "Kit", "Loadout"]
-## The mock's panel at 1920 x 1080, shrunk to fit a smaller screen.
-const SIZE := Vector2(1537, 745)
-const LEFT_WIDTH: float = 482.0
-const SCRIM := Color(0.04, 0.03, 0.025, 0.66)
+const LEFT_WIDTH: float = 440.0
+const SCRIM := Color(0.4, 0.38, 0.37)
 const VOWED_TEXT := "VOWED"
 const TRANSFORMED_TEXT := "TRANSFORMED"
 const APEX_TEXT := "APEX"
@@ -63,6 +60,7 @@ var apex_editable: bool = true
 var frame: PanelContainer
 var form_tag: Label
 var portrait_box: Control
+var figure: StandingFigure = null
 var hero_name: Label
 var role: Label
 var hp_bar: UiStyle.Meter
@@ -88,45 +86,37 @@ static func make(practice: PracticeSession) -> HeroPanel:
 
 
 func _build() -> void:
-	var scrim := ColorRect.new()
-	scrim.color = SCRIM
-	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(scrim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
+	# Their own place: the ledge the band arms itself on, in the dark.
+	clip_contents = true
+	var place := TextureRect.new()
+	place.texture = ArtFile.texture(Main.SCENES % "backgrounds/loadout")
+	place.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	place.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	place.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	place.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place.modulate = SCRIM
+	add_child(place)
 	frame = PanelContainer.new()
-	frame.custom_minimum_size = SIZE
-	frame.add_theme_stylebox_override("panel", UiStyle.frame("panel", 8, 8))
-	center.add_child(frame)
+	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_theme_stylebox_override("panel", UiStyle.room_box(48, 22))
+	add_child(frame)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 0)
+	row.add_theme_constant_override("separation", 44)
 	frame.add_child(row)
 	row.add_child(_build_left())
-	var divider := ColorRect.new()
-	divider.color = UiStyle.LINE_500
-	divider.custom_minimum_size = Vector2(1, 0)
-	row.add_child(divider)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.add_theme_constant_override("separation", 0)
+	right.add_theme_constant_override("separation", 22)
 	row.add_child(right)
-	var top_margin := MarginContainer.new()
-	for side: String in ["left", "right"]:
-		top_margin.add_theme_constant_override("margin_" + side, 28)
-	top_margin.add_theme_constant_override("margin_top", 12)
-	top_margin.add_theme_constant_override("margin_bottom", 12)
-	right.add_child(top_margin)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
-	top_margin.add_child(top)
+	right.add_child(top)
 	for i: int in TAB_NAMES.size():
 		var button: Button = UiStyle.button(TAB_NAMES[i], show_tab.bind(i))
 		button.toggle_mode = true
 		button.custom_minimum_size = Vector2(0, 52)
-		button.add_theme_font_size_override("font_size", 20)
+		button.add_theme_font_size_override("font_size", 24)
 		tab_buttons.append(button)
 		top.add_child(button)
 	var gap := Control.new()
@@ -143,21 +133,10 @@ func _build() -> void:
 	close_button.tooltip_text = "Close"
 	close_button.set_meta("close", true)
 	top.add_child(close_button)
-	var line := ColorRect.new()
-	line.color = UiStyle.LINE_500
-	line.custom_minimum_size = Vector2(0, 1)
-	right.add_child(line)
-	var page_margin := MarginContainer.new()
-	page_margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	for side: String in ["left", "right"]:
-		page_margin.add_theme_constant_override("margin_" + side, 32)
-	page_margin.add_theme_constant_override("margin_top", 22)
-	page_margin.add_theme_constant_override("margin_bottom", 18)
-	right.add_child(page_margin)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	page_margin.add_child(_scroll)
+	right.add_child(_scroll)
 	page = VBoxContainer.new()
 	_scroll.add_child(page)
 
@@ -169,26 +148,20 @@ func _build_left() -> Control:
 	portrait_box = Control.new()
 	portrait_box.custom_minimum_size = Vector2(LEFT_WIDTH, 300)
 	portrait_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	portrait_box.clip_contents = true
+	portrait_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait_box.resized.connect(_fit_figure)
 	left.add_child(portrait_box)
-	var info := PanelContainer.new()
-	var info_style: StyleBoxFlat = UiStyle.box(UiStyle.UMBER_700, UiStyle.UMBER_700, 0, 0)
-	info_style.corner_radius_bottom_left = 14
-	info_style.content_margin_left = 30
-	info_style.content_margin_right = 30
-	info_style.content_margin_top = 22
-	info_style.content_margin_bottom = 26
-	info.add_theme_stylebox_override("panel", info_style)
-	left.add_child(info)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
-	info.add_child(column)
-	hero_name = UiStyle.heading("", 40, UiStyle.TEXT)
+	left.add_child(column)
+	form_tag = UiStyle.over_scene(UiStyle.caps("", 17, UiStyle.HIGHLIGHT), 5)
+	column.add_child(form_tag)
+	hero_name = UiStyle.heading("", 42, UiStyle.TEXT)
 	column.add_child(hero_name)
 	role = UiStyle.label("", 19, UiStyle.TEXT_DIM)
 	column.add_child(role)
 	var bar_gap := Control.new()
-	bar_gap.custom_minimum_size = Vector2(0, 14)
+	bar_gap.custom_minimum_size = Vector2(0, 6)
 	column.add_child(bar_gap)
 	hp_bar = UiStyle.bar(1.0, UiStyle.GOOD, 16) as UiStyle.Meter
 	column.add_child(hp_bar)
@@ -202,7 +175,6 @@ func _build_left() -> Control:
 	stats = UiStyle.label("", 15, UiStyle.TEXT_DIM)
 	stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(stats)
-	form_tag = UiStyle.strong("", 16, UiStyle.INK_TEXT, true)
 	return left
 
 
@@ -223,25 +195,14 @@ func show_hero(hero_id: String) -> void:
 	form_tag.text = "%s form" % path.name if transformed else "Base form"
 	if stage == PathDef.Stage.APEX:
 		form_tag.text = "%s form" % session.apex_of(hero_id).name
-	if form_tag.get_parent() != null:
-		form_tag.get_parent().remove_child(form_tag)
 	for child: Node in portrait_box.get_children():
 		portrait_box.remove_child(child)
 		child.free()
-	var figure: Portrait = Portrait.make(FigureArt.key_for(hero_id, true, path.id if transformed else "base"), Vector2.ZERO, 0.62, true)
-	figure.radius = 0
+	figure = StandingFigure.make(FigureArt.key_for(hero_id, true, path.id if transformed else "base"), 500.0)
+	figure.feet_at = Vector2(0.5, 0.965)
 	figure.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	portrait_box.add_child(figure)
-	var tag := PanelContainer.new()
-	var tag_style: StyleBoxFlat = UiStyle.box(UiStyle.BONE_100, UiStyle.BONE_100, 0, 5)
-	tag_style.content_margin_left = 10
-	tag_style.content_margin_right = 10
-	tag_style.content_margin_top = 3
-	tag_style.content_margin_bottom = 3
-	tag.add_theme_stylebox_override("panel", tag_style)
-	tag.position = Vector2(20, 20)
-	tag.add_child(form_tag)
-	portrait_box.add_child(tag)
+	_fit_figure()
 	hero_name.text = hero.name
 	role.text = role_text(hero, kit)
 	var hp: int = kit.stats.get_stat(UnitStats.Stat.HP)
@@ -274,7 +235,7 @@ func show_tab(which: Tab) -> void:
 		if i == tab:
 			UiStyle.primary(tab_buttons[i])
 		else:
-			UiStyle.plain(tab_buttons[i])
+			UiStyle.quiet(UiStyle.plain(tab_buttons[i]))
 	_scroll.remove_child(page)
 	page.free()
 	page = VBoxContainer.new()
@@ -305,9 +266,11 @@ func close() -> void:
 		closed.emit()
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_RESIZED and frame != null:
-		frame.custom_minimum_size = Vector2(minf(SIZE.x, size.x - 40.0), minf(SIZE.y, size.y - 32.0))
+## The hero stands as tall as there's room for.
+func _fit_figure() -> void:
+	if figure != null and is_instance_valid(figure):
+		figure.tall = clampf(portrait_box.size.y * 0.86, 240.0, 620.0)
+		figure.queue_redraw()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -479,7 +442,7 @@ class TrackDot:
 func _vowed_card(path: PathDef, stage: PathDef.Stage) -> PanelContainer:
 	var transformed: bool = stage >= PathDef.Stage.TRANSFORMED
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UiStyle.card_frame(UiStyle.MOSS_400, true, 20.0, 18.0))
+	card.add_theme_stylebox_override("panel", UiStyle.frame("stroke_under", 16.0, 14.0))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	card.add_child(row)
@@ -538,17 +501,17 @@ func _rule(lead: String, text: String, color: Color) -> RichTextLabel:
 	return rich
 
 
-## The deed's line: "Deed: <what it counts>" on the left, and what the last
-## fight put into it on the right, in teal (Practice has no thresholds, so
+## The deed's line: "Deed: <what it counts>", and under it what the last
+## fight put into it, in moss (Practice has no thresholds, so
 ## there's no bar to fill yet).
-func _deed_row(path: PathDef, font_size: int) -> HBoxContainer:
+func _deed_row(path: PathDef, font_size: int) -> VBoxContainer:
 	return _deed_line(path.deed, path.id, font_size)
 
 
 ## The same for any deed, by its key (a path's or an apex's id).
-func _deed_line(deed: DeedDef, key: String, font_size: int) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+func _deed_line(deed: DeedDef, key: String, font_size: int) -> VBoxContainer:
+	var row := VBoxContainer.new()
+	row.add_theme_constant_override("separation", 0)
 	row.add_child(UiStyle.wrapped("Deed: " + deed.text, font_size - 1, UiStyle.TEXT_DIM))
 	var amount: int = session.last_deed(showing, key)
 	var said: String = "no fight yet" if amount < 0 else "last fight: %s" % UnitInfo.deed_amount_text(deed, amount)
@@ -558,7 +521,6 @@ func _deed_line(deed: DeedDef, key: String, font_size: int) -> HBoxContainer:
 	if session is RunSession:
 		said = "%s / %s" % [UnitInfo.deed_amount_text(deed, maxi(amount, 0)), UnitInfo.deed_amount_text(deed, (session as RunSession).deed_goal(deed))]
 	var last: Label = UiStyle.strong(said, font_size - 1, UiStyle.ACCENT_TEXT)
-	last.size_flags_vertical = Control.SIZE_SHRINK_END
 	row.add_child(last)
 	return row
 
@@ -571,7 +533,7 @@ func _apex_card(apex: ApexDef, stage: PathDef.Stage) -> PanelContainer:
 	var mine: bool = current != null and current.id == apex.id
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", UiStyle.card_frame(UiStyle.CLAY_500 if mine else UiStyle.LINE_500, mine, 16.0, 14.0))
+	card.add_theme_stylebox_override("panel", UiStyle.frame("stroke_under" if mine else "stroke", 16.0, 12.0))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	card.add_child(row)
@@ -621,21 +583,24 @@ func _choice(text: String, path_id: String, stage: PathDef.Stage) -> Button:
 func _path_card(path: PathDef) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", UiStyle.card_frame(UiStyle.LINE_500, false, 16.0, 14.0))
+	card.add_theme_stylebox_override("panel", UiStyle.frame("stroke", 0.0, 4.0))
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
+	row.add_theme_constant_override("separation", 14)
 	card.add_child(row)
-	row.add_child(Portrait.make(FigureArt.key_for(showing, true, path.id), Vector2(78, 100), 0.7))
+	var face: Portrait = Portrait.make(FigureArt.key_for(showing, true, path.id), Vector2(120, 150), 0.6)
+	face.fill = Color(0, 0, 0, 0)
+	face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(face)
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 4)
 	row.add_child(column)
-	column.add_child(UiStyle.heading(path.name, 26, UiStyle.TEXT))
-	column.add_child(UiStyle.wrapped(path.fantasy, 16, UiStyle.TEXT))
-	column.add_child(_deed_row(path, 15))
-	var buttons := VBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 6)
-	buttons.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	column.add_child(UiStyle.heading(path.name, 28, UiStyle.TEXT))
+	column.add_child(UiStyle.wrapped(path.fantasy, 17, UiStyle.TEXT))
+	column.add_child(_deed_row(path, 16))
+	var buttons := HFlowContainer.new()
+	buttons.add_theme_constant_override("h_separation", 6)
+	buttons.add_theme_constant_override("v_separation", 6)
 	var choices: Array = [["Vow", PathDef.Stage.VOWED], ["Transform", PathDef.Stage.TRANSFORMED]]
 	if session is RunSession:
 		choices = [["Switch vow", PathDef.Stage.VOWED]]
@@ -650,7 +615,7 @@ func _path_card(path: PathDef) -> PanelContainer:
 			small.content_margin_right = 12
 			button.add_theme_stylebox_override(state, small)
 		buttons.add_child(button)
-	row.add_child(buttons)
+	column.add_child(buttons)
 	return card
 
 
@@ -658,7 +623,7 @@ func _path_card(path: PathDef) -> PanelContainer:
 
 func _fill_kit() -> void:
 	var kit: UnitDef = session.kit_of(showing)
-	page.add_child(UnitInfo.column(UnitInfo.lines(kit, ArenaView.label_for(kit, session.content), session.content)))
+	page.add_child(UnitInfo.column(UnitInfo.lines(kit, ArenaView.label_for(kit, session.content), session.content), 5))
 
 
 func _fill_loadout() -> void:

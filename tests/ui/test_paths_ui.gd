@@ -246,6 +246,28 @@ func test_the_hero_bar_opens_the_panel_and_the_board_doesnt() -> void:
 	assert_true(U.button(screen.hero_panel, "Back to vow").disabled)
 
 
+## The command's place on a hero's card (once a fight, one hero's big move).
+func test_the_hero_bar_shows_a_command() -> void:
+	var screen: ArenaScreen = await _screen()
+	var bar: HeroBar = screen.hero_bar
+	var button: Button = bar.cards["maren"].command
+	assert_false(button.visible, "none until a fight gives one")
+	var given: Array[String] = []
+	bar.command_given.connect(func(hero_id: String) -> void: given.append(hero_id))
+	bar.show_command("maren", HeroBar.Command.READY, "Marking Shot", "Marks the nearest enemy.")
+	assert_true(button.visible)
+	assert_eq([button.text, button.tooltip_text, button.disabled], ["Marking Shot", "Marks the nearest enemy.", false])
+	button.pressed.emit()
+	assert_eq(given, ["maren"] as Array[String])
+	bar.show_command("maren", HeroBar.Command.USED, "Marking Shot")
+	assert_eq([button.text, button.disabled], ["Marking Shot · used", true])
+	bar.show_command("maren", HeroBar.Command.WAITING, "Marking Shot")
+	assert_true(button.visible and button.disabled, "shown, but not hers to take now")
+	bar.show_command("maren", HeroBar.Command.NONE)
+	assert_false(button.visible)
+	await wait_physics_frames(1)
+
+
 func test_back_forward_and_close() -> void:
 	var screen: ArenaScreen = await _screen()
 	screen.open_panel("maren")

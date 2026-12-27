@@ -21,7 +21,8 @@ const MENU_WIDTH: float = 400.0
 var can_continue: bool = false
 var continue_line: String = ""
 var _menu: VBoxContainer
-var _settings: PanelContainer = null
+var _settings: VBoxContainer = null
+var _version: Label
 
 
 func build() -> void:
@@ -65,49 +66,42 @@ func build() -> void:
 	_entry("How to play", func() -> void: guide_requested.emit())
 	_entry("Settings", toggle_settings)
 	_entry("Quit", _quit)
-	var version: Label = UiStyle.over_scene(UiStyle.label("Version %s" % ProjectSettings.get_setting("application/config/version", "dev"), 15, UiStyle.TEXT_DIM), 6)
-	column.add_child(version)
+	_version = UiStyle.over_scene(UiStyle.label("Version %s" % ProjectSettings.get_setting("application/config/version", "dev"), 15, UiStyle.TEXT_DIM), 6)
+	column.add_child(_version)
 
 
 func _entry(text: String, action: Callable, gold: bool = false) -> void:
 	var button: Button = UiStyle.button(text, action)
 	button.size_flags_horizontal = Control.SIZE_FILL
-	button.custom_minimum_size = Vector2(0, 60)
-	button.add_theme_font_size_override("font_size", 23)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.add_theme_font_size_override("font_size", 28)
 	if gold:
+		button.custom_minimum_size = Vector2(0, 72)
 		UiStyle.primary(button)
+	else:
+		UiStyle.quiet(button)
 	_menu.add_child(button)
 
 
-## Opens the settings beside the menu, or closes them.
+## The settings, in the menu's place, and back.
 func toggle_settings() -> void:
+	_menu.visible = _settings != null
+	_version.visible = _settings != null
 	if _settings != null:
 		_settings.queue_free()
 		_settings = null
 		return
-	_settings = PanelContainer.new()
-	_settings.top_level = true
-	_settings.add_theme_stylebox_override("panel", UiStyle.frame("panel", 36, 28))
-	_settings.custom_minimum_size = Vector2(620, 0)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 14)
-	_settings.add_child(column)
-	column.add_child(UiStyle.heading("Settings", 32))
-	column.add_child(SettingsPanel.make())
-	var close: Button = UiStyle.button("Close", toggle_settings)
-	close.size_flags_horizontal = Control.SIZE_SHRINK_END
-	column.add_child(close)
-	add_child(_settings)
-	_settings.minimum_size_changed.connect(_fit_settings, CONNECT_DEFERRED)
-	_fit_settings()
-
-
-## The settings are as tall as they need, beside the menu (their wrapped
-## lines only know their height once laid out).
-func _fit_settings() -> void:
-	if _settings != null:
-		_settings.reset_size()
-		_settings.position = Vector2(560, maxf(get_viewport_rect().size.y - _settings.size.y, 0.0) / 2.0)
+	_settings = VBoxContainer.new()
+	_settings.custom_minimum_size = Vector2(680, 0)
+	_settings.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_settings.add_theme_constant_override("separation", 14)
+	_settings.add_child(UiStyle.over_scene(UiStyle.heading("Settings", 38), 5))
+	_settings.add_child(SettingsPanel.make())
+	var close: Button = UiStyle.quiet(UiStyle.button("Close", toggle_settings))
+	close.add_theme_font_size_override("font_size", 24)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_settings.add_child(close)
+	_menu.add_sibling(_settings)
 
 
 func escape() -> bool:

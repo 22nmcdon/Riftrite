@@ -2,16 +2,19 @@
 things, in their own words (recipe.py has the ones they share). Words sit on
 most of these, so each says which part stays dark and quiet."""
 
-LOW = "The lower half of the picture is dark, quiet and empty."
-MID = "The middle of the picture is dark, quiet and empty."
+# The words go down the left, so what there is to see is on the right.
+LOW = "All of that is in the right third of the picture. The left two thirds are one quiet near-black rock face in a few broad dark slabs, almost empty."
+MID = LOW
+# A backdrop's: the stage is painted over it (stage.py).
+HOLLOW = "The middle of the picture is dark, quiet and empty."
 
 # path under ui/: (kind, act, words)
 SCENES = {
     "backgrounds/title": (1, "A vast jagged tear of molten ivory and coral light splits a black storm sky from top to bottom, right of center. Three small cloaked travelers seen from behind stand on a dark broken ridge looking up at it, one in red, one in bone white, one in moss green, rim-lit by the tear. The left third of the picture is empty dark sky, quiet and low in contrast."),
     "backgrounds/draft": (1, "In the left third a single flat ledge of pale rock juts out low in the foreground, empty, lit from behind by a tall ember-coral rift in the sky. The right two thirds are one huge quiet near-black rock wall in a few broad dark slabs, almost empty."),
-    "backgrounds/loadout": (1, "A worn workbench by candlelight seen from the front, blades, charms and leather straps at its far edges, soot-black wall behind. " + MID),
-    "backgrounds/practice": (1, "An old walled training yard at dusk, straw dummies and broken spears at the sides, a thin coral line of light in the clouds. " + MID),
-    "backgrounds/codex": (1, "A dark crowded archive, leaning towers of old books and loose pages at both sides, one lamp. " + MID),
+    "backgrounds/loadout": (1, "One long flat ledge of pale ash-brown rock runs across the whole lower third of the picture from edge to edge, empty, its top lit warm from the right by a low ember fire just out of sight. Behind it one huge quiet near-black rock wall in a few broad dark slabs, almost empty."),
+    "backgrounds/practice": (1, "An old walled training yard cut into the rock at dusk, straw dummies and broken spears standing in it, a thin coral line of light in the clouds. " + MID),
+    "backgrounds/codex": (1, "A cave archive, leaning towers of old books and loose pages stacked against the rock, one small lamp burning on them. " + MID),
     "backgrounds/route_act1": (1, "A wide valley of black broken cliffs and dead fields under a storm sky, a far jagged tear of ivory and coral light on the horizon. " + MID),
     "backgrounds/route_act2": (2, "A wide drowned lake between black reed banks, half-sunken bell towers in fog, a far milky green tear of light reflected in still water. " + MID),
     "backgrounds/route_act3": (3, "Broken islands of violet-black rock hanging over an endless pit, narrow stone bridges, a white-hot tear crowned with magenta above. " + MID),
@@ -34,9 +37,9 @@ SCENES = {
     "map/act_map": (1, "A vast dark gorge seen from high up: a broken road of seven flat pale rock shelves, like huge stepping stones, winds in an S from the lower left foreground, to the right, back to the left, and away to a blazing ember-coral tear in the storm sky at the upper right. The near shelves are large, the far ones small. Black depths between them, rust mist, dark cliffs on both sides."),
     "shops/pedlar_scene": (1, "An old wooden pedlar's cart piled high with bundles, pots and hanging lanterns at night on a muddy road, warm lamplight, at the left of the picture, nobody there. The right half of the picture is dark, quiet and empty."),
     "shops/magpie_scene": (1, "A crooked black stall in a dead tree hung with stolen silver, keys, mirrors and feathers, cold blue-white moonlight, at the left of the picture, nobody there. The right half of the picture is dark, quiet and empty."),
-    "arena/backdrop": (1, "Wide view of black broken floating cliffs around an empty dark hollow in the middle, a storm sky of rust and ash, far off at the upper right a jagged tear of molten ivory and coral light in the sky. " + MID),
-    "arena/backdrop_act2": (2, "Wide view of a black drowned lake ringed by reeds, sunken arches and leaning bell towers in pale fog, a cold milky green tear of light low at the upper right. " + MID),
-    "arena/backdrop_act3": (3, "Wide view of shattered violet-black islands floating over an endless pit, a white-hot tear with a rim of magenta at the upper right throwing hard light. " + MID),
+    "arena/backdrop": (1, "Wide view of black broken floating cliffs around an empty dark hollow in the middle, a storm sky of rust and ash, far off at the upper right a jagged tear of molten ivory and coral light in the sky. " + HOLLOW),
+    "arena/backdrop_act2": (2, "Wide view of a black drowned lake ringed by reeds, sunken arches and leaning bell towers in pale fog, a cold milky green tear of light low at the upper right. " + HOLLOW),
+    "arena/backdrop_act3": (3, "Wide view of shattered violet-black islands floating over an endless pit, a white-hot tear with a rim of magenta at the upper right throwing hard light. " + HOLLOW),
 }
 
 KEEPERS = {

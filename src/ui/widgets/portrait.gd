@@ -1,7 +1,7 @@
 class_name Portrait
 extends Control
 ## A unit's portrait in a box, as the playtester's mock draws them
-## (docs/mockups/hero-panel-layout.pdf): on a raised navy box, optionally
+## (docs/mockups/hero-panel-layout.pdf): on a raised box, optionally
 ## with a soft circle behind. Its portrait (art/portraits/heroes/<hero>/<form>
 ## or enemies/<enemy>; docs/plans/art/asset-contract.md, section 4) covers the box from the
 ## top where it's drawn; else its figure (FigureArt) is cropped to the top
