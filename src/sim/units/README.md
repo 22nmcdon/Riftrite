@@ -9,6 +9,7 @@ What units do each tick beyond moving: passives and their events (the chains), s
 | `copies.gd` | Copying a signature. |
 | `deeds.gd` | Counts deeds as a fight runs. |
 | `events.gd` | A unit's events, read from the combat log. |
+| `commands.gd` | The player's one command a fight: a hero's signature, now. |
 | `gambits.gd` | Gambits in a fight: placement and fight-start rules, read from the kit. |
 | `grips.gd` | A signature that grips its target: AbilityDef's "grip". |
 | `keywords.gd` | Keywords: names for a unit's state that any card can refer to. |

@@ -30,6 +30,10 @@ Measured with `tools/runners/feel_runner.gd` (the feel report): the simple-peek 
     - Veiled: one on day 1, and a second on days 3 to 6.
     - Each of the five: enemies' HP and ATK 3% over the one before. The modifiers alone made fights different, not harder: over 36 to 48 runs each, 62, 60, 60, and 58% of Act 1 for the first four.
     `Offers.tier_modifiers` draws them; the fight's card names them. `camps.json`'s modifier texts no longer say "tomorrow", since they now also show on the day itself.
+12. **One command a fight** (`Commands`, `FightSetup.orders`; Noah's yes, 2026-12-26). At a moment you choose, a hero uses their signature: free, at once (no cast), even Stunned, over whatever their tactic waits for, and 50% stronger (`tuning.json`'s `command_power_bp`). With nobody in reach they wait, and you can call someone else; if they fall first, the command isn't spent. It can be given while paused.
+    - It's an input like a placement: the setup's orders (a tick and a hero) replay exactly, and the log says ORDER, then a FIRE noted "on your command".
+    - A run's fight can't be commanded where it's been watched already, so a restart isn't a second try. In Practice a restart clears it.
+    - What it's worth, Act 1 (48 runs each): 62% without it, 65% on a random hero at a random moment, 75% with perfect timing (`feel_runner.gd --command=random|best`). So when matters more than having it. Bots never use it otherwise: every other number here is without it.
 
 ## 3. What it did
 
@@ -69,11 +73,13 @@ Between neighbours a step is about the size of the noise (7 points); the slope i
 - `phases/rebuild-phase8-acts.md`, Decision 11 (any two losses end the run): two losses still do, but a boss gives one back.
 - `phases/easy-start.md`, Decisions 1 to 16 (fight sizes): the encounters are as they were; `day_strength_bp` sits over them.
 - `phases/finish-plan.md`, item 4 (the difficulty tiers): what each adds is above, and "never by raising an enemy's stats" (`TierDef`) no longer holds: 3% a tier.
+- `docs/design.md`, "Fights are watched, not played" (and `rebuild-phase3-fight-sandbox.md`'s fight controls): placement is still the skill, with one command a fight on top.
 - `design/upgrade-pools.md`: the stacking shares and the pick's odds, above.
 - `design/rebuild-heroes.md`: the deeds' thresholds, above.
 
 ## 5. Screens it needs (for the look's redesign)
 
+- **The fight:** the command needs a place near the heroes: a button and key for each (`CommandBar`, a widget that only reads the `FightPlayer` and emits `hero_called`), who's waiting for a target, and who answered. The rules are all in `Commands` and `FightPlayer.order`, so the control can move or be redrawn freely.
 - **Placement:** mark the vanguard as heroes are dragged (`Vanguard.holder(content, formation)`), with what it gains.
 - **Offers:** an item or relic card can say which thread it shares and with whom (`run.threads.shared(state, id)`, `heroes_on`).
 - **The start:** the relic choice shows on the day screen before the route; it could be its own scene.

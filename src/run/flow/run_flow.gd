@@ -655,12 +655,14 @@ func fight_seed() -> int:
 	return RunRandom.stream(state.seed_value, [what, state.act, state.day, state.attempt]).range_int(1 << 30) + 1
 
 
-## Fights the waiting fight from `formation` and records it. Returns the
+## Fights the waiting fight from `formation`, with the player's `orders`
+## (Commands), and records it. Returns the
 ## result, or null with the reasons in `errors`.
-func fight(formation: Dictionary[String, Vector2i], errors: Array[String], snares: Dictionary[String, Array] = {}) -> FightResult:
+func fight(formation: Dictionary[String, Vector2i], errors: Array[String], snares: Dictionary[String, Array] = {}, orders: Array[Commands.Order] = []) -> FightResult:
 	var setup: FightSetup = fight_setup(formation, errors, snares)
 	if setup == null:
 		return null
+	setup.orders.assign(orders)
 	var result: FightResult = CombatSim.run(setup, run.content)
 	last_setup = setup
 	last_result = result

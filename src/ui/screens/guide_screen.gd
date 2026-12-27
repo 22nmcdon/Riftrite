@@ -15,10 +15,11 @@ const PAGES: Array[Array] = [
 		["After the last boss,", "end the run as a win, or go deeper into the endless rift."]]],
 	["The fight", [
 		["Placing is your move.", "Drag heroes onto the hexes on your side, then press Fight. They fight by themselves from there."],
+		["Your command.", "Once a fight, call on a hero and they use their signature at once, free and stronger, even while stunned. Save a hero about to fall, or finish the one that's about to win it. If nobody's in reach, they wait, and you can call someone else."],
 		["The vanguard.", "Whoever stands farthest forward holds the line, with much more max HP and some DEF. Any hero can, so choose who takes the blows."],
 		["Hover an enemy to read it.", "Each one makes a different trouble: hounds jump your back line, sentinels hold you in place, archers shoot from far off."],
 		["Watch the clock.", "After a while the rift starts eating the board from its edge inward, so a fight can't last forever. If both sides last to the end, it's a tie, and a tie counts as a win."],
-		["Keys:", "Space pauses, 1 to 3 set the speed, S skips to the end, L opens the log, and Escape opens the menu."]]],
+		["Keys:", "Q, W, and E command your heroes, Space pauses, 1 to 3 set the speed, S skips to the end, L opens the log, and Escape opens the menu."]]],
 	["Heroes and paths", [
 		["Fill the deed.", "Every path asks its hero to do one thing in fights. Lost fights count too."],
 		["Then the hero transforms:", "a new form, a new signature, and new upgrades to draw. Until then you can switch the vow for free between fights, from the hero's panel."],

@@ -98,6 +98,9 @@ enum Kind {
 	## Phase 8 part 5 (Collection): target (the unit itself) earns `amount`
 	## shards for the run; source: what earned them.
 	SHARDS,
+	## The player's command (Commands): target, a hero, is ordered to use its
+	## signature (the source). The FIRE that answers notes "on your command".
+	ORDER,
 }
 
 const COLLAPSE_SOURCE: String = "rift_collapse"
@@ -299,6 +302,8 @@ func to_text() -> String:
 			return line + "%s on %s loses %d stacks (%s)" % [status_name, target, amount, note]
 		Kind.CAST:
 			return line + "%s starts casting at %s (lands at %s)" % [source_text(), target, _format_time(end_tick)]
+		Kind.ORDER:
+			return line + "%s is commanded to use %s" % [target, source_ability_name]
 		Kind.CAST_CANCELLED:
 			return line + "%s's cast is cancelled (%s)" % [source_text(), note]
 		Kind.SAVED:

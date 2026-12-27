@@ -42,6 +42,60 @@ func test_every_speed_replays_the_fight_exactly() -> void:
 		assert_eq("\n".join(lines), recorded, "speed %s" % speed)
 
 
+## The player's command (Commands): part of the fight from then on.
+func test_a_command_stays_in_the_replay() -> void:
+	var player: FightPlayer = _player()
+	player.once = true
+	player.advance(3.0)
+	assert_eq(player.order("maren"), "")
+	player.skip_to_end()
+	assert_true(player.sim.command_spent)
+	assert_ne(player.order("vell"), "", "once a fight")
+	var log_text: String = player.sim.combat_log.to_text()
+	player.restart()
+	player.skip_to_end()
+	assert_eq(player.sim.combat_log.to_text(), log_text, "a run's fight replays with its command")
+
+
+func test_a_runs_fight_isnt_commanded_where_its_been_seen() -> void:
+	var player: FightPlayer = _player()
+	player.once = true
+	player.advance(4.0)
+	player.restart()
+	assert_eq(player.order("maren"), "you've seen this part")
+	player.advance(4.0)
+	assert_eq(player.order("maren"), "", "from where it stood, yes")
+	player = _player()
+	player.advance(4.0)
+	player.order("maren")
+	player.advance(1.0)
+	player.restart(true)
+	assert_eq(player.setup.orders.size(), 1, "watching again keeps it")
+	player.restart()
+	assert_eq([player.setup.orders.size(), player.order("vell")], [0, ""], "Practice tries another")
+
+
+## The buttons and keys on the screen.
+func test_the_command_on_the_screen() -> void:
+	var screen: ArenaScreen = ArenaScreen.make(PracticeSession.make(_content), "the_pack")
+	add_child_autofree(screen)
+	screen.build()
+	screen.start_fight(screen.current_setup())
+	assert_eq(screen.command_bar.buttons.size(), 3)
+	screen._process(3.0)
+	screen.toggle_pause()
+	var id: String = screen.command_bar.hero_for(KEY_W)
+	screen.command(id)
+	assert_string_contains(screen.command_bar.line.text, "Press Play")
+	assert_true(screen.command_bar.buttons[id].disabled)
+	screen.toggle_pause()
+	for i: int in 200:
+		if not screen.player.sim.command_spent:
+			screen._process(0.1)
+	assert_string_contains(screen.command_bar.line.text, "answered your command")
+	assert_false(screen.command_bar.buttons[id].visible)
+
+
 func test_speed_sets_how_many_ticks_pass() -> void:
 	var player: FightPlayer = _player()
 	assert_eq(FightPlayer.SPEEDS, [0.5, 1.0, 2.0] as Array[float], "up to 2x (Decision 2)")

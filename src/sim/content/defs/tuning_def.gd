@@ -60,6 +60,8 @@ var heal_cleanse_falloff_bp: int
 var collapse_by_act: Dictionary[int, CollapseDef] = {}
 ## The vanguard's flat max HP and DEF, by act number (Vanguard).
 var vanguard_by_act: Dictionary[int, Vector2i] = {}
+## How much stronger the signature the player calls for is (Commands).
+var command_power_bp: int = 0
 
 
 static func read(reader: DataReader) -> TuningDef:
@@ -121,6 +123,7 @@ static func read(reader: DataReader) -> TuningDef:
 				gains.finish()
 		vanguard.finish()
 
+	def.command_power_bp = reader.opt_int("command_power_bp", 0, 0, 100000)
 	if def.collapse_surge_ticks < def.collapse_start_ticks:
 		reader.error("collapse_surge_ms must not be earlier than collapse_start_ms")
 	if def.tie_ticks <= def.collapse_start_ticks:

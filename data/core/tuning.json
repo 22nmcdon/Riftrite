@@ -38,6 +38,8 @@
   "_collapse_note": "Rift Collapse: the outer ring crumbles at collapse_start_ms, then one ring inward every collapse_ring_ms (the middle ring never does); each is warned collapse_warning_ms before. Crumbled ground is walkable (phase 5c); anyone whose center is on it takes flat damage every second (collapse_by_act); the growth speeds up collapse_surge_ms - collapse_start_ms after the first ring crumbles.",
   "collapse_surge_ms": 90000,
   "tie_ms": 180000,
+  "_command_note": "Once a fight the player calls for one hero's signature (Commands): free, at once, and this much stronger.",
+  "command_power_bp": 5000,
   "vanguard_by_act": {
     "_note": "The hero placed farthest forward is the vanguard: this much more max HP and DEF, flat (docs/plans/tuning/fun-pass.md).",
     "1": {"hp": 280, "def": 10},

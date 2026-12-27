@@ -285,6 +285,12 @@ func _add(entry: LogEntry, sim: CombatSim) -> void:
 		LogEntry.Kind.DEATH:
 			var ghost: Fx = _new(Kind.GHOST, entry.tick, entry.tick + GHOST_TICKS, Vector2(entry.to_pos), entry.target)
 			ghost.color = _side_color(sim, entry.target)
+		LogEntry.Kind.ORDER:
+			# The player's command (Commands): a gold ring on the hero called.
+			var called: UnitState = sim.unit_by_id(entry.target)
+			if called != null:
+				var ring: Fx = _new(Kind.PULSE, entry.tick, entry.tick + PULSE_TICKS, Vector2(called.pos), called.id)
+				ring.color = UiStyle.GOLD_300
 		LogEntry.Kind.RISE:
 			var risen: Fx = _new(Kind.PULSE, entry.tick, entry.tick + PULSE_TICKS, Vector2(entry.to_pos), entry.target)
 			risen.color = UiStyle.GOLD_300

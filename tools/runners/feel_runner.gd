@@ -4,9 +4,9 @@ extends SceneTree
 ## close they are, how one hero carries, when a run's build comes together,
 ## what offers do for the team, and which kinds of decision move Act 1
 ## (--without=picks|items|relics|placement plays without one; orders: no
-## tactics or gambits).
+## tactics or gambits), and what the player's command is worth (--command).
 ## A report, not a gate. Same seeds, same report.
-## Usage: godot --headless --path . -s tools/runners/feel_runner.gd -- [--runs=40] [--first-seed=1] [--acts=1] [--without=] [--bot=simple-peek] [--team=a,b,c] [--tier=0]
+## Usage: godot --headless --path . -s tools/runners/feel_runner.gd -- [--runs=40] [--first-seed=1] [--acts=1] [--without=] [--bot=simple-peek] [--team=a,b,c] [--tier=0] [--command=random|best]
 
 const Report = preload("res://tools/reports/run_report.gd")
 const RunPlayer = preload("res://tools/bots/run_player.gd")
@@ -17,6 +17,9 @@ const BaseBot = preload("res://tools/bots/bot.gd")
 class LesserBot:
 	extends "res://tools/bots/bot.gd"
 	var without: String = ""
+	## "" none; "random": some hero, some moment; "best": one that wins a
+	## fight that would be lost, if any does (a player with perfect timing).
+	var command: String = ""
 
 	func pick(flow: RunFlow) -> int:
 		return -1 if without == "picks" else super(flow)
@@ -47,6 +50,29 @@ class LesserBot:
 			return Simple.formation("guarded", Simple.team_of(flow), flow.run.content)
 		return super(flow)
 
+	func orders(flow: RunFlow, hexes: Dictionary[String, Vector2i]) -> Array[Commands.Order]:
+		var given: Array[Commands.Order] = []
+		if command.is_empty():
+			return given
+		var errors: Array[String] = []
+		var setup: FightSetup = flow.fight_setup(hexes, errors, markers(flow, hexes))
+		if setup == null:
+			return given
+		var ids: Array[String] = flow.state.hero_ids()
+		if command == "random":
+			var rng := SimRng.new(flow.fight_seed())
+			given.append(Commands.Order.make(40 + rng.range_int(200), ids[rng.range_int(ids.size())]))
+			return given
+		if CombatSim.run(setup, flow.run.content).outcome != FightResult.Outcome.DEFEAT:
+			return given
+		for tick: int in [60, 120, 180, 240]:
+			for id: String in ids:
+				var tried: Array[Commands.Order] = [Commands.Order.make(tick, id)]
+				setup.orders = tried
+				if CombatSim.run(setup, flow.run.content).outcome != FightResult.Outcome.DEFEAT:
+					return tried
+		return given
+
 	func _relics_only(flow: RunFlow) -> bool:
 		for i: int in flow.state.shop_relics.size():
 			if not flow.state.shop_relics[i].is_empty() and flow.relic_price(i) <= flow.state.shards:
@@ -64,7 +90,7 @@ class LesserBot:
 
 
 func _init() -> void:
-	var options: Dictionary[String, String] = {"runs": "40", "first-seed": "1", "acts": "1", "without": "", "bot": "simple-peek", "team": "", "json": "", "tier": "0"}
+	var options: Dictionary[String, String] = {"runs": "40", "first-seed": "1", "acts": "1", "without": "", "bot": "simple-peek", "team": "", "json": "", "tier": "0", "command": ""}
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--") and arg.contains("="):
 			var pair: PackedStringArray = arg.trim_prefix("--").split("=", true, 1)
@@ -98,6 +124,7 @@ func _play(run: RunContent, run_seed: int, combos: Array[Dictionary], options: D
 		var lesser := LesserBot.new()
 		lesser.without = options["without"]
 		lesser.peek = true
+		lesser.command = options["command"]
 		bot = lesser
 	else:
 		bot = Report.make_bot(options["bot"])

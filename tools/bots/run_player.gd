@@ -105,7 +105,7 @@ static func _fight(flow: RunFlow, bot: Bot) -> String:
 	_move_rock(flow, bot)
 	var hexes: Dictionary[String, Vector2i] = bot.formation(flow)
 	var errors: Array[String] = []
-	if flow.fight(hexes, errors, bot.markers(flow, hexes)) == null:
+	if flow.fight(hexes, errors, bot.markers(flow, hexes), bot.orders(flow, hexes)) == null:
 		return ", ".join(errors)
 	return ""
 

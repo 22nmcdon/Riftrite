@@ -10,7 +10,8 @@ extends UiScreen
 ##   - Fight remembers the formation for the session (Decision 4) and starts
 ##     the fight at once, at the session's speed (Decision 2).
 ##   - During the fight: pause, 0.5x, 1x, 2x, skip to the end, and restart,
-##     with keys Space, 1-3, and S. Place again goes back to placement with
+##     with keys Space, 1-3, and S. The player's one command (CommandBar) is
+##     Q, W, or E. Place again goes back to placement with
 ##     the same formation.
 ##   - The result (section 1), in a panel over the board when the fight ends:
 ##     the outcome and length, how each hero came out, and the
@@ -89,6 +90,8 @@ var result_details: Label
 var result_chart: FightChart
 var _controls_box: VBoxContainer
 var _result_shown: bool = false
+## The player's command (CommandBar).
+var command_bar: CommandBar
 var pause_button: Button
 var speed_buttons: Array[Button] = []
 var target_lines: CheckButton
@@ -555,6 +558,10 @@ func _build_fight_box() -> VBoxContainer:
 	_controls_box.add_child(jumps)
 	jumps.add_child(UiStyle.button("Skip to end", skip))
 	jumps.add_child(UiStyle.button("Restart", restart))
+	# Under them, so its buttons going away never moves Pause.
+	command_bar = CommandBar.make()
+	command_bar.hero_called.connect(command)
+	_controls_box.add_child(command_bar)
 	target_lines = CheckButton.new()
 	target_lines.text = "Target lines (for testing)"
 	target_lines.toggled.connect(func(on: bool) -> void: view.fx.all_targets = on)
@@ -623,7 +630,7 @@ func _build_result() -> PanelContainer:
 	again.alignment = BoxContainer.ALIGNMENT_CENTER
 	again.add_theme_constant_override("separation", 14)
 	result_box.add_child(again)
-	for each: Array in [["Watch again", restart, false], ["Continue", continue_run, true] if run_session != null else ["Rematch", rematch, true]]:
+	for each: Array in [["Watch again", restart.bind(true), false], ["Continue", continue_run, true] if run_session != null else ["Rematch", rematch, true]]:
 		var button: Button = UiStyle.button(each[0], each[1])
 		button.custom_minimum_size = Vector2(230, 56)
 		button.add_theme_font_size_override("font_size", 21)
@@ -707,6 +714,7 @@ static func speed_text(speed: float) -> String:
 func start_fight(fight_setup: FightSetup) -> void:
 	player = FightPlayer.make(fight_setup, session.content)
 	player.speed = session.speed
+	player.once = run_session != null
 	hero_panel.close()
 	seed_label.text = "Seed %d" % fight_setup.seed_value
 	view.set_mode(ArenaView.Mode.FIGHT)
@@ -733,6 +741,7 @@ func _begin() -> void:
 		hero_ids.append(unit.id)
 	combo = ComboTally.of_log(CombatLog.new(), session.content.tuning.chain_limit, hero_ids)
 	log_panel.start(names)
+	command_bar.start(player, names)
 	banners.clear()
 	banners.speed = player.speed
 	view.fx.clear()
@@ -873,6 +882,14 @@ func toggle_pause() -> void:
 	_refresh_controls()
 
 
+## The player's command: `hero_id` uses its signature now (Commands), as the
+## fight moves on if it's paused.
+func command(hero_id: String) -> void:
+	if player == null or hero_id.is_empty() or not player.order(hero_id).is_empty():
+		return
+	command_bar.refresh(player, names)
+
+
 func set_speed(speed: float) -> void:
 	session.speed = speed
 	banners.speed = speed
@@ -903,10 +920,12 @@ func rematch() -> void:
 	start_fight(current_setup())
 
 
-func restart() -> void:
+## From its start: `again` to watch the same fight, or (outside a run) to try
+## another command.
+func restart(again: bool = false) -> void:
 	if player == null:
 		return
-	player.restart()
+	player.restart(again)
 	_begin()
 
 
@@ -944,6 +963,7 @@ func _on_frame() -> void:
 		hero_popup.close()
 		hero_panel.close()
 	_show_live()
+	command_bar.refresh(player, names)
 	clock_label.text = "%.1fs" % player.fight_seconds()
 	_controls_box.visible = not player.finished()
 	result_box.visible = player.finished()
@@ -1031,6 +1051,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			set_speed(FightPlayer.SPEEDS[(event as InputEventKey).keycode - KEY_1])
 		KEY_S:
 			skip()
+		KEY_Q, KEY_W, KEY_E:
+			command(command_bar.hero_for((event as InputEventKey).keycode))
 		KEY_T:
 			target_lines.button_pressed = not target_lines.button_pressed
 		KEY_L:

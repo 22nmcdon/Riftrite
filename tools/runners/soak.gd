@@ -10,6 +10,7 @@ extends SceneTree
 ## (its fight skipped to the end), and the end, so every screen is built for
 ## every state the run can be in.
 ## Usage: godot --headless --path . -s tools/runners/soak.gd -- [--runs=6] [--first-seed=1] [--bot=random] [--no-carry] [--floors=4] [--ui]
+## Fights are given the player's command (Commands) too.
 ## Exits 1 if anything broke.
 
 const Report = preload("res://tools/reports/run_report.gd")
@@ -17,6 +18,8 @@ const RunPlayer = preload("res://tools/bots/run_player.gd")
 const BaseBot = preload("res://tools/bots/bot.gd")
 const MAX_STEPS: int = 3000
 
+## Fights commanded so far, to vary who and when.
+var _steps_seen: int = 0
 var _run: RunContent
 var _broken: Array[String] = []
 var _main: Main = null
@@ -109,6 +112,10 @@ func _play(run_seed: int, bot_name: String, carry: bool, floors: int) -> void:
 				_main.show_run_fight()
 				var arena: ArenaScreen = _main.screen
 				arena._fight()
+				# The player's command, on whichever hero and moment come up.
+				arena._process(1.0 + _steps_seen % 7)
+				arena.command(arena.command_bar.hero_for(CommandBar.KEYS[_steps_seen % 3]))
+				_steps_seen += 1
 				arena.skip()
 				_main.show_day()
 			await process_frame
@@ -131,6 +138,9 @@ func _win(flow: RunFlow, bot: BaseBot) -> String:
 	var setup: FightSetup = flow.fight_setup(formation, errors, bot.markers(flow, formation))
 	if setup == null:
 		return ", ".join(errors)
+	var heroes: Array[String] = flow.state.hero_ids()
+	setup.orders.append(Commands.Order.make(20 + 20 * (_steps_seen % 9), heroes[_steps_seen % heroes.size()]))
+	_steps_seen += 1
 	var result: FightResult = CombatSim.run(setup, _run.content)
 	result.outcome = FightResult.Outcome.VICTORY
 	flow.record(formation, result)

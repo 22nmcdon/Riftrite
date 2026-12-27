@@ -8,6 +8,7 @@ The pieces screens are built from: the hero bar and panel, popups and hover card
 | --- | --- |
 | `act_map.gd` | The act map: the days as islands over the act's map, their fights to click, and the road between them. |
 | `enemy_panel.gd` | The side panel for a hovered enemy: its name, archetype, threat line, stats, and a line per ability, in placement or during the fight. |
+| `command_bar.gd` | The player's one command in a fight: a button and key for each hero, who's waiting, and who answered. |
 | `fight_banners.gd` | A banner over the board for the fight's big moments: a unit entering a phase, the rift starting to collapse, and the end. |
 | `fight_chart.gd` | The fight chart, shown above the log: three tabs, a legend, and a bar per hero, largest first, split into colored types. |
 | `hero_bar.gd` | The hero bar along the bottom of the screen, from the playtester's mock: one card per hero, in heroes.json's order. |

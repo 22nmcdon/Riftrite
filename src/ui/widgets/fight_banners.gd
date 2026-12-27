@@ -34,6 +34,9 @@ static func make() -> FightBanners:
 ## The banner for a log entry, or "" if it isn't a big moment.
 static func text_for(entry: LogEntry, names: FightNames) -> String:
 	match entry.kind:
+		LogEntry.Kind.FIRE:
+			if entry.note.begins_with(Commands.NOTE):
+				return "%s: %s!" % [names.name_of(entry.source_unit), entry.source_ability_name]
 		LogEntry.Kind.PHASE:
 			return "%s: %s" % [names.name_of(entry.target), entry.note]
 		LogEntry.Kind.COLLAPSE_RING:

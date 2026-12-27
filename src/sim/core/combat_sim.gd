@@ -9,6 +9,8 @@ extends RefCounted
 ##   1. Rift Collapse: a ring's warning or crumble, and once a second,
 ##      damage to everyone on crumbled ground (Collapse).
 ##   2. Statuses tick: damage over time, and timers running out (Statuses).
+##      Then the player's command, if one came in (Commands): its hero fires
+##      in its own update.
 ##   3. Shots land, in the order they were fired (Shots).
 ##   4. Warned areas land, in the order they were cast (Areas).
 ##   5. Each standing unit acts, in the fight's order (heroes, then enemies,
@@ -104,6 +106,11 @@ var linkers: Array[UnitState] = []
 var risers: bool = false
 ## A thrall stands (phase 8 part 5, Summons.raise): their time runs out.
 var thralls: bool = false
+## The player's command (Commands): how many of the setup's orders have been
+## read, the hero ordered last, and whether its fire has spent it.
+var orders_read: int = 0
+var commanded: UnitState = null
+var command_spent: bool = false
 var finished: bool = false
 var outcome: FightResult.Outcome = FightResult.Outcome.TIE
 var _nav: NavGrid
@@ -622,6 +629,8 @@ func step() -> void:
 		Gambits.tick(self)
 	if not setup.rift_effects.is_empty():
 		_rift_due()
+	if orders_read < setup.orders.size():
+		Commands.tick(self)
 	if hero_rules.watch_every_ticks > 0 and tick >= hero_rules.watch_from_ticks and (tick - hero_rules.watch_from_ticks) % hero_rules.watch_every_ticks == 0:
 		SimDeaths.keep_watch(self)
 	if not active_walls.is_empty():
