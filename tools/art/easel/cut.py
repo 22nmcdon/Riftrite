@@ -109,7 +109,7 @@ def _head(alpha):
     return np.exp(-(((xx - across) / (tall * 0.15)) ** 2 + ((yy - top - tall * 0.12) / (tall * 0.13)) ** 2))
 
 
-def figure(source, key, height=None, flip=False, glow=False):
+def figure(source, key, height=None, flip=False, glow=0.0):
     whole = full(load(source), 896)
     whole = whole[:, ::-1].copy() if flip else whole
     picture, alpha = lift(whole)
@@ -124,8 +124,12 @@ def figure(source, key, height=None, flip=False, glow=False):
     alpha = alpha * cv2.dilate(keep.astype(np.uint8), np.ones((5, 5), np.uint8))
     if glow:
         # The light behind it is part of it: whatever isn't the grey it stands on.
-        color = cv2.GaussianBlur(np.ptp(whole, axis=2), (0, 0), 4)
-        light = cv2.morphologyEx((color > 0.16).astype(np.uint8), cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+        color = cv2.GaussianBlur(np.ptp(whole, axis=2), (0, 0), 2)
+        strong = color > 0.16
+        # A pale light only counts above the ground, where its shadow is as pale.
+        strong[:int(strong.shape[0] * 0.7)] |= color[:int(strong.shape[0] * 0.7)] > glow
+        light = cv2.morphologyEx(strong.astype(np.uint8), cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+        light = cv2.erode(light, np.ones((5, 5), np.uint8))  # not the grey at its rim
         light = cv2.GaussianBlur(light.astype(np.float32), (0, 0), 1.5)
         picture = np.where((light > alpha)[..., None], whole, picture)
         alpha = np.maximum(alpha, light)

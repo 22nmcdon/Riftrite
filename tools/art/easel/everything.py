@@ -23,9 +23,12 @@ WIDE = {"enemies/heart_of_the_rift", "enemies/mournwater"}
 # A picture that came out wrong gets another try with its own number.
 SEEDS = {"portraits/heroes/hob/base": 4, "ui/arena/backdrop": 5, "ui/backgrounds/title": 11}
 # The light behind them is theirs: it's cut out with them.
-GLOWS = {"figures/enemies/old_mother_ash"}
+GLOWS = {"figures/enemies/old_mother_ash": 0.16, "figures/heroes/brannoc/martyrs_pyre": 0.16, "figures/heroes/edric/base": 0.07, "figures/heroes/edric/choir_of_wards": 0.07,
+         "figures/heroes/aldous/wellspring": 0.10, "figures/heroes/maren/hailstorm": 0.12, "figures/heroes/vell/dawnbringer": 0.10,
+         "figures/heroes/ottilie/grand_reaction": 0.16, "figures/heroes/ottilie/grand_transmutation": 0.16, "figures/heroes/ottilie/mana_flood": 0.16, "figures/heroes/kestra/hellhound": 0.16}
+GLOWS |= {"figures/heroes/ilse/" + f: 0.16 for f in ("wildfire", "living_flame", "ring_of_fire", "cinder_saint", "kindred_flame", "ember_choir", "blast_furnace", "crucible")}
 # Painted from their own words, before the rest were painted after their portraits.
-OWN = {"heroes/%s" % f for f in ("brannoc/base", "brannoc/hearthwall", "brannoc/ironbrand", "brannoc/last_watch", "maren/deadeye", "maren/trapper",
+OWN = {"heroes/%s" % f for f in ("brannoc/base", "brannoc/hearthwall", "brannoc/ironbrand", "brannoc/last_watch", "maren/base", "maren/deadeye", "maren/trapper", "maren/volley",
                                  "garrow/base", "tamsin/base", "severine/base", "hob/base")}
 # There's no face left on these.
 GONE = {"brannoc/undying_oath", "vell/the_beacon", "tamsin/phantom", "ilse/living_flame", "aldous/requiem", "lucan/night_veil"}
@@ -114,7 +117,7 @@ def finish(job, raw):
     kind, name = job["kind"], job["name"]
     source, turned = raw / (name + ".png"), name in TURNED
     if name.startswith("figures/"):
-        cut.figure(source, name.removeprefix("figures/"), height=cast.HEIGHTS.get(name.removeprefix("figures/")), flip=turned, glow=name in GLOWS)
+        cut.figure(source, name.removeprefix("figures/"), height=cast.HEIGHTS.get(name.removeprefix("figures/")), flip=turned, glow=GLOWS.get(name, 0.0))
         if name.startswith("figures/enemies/"):
             cut.bust(name.removeprefix("figures/"))
     elif kind == "PORTRAIT":

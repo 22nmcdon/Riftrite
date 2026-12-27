@@ -20,7 +20,7 @@ WHO = {
 }
 
 # How far down what they wear goes, for a figure painted after a portrait.
-HEMS = {"vell": "her robe reaching the ground", "severine": "her gown reaching the floor", "aldous": "his cassock reaching his ankles", "edric": "his vestment reaching his ankles",
+HEMS = {"maren": "a green cloak to her knees, dark trousers and boots", "vell": "her robe reaching the ground", "severine": "her gown reaching the floor", "aldous": "his cassock reaching his ankles", "edric": "his vestment reaching his ankles",
         "ottilie": "her coat over a long skirt", "lucan": "his coat reaching his calves"}
 
 FORMS = {
@@ -53,7 +53,7 @@ FORMS = {
         "lanternbearer": "carrying a tall staff with a great iron lantern hung from its crook, warm light flooding her robe.",
         "wardweaver": "her veil lifted, weaving bright threads of pale light between spread hands into a web.",
         "vigil_keeper": "in a bone breastplate over the robe, holding a flanged mace that burns with white light.",
-        "the_beacon": "her head and hood lost inside a blazing lighthouse lamp of ivory light, many small lanterns hung on her robe.",
+        "the_beacon": "in a long bone-white hooded robe with plum trim down to the ground, and inside the hood no head but a blazing lamp of ivory light like a lighthouse, many small lanterns hung on the robe.",
         "dawnbringer": "with a rising half sun of ivory and coral light behind her shoulders, a lantern staff raised high.",
         "loomwarden": "standing inside a great loom frame of light, long glowing threads running out from her sleeves.",
         "thornweave": "threads of light round her turned to long bright thorns, her robe hem torn into needles.",
@@ -68,7 +68,7 @@ FORMS = {
         "endless_bulwark": "almost buried in layer on layer of iron plates like a walking tortoise of armor, light in the gaps.",
         "shatterburst": "his plate armor bursting outward in shards with coral light exploding from the cracks.",
         "grinder": "whirling many chains with blades on them round himself in a blurred ring.",
-        "undertow": "chains flowing round him like dark water in a whirlpool, hooks turning in it.",
+        "undertow": "in a long heavy sea-dark coat over iron plate, commanding a whirlpool of great iron chains that flies round him through the air like dark water, hooks turning in it.",
         "thorned_king": "crowned with a ring of iron thorns, spiked armor grown into a throne-like mantle, blood-red cloth.",
         "vengeance": "his armor glowing red hot from blows it took, handprints and dents shining, fists together.",
     },
@@ -94,7 +94,7 @@ FORMS = {
         "long_wind": "blowing a very long curved bronze horn, the wind made of long sweeping strokes.",
         "singing_arrows": "his staff turned into a great harp-bow of bronze, small bells flying from it like arrows.",
         "the_great_bell": "standing under a colossal cracked bronze bell that hangs over his shoulders like a cloak, coral light under it.",
-        "requiem": "his face a skull in the light of a black iron bell he tolls, a funeral stole, pale ghosts of strokes.",
+        "requiem": "in a long black hooded funeral robe down to the ground, a bare white skull inside the hood, tolling a black iron hand bell held out before him, a violet stole, pale ghosts drifting off him.",
     },
     "severine": {
         "base": "one clawed hand held out, a thread of blood floating over it.",
