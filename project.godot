@@ -9,6 +9,9 @@ config/name="Riftrite"
 config/version="0.9.0"
 config/icon="res://art/icon.png"
 config/features=PackedStringArray("4.7")
+boot_splash/bg_color=Color(0.055, 0.043, 0.039, 1)
+boot_splash/image="res://art/icon.png"
+boot_splash/stretch_mode=0
 run/main_scene="res://src/ui/app/main.tscn"
 
 [debug]

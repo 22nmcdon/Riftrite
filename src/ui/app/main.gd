@@ -55,6 +55,7 @@ var _toast: Toast
 func _ready() -> void:
 	RunSave.erase(old_save_path)
 	theme = UiStyle.make_theme()
+	get_window().title = TitleScreen.GAME
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var background := ColorRect.new()
 	background.color = UiStyle.BACKGROUND

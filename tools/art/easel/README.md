@@ -21,6 +21,7 @@ tools/art/pack_imports.sh
 | `everything.py` | The list of every picture, and the way to paint and finish all of them or a few. |
 | `frames.py` | The UI's slabs of rock and strokes: panels, cards, buttons, bars, toggles, and shades. |
 | `grounds.py` | Paints Act 2's water with our brush alone, to repeat without a seam. |
+| `icon.py` | Cuts the game's icon out of the title's painting. |
 | `icons.py` | Paints the signs (items, nodes, camp, statuses): their old shapes in the new colors and strokes. |
 | `knife.py` | The palette knife: rebuilds any picture out of flat slabs, the way the rocks are painted. |
 | `model.py` | Runs the image model on a list of prompts: reads all the words first, then paints. |
