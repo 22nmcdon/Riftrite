@@ -14,6 +14,12 @@ PLAIN = ("on a plain empty flat pale grey ground, the same pale grey all the way
 
 FIGURE = (KNIFED.format(thing="figure", what="Full body view of {what} The face is two flat planes, one of lit skin and one in shadow, with no eyes, nose or mouth.")
           + "Whole figure visible from {ends}, centered, facing right, " + PLAIN)
+# A form's figure is painted after its portrait, so both wear the same things.
+WHOLE = ("The person in image 1, now seen whole from head to boots, one single figure standing alone, a grown adult with a small head on a long body: {what} "
+         "Exactly the same skin color, hair, clothes, armor and cloth colors as in image 1. "
+         + KNIFED.format(thing="figure", what="The face is a few flat planes of their own skin color, darker on the side away from the light, with no eyes, nose or mouth.")
+         + "Full body, the whole figure visible from {ends} with room round it, centered, facing right, "
+         + PLAIN.replace("Muted umber, bone and ash with one strong accent color.", "The colors of image 1, kept as strong as they are there."))
 # What stands upright but was never a person: the word "figure" makes people of them.
 MONSTER = (KNIFED.format(thing="monster", what="Full view of {what} It is a monster and not a person: no human body, no human skin, no human face.")
            + "The whole of it visible from {ends}, centered, facing right, " + PLAIN)
@@ -52,5 +58,5 @@ EARTH = {
 
 
 def prompt(kind, what, ends=None):
-    ends = ends or {"FIGURE": "head to boots", "CREATURE": "nose to tail", "MONSTER": "top to bottom", "CRAWLER": "end to end"}.get(kind, "")
+    ends = ends or {"FIGURE": "head to boots", "WHOLE": "head to boots", "CREATURE": "nose to tail", "MONSTER": "top to bottom", "CRAWLER": "end to end"}.get(kind, "")
     return globals()[kind].format(what=what, ends=ends)

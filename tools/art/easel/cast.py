@@ -10,8 +10,8 @@ WHO = {
     "garrow": ("a huge bald dark-skinned man with a braided beard, bare scarred arms, a rust-red leather harness over a sleeveless hide jerkin, long heavy dark trousers and boots, and heavy iron chains wound round both forearms", "a huge bald dark-skinned man with a braided beard, a rust-red leather harness and iron chains over his shoulders"),
     "tamsin": ("a small wiry woman in dusk-violet cloth wrappings and a hood, the lower half of her face masked", "a small wiry woman in a dusk-violet hood, the lower half of her face masked, sharp eyes"),
     "aldous": ("a tall thin old man with long grey hair and beard in a slate-grey cassock with bronze clasps", "a thin old man with long grey hair and beard in a slate-grey cassock with bronze clasps"),
-    "severine": ("a pale gaunt woman with long black hair in a torn black silk gown, long fingers stained red to the wrist", "a pale gaunt woman with long black hair, a high torn black silk collar and a red mouth"),
-    "edric": ("a stern middle-aged man with a shaved head in a heavy cream vestment with dusty blue bands, a great bronze seal hung on his chest", "a stern middle-aged man with a shaved head in a heavy cream vestment with dusty blue bands"),
+    "severine": ("a pale gaunt woman with long black hair in a torn black silk gown that falls to the floor, long fingers stained red to the wrist", "a pale gaunt woman with long black hair, a high torn black silk collar and a red mouth"),
+    "edric": ("a stern middle-aged man with a shaved head in a heavy cream vestment down to his feet with dusty blue bands, a great bronze seal hung on his chest", "a stern middle-aged man with a shaved head in a heavy cream vestment with dusty blue bands"),
     "ilse": ("a young woman with wild flame-red hair in a scorched ash-grey dress with glowing cinder hems", "a young woman with wild flame-red hair in a scorched ash-grey dress, freckled, fierce"),
     "ottilie": ("a stout older woman alchemist in a plum coat and stained leather apron, brass goggles pushed up on grey hair", "a stout older woman alchemist in a plum coat, brass goggles pushed up on grey hair"),
     "kestra": ("a tall weathered woman in layered furs and hide with bone beads, long dark braids", "a tall weathered woman in layered furs with bone beads in long dark braids"),
@@ -250,12 +250,7 @@ def figures():
     for hero, forms in FORMS.items():
         body, _ = WHO[hero]
         for form, look in forms.items():
-            # What they became comes first, or it's lost under who they were.
             words = "%s, %s" % (body, look)
-            if list(forms).index(form) > 3:
-                words = "a towering transformed champion, larger than life, %s Once %s." % (look, body)
-            elif form != "base":
-                words = "a changed hero, %s Before that %s." % (look, body)
             out["heroes/%s/%s" % (hero, form)] = ("FIGURE", words, 0)
     for key, look in BEASTS.items():
         out[key] = ("CREATURE", look, 0)

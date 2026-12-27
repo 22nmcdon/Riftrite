@@ -24,6 +24,9 @@ WIDE = {"enemies/heart_of_the_rift", "enemies/mournwater"}
 SEEDS = {"portraits/heroes/hob/base": 4, "ui/arena/backdrop": 5, "ui/backgrounds/title": 11}
 # The light behind them is theirs: it's cut out with them.
 GLOWS = {"figures/enemies/old_mother_ash"}
+# Forms painted from their own words, before the rest were painted after their portraits.
+OWN = {"heroes/%s" % f for f in ("brannoc/hearthwall", "brannoc/ironbrand", "brannoc/last_watch", "maren/deadeye", "maren/trapper", "maren/volley",
+                                  "vell/lanternbearer", "vell/wardweaver", "vell/vigil_keeper")}
 # Came out facing left.
 TURNED = set()
 # The scenes the others are painted after, and the title.
@@ -39,7 +42,17 @@ def jobs():
 
     for key, (kind, look, act) in cast.figures().items():
         light = (" " + recipe.EARTH[act]) if act else ""
-        add("figures/" + key, kind, recipe.prompt(kind, look + light))
+        _, hero, form = (key + "/").split("/")[:3] if key.startswith("heroes/") else ("", "", "base")
+        if form != "base" and key not in OWN:
+            which = list(cast.FORMS[hero]).index(form)
+            words = "%s, %s%s" % (cast.WHO[hero][0], "larger than life, " if which > 3 else "", cast.FORMS[hero][form])
+            add("figures/" + key, "FIGURE", recipe.prompt("WHOLE", words))
+            if hero == "hob":
+                out[-1]["prompt"] = out[-1]["prompt"].replace("a grown adult with a small head on a long body", "short, with a big head")
+            out[-1]["seed"] = SEEDS.get(out[-1]["name"], 3 + which)  # or they all stand alike
+            out[-1]["refs"] = ["portraits/%s.png" % key]
+        else:
+            add("figures/" + key, kind, recipe.prompt(kind, look + light))
         if key.startswith("enemies/"):
             continue  # its portrait is cut from its figure
         if key.startswith("heroes/") and key not in cast.BEASTS:
