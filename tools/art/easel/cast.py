@@ -6,7 +6,7 @@ the rift's light in it."""
 WHO = {
     "brannoc": ("a broad heavy old knight in dented iron plate and an open-faced iron helm, a short white beard, a torn wine-red surcoat and cloak", "a broad old knight with a short white beard in a dented open-faced iron helm, iron pauldrons and a torn wine-red cloak"),
     "maren": ("a lean fair-skinned woman ranger with short auburn hair, a moss-green hooded cloak over worn leather and dark trousers", "a lean grown woman ranger, thirty, with short auburn hair and a moss-green hooded cloak over worn leather"),
-    "vell": ("a slender olive-skinned woman healer in a long bone-white hooded robe with plum trim and a thin veil", "a slender woman healer in a bone-white hood with plum trim and a thin veil, calm lowered eyes"),
+    "vell": ("a slender woman healer with warm light brown skin in a long bone-white hooded robe with plum trim and a thin veil", "a slender woman healer in a bone-white hood with plum trim and a thin veil, calm lowered eyes"),
     "garrow": ("a huge bald dark-skinned man with a braided beard, bare scarred arms, a rust-red leather harness over a sleeveless hide jerkin, long heavy dark trousers and boots, and heavy iron chains wound round both forearms", "a huge bald dark-skinned man with a braided beard, a rust-red leather harness and iron chains over his shoulders"),
     "tamsin": ("a small wiry woman in dusk-violet cloth wrappings and a hood, the lower half of her face masked", "a small wiry woman in a dusk-violet hood, the lower half of her face masked, sharp eyes"),
     "aldous": ("a tall thin old man with long grey hair and beard in a slate-grey cassock with bronze clasps", "a thin old man with long grey hair and beard in a slate-grey cassock with bronze clasps"),
@@ -19,6 +19,10 @@ WHO = {
     "hob": ("a short grinning goblin-like scavenger in a patchwork hooded coat under a huge bulging pack hung with trinkets", "a short grinning goblin-like scavenger in a patchwork hood, big ears, one gold tooth"),
 }
 
+# How far down what they wear goes, for a figure painted after a portrait.
+HEMS = {"vell": "her robe reaching the ground", "severine": "her gown reaching the floor", "aldous": "his cassock reaching his ankles", "edric": "his vestment reaching his ankles",
+        "ottilie": "her coat over a long skirt", "lucan": "his coat reaching his calves"}
+
 FORMS = {
     "brannoc": {
         "base": "a big round iron-bound shield on the near arm, a short sword held low.",
@@ -30,7 +34,7 @@ FORMS = {
         "forgebreaker": "carrying an anvil-headed hammer white with heat, forge slag dripping from glowing plates.",
         "warlord": "with a horned helm and a torn red war banner on his back, a burning maul raised to call a charge.",
         "martyrs_pyre": "wreathed in a column of fire, arms open, his plate melting, his helm a black shape in the flame.",
-        "undying_oath": "a hollow burning suit of armor held together by pale light, no body inside, a broken greatsword still raised.",
+        "undying_oath": "an empty suit of cracked black armor with nobody inside, fire burning in the hollow helm where a head would be and pouring out of the neck and joints, a broken greatsword still raised.",
     },
     "maren": {
         "base": "drawing a longbow.",
@@ -73,7 +77,7 @@ FORMS = {
         "nightblade": "half vanished into black smoke, only one arm, a long thin blade and her eyes clear.",
         "headhunter": "carrying a big notched executioner's axe over her shoulder, tokens and tags hung from her belt.",
         "garrote": "pulling a thin bright wire taut between two gloved fists.",
-        "phantom": "a figure made of dark smoke with a white mask, two pale blades, no feet, only drifting strokes.",
+        "phantom": "made only of dark violet smoke inside an empty hood, a blank white mask floating in it, two pale curved blades, her edges drifting off in strokes of smoke.",
         "veilmaster": "throwing out a huge cloak of living shadow with small stars of light in it, daggers floating.",
         "executioner": "in a black hood with a tall crescent axe bigger than she is, its edge glowing coral.",
         "bloodtrail": "mid sprint, low to the ground, long red ribbons streaming behind her, twin hooked knives.",
