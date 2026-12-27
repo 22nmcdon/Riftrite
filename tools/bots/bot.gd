@@ -66,6 +66,12 @@ func formation(flow: RunFlow) -> Dictionary[String, Vector2i]:
 	return Simple.formation_for(flow) if peek else Simple.formation(Simple.FORMATION, Simple.team_of(flow), flow.run.content)
 
 
+## The command it gives in the waiting fight (Commands): none, so the bots'
+## numbers are a player's who never uses it.
+func orders(_flow: RunFlow, _hexes: Dictionary[String, Vector2i]) -> Array[Commands.Order]:
+	return []
+
+
 ## Where each hero that places markers puts them (snares, a lantern): hero
 ## id -> hexes. The base puts them where Practice starts them, moved to the
 ## nearest legal hexes.

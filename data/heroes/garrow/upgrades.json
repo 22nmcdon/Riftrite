@@ -3,40 +3,40 @@
     "id": "iron_frame",
     "name": "Iron Frame",
     "hero": "garrow",
-    "text": "His max HP rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "His max HP rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "hp",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "heavy_plate",
     "name": "Heavy Plate",
     "hero": "garrow",
-    "text": "His DEF rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "His DEF rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "def",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "thick_fists",
     "name": "Thick Fists",
     "hero": "garrow",
-    "text": "His ATK rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "His ATK rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "atk",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "steady_swing",
     "name": "Steady Swing",
     "hero": "garrow",
-    "text": "He attacks faster by a tenth of his attack speed when you take this, for good. Can be taken again.",
+    "text": "He attacks faster by a fifth of his attack speed when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "atsp",
-      "pct": 10
+      "pct": 20
     }
   },
   {

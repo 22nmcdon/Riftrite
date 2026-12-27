@@ -17,7 +17,13 @@ MACOS
 THE GAME
   Take three of thirteen heroes into a broken sky and through three acts,
   seven days each. You choose the fight, the items, the upgrades, and where
-  everyone stands; then the heroes fight by themselves.
+  everyone stands; then the heroes fight by themselves, but for one command
+  a fight: call on a hero, and they use their signature right then.
+
+  You start with a choice of three relics that suit your team. In every
+  fight, whoever you place farthest forward is the vanguard: much tougher
+  than usual, so any team can hold a front line. Two losses end the run, and
+  beating a boss gives one back.
 
   Everything is explained in the game: a tip shows the first time you meet
   each part of a run, "How to play" is on the title and in the menu, and
@@ -32,8 +38,8 @@ THE GAME
 
 KEYS
   Escape     the menu: settings, How to play, save and quit, abandon the run
-  In a fight Space pauses, 1 to 3 set the speed, S skips to the end, and
-             L opens the log
+  In a fight Q, W, and E command a hero (once a fight), Space pauses,
+             1 to 3 set the speed, S skips to the end, and L opens the log
 
 GOOD TO KNOW
   - The run is saved after everything you do. "Continue the run" on the

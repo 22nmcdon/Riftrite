@@ -154,5 +154,7 @@ static func setup(fight_seed: int = 37) -> FightSetup:
 	fight.relic_sources.append(EffectSource.relic("tithe", "Tithe", EffectSource.Team.HEROES))
 	fight.relic_scales.append(FixedMath.BP_ONE)
 	fight.salt_circles = 1
+	# The player's command.
+	fight.orders.append(Commands.Order.make(550, "mender"))
 	fight.hero_rules.marks_stack = true
 	return fight

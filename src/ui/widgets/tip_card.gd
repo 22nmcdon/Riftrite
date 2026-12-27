@@ -16,7 +16,7 @@ const TIPS: Dictionary[String, Array] = {
 	"route": ["The day's fight", "Click a fight on today's island to read what it does. The harder one pays more. A tank and a guarded back line go a long way."],
 	"loadout": ["Slots", "Any hero can hold any item. Hover a card to read what its words mean."],
 	"placement": ["Place, then fight", "Drag heroes on your side of the board. Put a tank between the enemy and your back line, and hover enemies to see who they go for."],
-	"fight": ["They fight by themselves", "Pause with Space to look closer. Hover an enemy, or pause and click a hero, to see what they're doing."],
+	"fight": ["One command", "They fight by themselves, but once a fight you can call on a hero to use their signature right now: Q, W, or E. Wait for the moment that turns it. Space pauses."],
 	"collapse": ["Rift Collapse", "The board crumbles from its edge inward, and standing on it hurts more every second. Fights that drag on end here."],
 	"pick": ["Upgrades", "One card for the whole run. Look for one that starts another: what does it set off?"],
 	"deed": ["Deeds", "The bar on a hero's card below is its deed. When it's full, the hero transforms. Lost fights fill it too."],

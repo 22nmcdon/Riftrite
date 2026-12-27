@@ -66,6 +66,8 @@ var hero_panel: HeroPanel
 var body: VBoxContainer
 ## The day's way on (To the fight, Leave the Pedlar, ...), in the corner.
 var footer: VBoxContainer
+## The route's buttons in the corner (they change with the fight looked at).
+var _route_ways: Array[Button] = []
 var _scroll: ScrollContainer
 var _margin: MarginContainer
 var _upper: Control
@@ -276,6 +278,7 @@ static func place_name(run_session: RunSession) -> String:
 func refresh() -> void:
 	session.sync()
 	RunDayScreen.fill_top_bar(_top, session)
+	_route_ways.clear()
 	for holder: Node in [body, footer]:
 		for child: Node in holder.get_children():
 			holder.remove_child(child)
@@ -295,7 +298,9 @@ func refresh() -> void:
 		_fill_waiting()
 		match state.phase:
 			RunState.Phase.ROUTE:
-				_fill_route()
+				# The start's relic choice first (_fill_waiting shows it).
+				if state.relic_choice.is_empty():
+					_fill_route()
 			RunState.Phase.LOADOUT:
 				_fill_loadout()
 			RunState.Phase.AFTER:
@@ -327,8 +332,9 @@ func refresh() -> void:
 func _lay_out(state: RunState) -> void:
 	var beside: float = 0.0
 	var wide: bool = false
-	# The act map's words are on its left, under its title.
-	var on_map: bool = state.phase == RunState.Phase.ROUTE and session.flow.floor_number() == 0
+	# The act map's words are on its left, under its title (once the start's
+	# relic is chosen).
+	var on_map: bool = state.phase == RunState.Phase.ROUTE and session.flow.floor_number() == 0 and state.relic_choice.is_empty() and state.pick.is_empty()
 	var act_scene: String = "backgrounds/route_act%d" % clampi(state.act, 1, 3)
 	match state.phase:
 		RunState.Phase.ROUTE:
@@ -685,7 +691,7 @@ static func upgrade_source(upgrade: UpgradeDef, content: ContentDb) -> String:
 func _fill_relic_choice() -> void:
 	var state: RunState = session.state()
 	var price: int = state.relic_choice_price
-	var section: VBoxContainer = _section("Choose a relic, or neither", "Once taken, a relic stays for the run (%d so far)." % state.relics.size())
+	var section: VBoxContainer = _section("Choose a relic to carry in", "Each suits something your team does. It stays with you for the whole run.") if state.phase == RunState.Phase.ROUTE else _section("Choose a relic, or neither", "Once taken, a relic stays for the run (%d so far)." % state.relics.size())
 	var row: VBoxContainer = _row()
 	section.add_child(row)
 	for i: int in state.relic_choice.size():
@@ -1100,22 +1106,22 @@ func _show_route_card(index: int, holder: Container) -> void:
 		card.add_child(UiStyle.wrapped("Scouted: " + RunDayScreen.placements(encounter, session.content), 16, UiStyle.ACCENT_TEXT))
 	if not state.rift_depth.is_empty():
 		card.add_child(UiStyle.wrapped(RunDayScreen.rift_line(session.run, state), 16, UiStyle.RIFT_300))
+	for id: String in Offers.tier_modifiers(session.run, state, state.day):
+		var tier_modifier: CampsDef.Modifier = session.run.camps.modifiers[id]
+		card.add_child(UiStyle.wrapped("Rift modifier: %s. %s" % [tier_modifier.name, tier_modifier.text], 16, UiStyle.RIFT_300))
 	if session.flow.floor_number() > 0:
 		card.add_child(UiStyle.wrapped(RunDayScreen.floor_line(session.flow), 16, UiStyle.RIFT_300))
 	for line: Node in card.find_children("*", "Label", true, false):
 		UiStyle.over_scene(line as Label, 6)
-	var ways := HBoxContainer.new()
-	ways.add_theme_constant_override("separation", 14)
-	card.add_child(ways)
-	var fight: Button = UiStyle.primary(UiStyle.button("Fight this", _do.bind(session.flow.choose_fight.bind(index))))
-	fight.custom_minimum_size = Vector2(250, 66)
-	fight.add_theme_font_size_override("font_size", 25)
-	ways.add_child(fight)
+	# The way on is this fight, and beside it a look at the day's other one.
+	for way: Button in _route_ways:
+		footer.remove_child(way)
+		way.queue_free()
+	_route_ways.clear()
 	for other: int in options.size():
 		if other != index and act_map != null:
-			var look: Button = UiStyle.quiet(UiStyle.button("Or %s" % session.content.encounters[options[other]].name, act_map.select.bind(other)))
-			look.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			ways.add_child(look)
+			_route_ways.append(_way_on("Or %s" % session.content.encounters[options[other]].name, act_map.select.bind(other), false))
+	_route_ways.append(_way_on("Fight this", _do.bind(session.flow.choose_fight.bind(index))))
 	Glossary.explain_cards(holder, session.content)
 
 

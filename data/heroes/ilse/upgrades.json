@@ -3,40 +3,40 @@
     "id": "bright_mind",
     "name": "Bright Mind",
     "hero": "ilse",
-    "text": "Her MGK rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "Her MGK rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "mgk",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "quick_hands",
     "name": "Quick Hands",
     "hero": "ilse",
-    "text": "She attacks faster by a tenth of her attack speed when you take this, for good. Can be taken again.",
+    "text": "She attacks faster by a fifth of her attack speed when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "atsp",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "cinder_robe",
     "name": "Cinder Robe",
     "hero": "ilse",
-    "text": "Her max HP rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "Her max HP rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "hp",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "ilse_focus",
     "name": "Focus",
     "hero": "ilse",
-    "text": "Her CRIT rises by a quarter of what it is when you take this, for good. Can be taken again.",
+    "text": "Her CRIT rises by two fifths of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "crit",
-      "pct": 25
+      "pct": 40
     }
   },
   {

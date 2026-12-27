@@ -12,7 +12,7 @@ extends RefCounted
 ##   acts/            enemy_upgrades.json, rift_learns.json, and a folder per
 ##                    act: act.json, enemies.json (the enemies it brings in),
 ##                    encounters.json
-##   run/             bonds.json, camps.json, events.json, tiers.json, relics/<tier>.json,
+##   run/             bonds.json, camps.json, events.json, tiers.json, threads.json, relics/<tier>.json,
 ##                    items/<kind>s.json
 ## Each joined entry carries "_from" (its file and place in it) until
 ## `entries` reads it, so an error names the file the entry came from.
@@ -48,7 +48,7 @@ static func files(dir: String, kind: String) -> Array[String]:
 		"items.json":
 			for item_kind: String in ITEM_KINDS:
 				found.append("run/items/%s.json" % item_kind)
-		"bonds.json", "camps.json", "events.json", "tiers.json":
+		"bonds.json", "camps.json", "events.json", "tiers.json", "threads.json":
 			found.append("run/" + kind)
 		_:
 			var act: RegExMatch = RegEx.create_from_string("^act(\\d+)\\.json$").search(kind)
@@ -85,7 +85,7 @@ static func acts(dir: String) -> Array[int]:
 static func all_files(dir: String) -> Array[String]:
 	var every: Array[String] = [ROSTER]
 	for kind: String in ["tuning.json", "tactics.json", "statuses.json", "heroes.json", "paths.json", "upgrades.json", "enemies.json",
-			"encounters.json", "enemy_upgrades.json", "rift_learns.json", "relics.json", "items.json", "bonds.json", "camps.json", "events.json", "tiers.json"]:
+			"encounters.json", "enemy_upgrades.json", "rift_learns.json", "relics.json", "items.json", "bonds.json", "camps.json", "events.json", "tiers.json", "threads.json"]:
 		every.append_array(files(dir, kind))
 	for act: int in acts(dir):
 		every.append_array(files(dir, "act%d.json" % act))

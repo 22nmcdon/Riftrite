@@ -3,40 +3,40 @@
     "id": "lean_muscle",
     "name": "Lean Muscle",
     "hero": "hob",
-    "text": "His ATK rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "His ATK rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "atk",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "quick_sling",
     "name": "Quick Sling",
     "hero": "hob",
-    "text": "He attacks faster by a tenth of his attack speed when you take this, for good. Can be taken again.",
+    "text": "He attacks faster by a fifth of his attack speed when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "atsp",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "patched_coat",
     "name": "Patched Coat",
     "hero": "hob",
-    "text": "His max HP rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "His max HP rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "hp",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "lucky_charm",
     "name": "Lucky Charm",
     "hero": "hob",
-    "text": "His crit chance rises by a quarter of what it is when you take this, for good. Can be taken again.",
+    "text": "His crit chance rises by two fifths of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "crit",
-      "pct": 25
+      "pct": 40
     }
   },
   {

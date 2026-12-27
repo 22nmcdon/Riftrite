@@ -98,7 +98,7 @@
       "from_ability": [
         "hallow"
       ],
-      "threshold": 240
+      "threshold": 132
     },
     "apexes": [
       {
@@ -362,7 +362,7 @@
     "deed": {
       "text": "Shards from Tithe",
       "counts": "tithe",
-      "threshold": 12
+      "threshold": 7
     },
     "apexes": [
       {
@@ -597,7 +597,7 @@
       "from_ability": [
         "offering"
       ],
-      "threshold": 32
+      "threshold": 18
     },
     "apexes": [
       {

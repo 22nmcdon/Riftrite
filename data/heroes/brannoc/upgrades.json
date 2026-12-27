@@ -3,30 +3,30 @@
     "id": "hearthblood",
     "name": "Hearthblood",
     "hero": "brannoc",
-    "text": "His max HP rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "His max HP rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "hp",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "iron_hide",
     "name": "Iron Hide",
     "hero": "brannoc",
-    "text": "His DEF rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "His DEF rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "def",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "heavy_arm",
     "name": "Heavy Arm",
     "hero": "brannoc",
-    "text": "His ATK rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "His ATK rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "atk",
-      "pct": 10
+      "pct": 20
     }
   },
   {

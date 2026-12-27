@@ -10,7 +10,8 @@ extends UiScreen
 ##   - Fight remembers the formation for the session (Decision 4) and starts
 ##     the fight at once, at the session's speed (Decision 2).
 ##   - During the fight: pause, 0.5x, 1x, 2x, skip to the end, and restart,
-##     with keys Space, 1-3, and S. Place again goes back to placement with
+##     with keys Space, 1-3, and S. The player's one command is on the
+##     heroes' cards (HeroBar), or Q, W, and E. Place again goes back to placement with
 ##     the same formation.
 ##   - The result (section 1), over the darkened board when the fight ends:
 ##     the outcome and length, how each hero came out, and the
@@ -85,6 +86,7 @@ var _title_box: VBoxContainer
 var result_panel: PanelContainer
 var _result_heroes: HBoxContainer
 var _resume_after: bool = false
+var result_story: Label = null
 var result_details: Label
 var result_chart: FightChart
 var _controls_box: VBoxContainer
@@ -207,6 +209,7 @@ func build() -> void:
 	ground.add_child(hero_bar)
 	ground.add_child(hero_panel)
 	hero_bar.card_clicked.connect(open_panel)
+	hero_bar.command_given.connect(command)
 	hero_panel.closed.connect(func() -> void: hero_bar.select(""))
 	# Deferred: choosing rebuilds the panel, buttons and all, so not while
 	# the pressed button is still sending its signal.
@@ -647,6 +650,10 @@ func _build_result() -> PanelContainer:
 	told.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	told.add_theme_constant_override("separation", 16)
 	middle.add_child(told)
+	# Why it was lost (FightStory), so the replay of the day can answer it.
+	result_story = UiStyle.label("", 23, UiStyle.TEXT)
+	result_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	told.add_child(result_story)
 	result_details = UiStyle.label("", 16, UiStyle.TEXT)
 	result_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	result_details.visible = Settings.testing_tools()
@@ -657,7 +664,7 @@ func _build_result() -> PanelContainer:
 	again.alignment = BoxContainer.ALIGNMENT_END
 	again.add_theme_constant_override("separation", 14)
 	result_box.add_child(again)
-	for each: Array in [["Watch again", restart, false], ["Continue", continue_run, true] if run_session != null else ["Rematch", rematch, true]]:
+	for each: Array in [["Watch again", restart.bind(true), false], ["Continue", continue_run, true] if run_session != null else ["Rematch", rematch, true]]:
 		var button: Button = UiStyle.button(each[0], each[1])
 		button.add_theme_font_size_override("font_size", 25 if each[2] else 21)
 		if each[2]:
@@ -747,10 +754,10 @@ static func speed_text(speed: float) -> String:
 func start_fight(fight_setup: FightSetup) -> void:
 	player = FightPlayer.make(fight_setup, session.content)
 	player.speed = session.speed
+	player.once = run_session != null
 	hero_panel.close()
 	seed_label.text = "Seed %d" % fight_setup.seed_value
 	view.set_mode(ArenaView.Mode.FIGHT)
-	hint_label.text = FIGHT_HINT
 	_placement_box.visible = false
 	_fight_box.visible = true
 	# A run's fight is fought once: no way back to placement.
@@ -912,6 +919,36 @@ func toggle_pause() -> void:
 	_refresh_controls()
 
 
+## The player's command: `hero_id` uses its signature now (Commands), as the
+## fight moves on if it's paused.
+func command(hero_id: String) -> void:
+	if player == null or hero_id.is_empty() or not player.order(hero_id).is_empty():
+		return
+	_show_command()
+
+
+## The command on the heroes' cards, and what it's doing under the fight's
+## name.
+func _show_command() -> void:
+	hero_bar.show_commands(player, names)
+	hint_label.text = "%s\n%s" % [command_text(player, names), FIGHT_HINT]
+
+
+## How the player's command stands, in a line.
+static func command_text(fight: FightPlayer, fight_names: FightNames) -> String:
+	var sim: CombatSim = fight.sim
+	if sim.command_spent:
+		return "%s answered your command." % fight_names.name_of(sim.commanded.id)
+	var called: String = HeroBar.called_now(fight)
+	if not called.is_empty():
+		return "%s is ready. Press Play." % fight_names.name_of(called) if fight.paused else ""
+	if sim.commanded != null and sim.commanded.alive:
+		return "%s is waiting for a target in reach. You can still call someone else." % fight_names.name_of(sim.commanded.id)
+	if fight.once and fight.setup.heroes.all(func(hero: UnitSetup) -> bool: return fight.order_problem(hero.id) == "you've seen this part"):
+		return "You've seen this part. You can call someone once it's past."
+	return "Once a fight, call on a hero: they use their signature right now, free and %d%% stronger." % (fight.content.tuning.command_power_bp / 100)
+
+
 func set_speed(speed: float) -> void:
 	session.speed = speed
 	banners.speed = speed
@@ -942,10 +979,12 @@ func rematch() -> void:
 	start_fight(current_setup())
 
 
-func restart() -> void:
+## From its start: `again` to watch the same fight, or (outside a run) to try
+## another command.
+func restart(again: bool = false) -> void:
 	if player == null:
 		return
-	player.restart()
+	player.restart(again)
 	_begin()
 
 
@@ -985,6 +1024,7 @@ func _on_frame() -> void:
 		hero_popup.close()
 		hero_panel.close()
 	_show_live()
+	_show_command()
 	clock_label.text = "%.1fs" % player.fight_seconds()
 	_controls_box.visible = not player.finished()
 	result_box.visible = player.finished()
@@ -1003,6 +1043,8 @@ func _show_result() -> void:
 	_result_shown = true
 	outcome_label.text = outcome_text(player.sim.outcome, player.fight_seconds())
 	outcome_label.add_theme_color_override("font_color", UiStyle.BAD if player.sim.outcome == FightResult.Outcome.DEFEAT else UiStyle.CLAY_300)
+	result_story.text = "\n".join(FightStory.of_loss(player.sim, names.names))
+	result_story.visible = not result_story.text.is_empty()
 	result_details.text = result_text(player.sim, names)
 	_fill_result_heroes()
 	session.remember_deeds(player.sim)
@@ -1075,6 +1117,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			set_speed(FightPlayer.SPEEDS[(event as InputEventKey).keycode - KEY_1])
 		KEY_S:
 			skip()
+		KEY_Q, KEY_W, KEY_E:
+			command(hero_bar.hero_for((event as InputEventKey).keycode))
 		KEY_T:
 			target_lines.button_pressed = not target_lines.button_pressed
 		KEY_L:

@@ -23,6 +23,9 @@ extends PanelContainer
 signal card_clicked(hero_id: String)
 signal command_given(hero_id: String)
 
+## The heroes' command keys, in the bar's order.
+const KEYS: Array[Key] = [KEY_Q, KEY_W, KEY_E]
+
 ## A hero's command: none here, to give, not theirs to take right now, or
 ## given to them.
 enum Command { NONE, READY, WAITING, USED }
@@ -145,6 +148,38 @@ func _build_card(card: Card) -> void:
 	card.command.focus_mode = Control.FOCUS_NONE
 	card.command.visible = false
 	column.add_child(card.command)
+
+
+## The hero whose key `keycode` is ("" for none).
+func hero_for(keycode: Key) -> String:
+	var index: int = KEYS.find(keycode)
+	return cards.keys()[index] if index >= 0 and index < cards.size() else ""
+
+
+## The hero called while the fight stands still, to be read as it moves on
+## ("": none).
+static func called_now(player: FightPlayer) -> String:
+	var called: Commands.Order = player.setup.orders.back() if not player.setup.orders.is_empty() else null
+	return called.hero if called != null and called.tick == player.sim.tick + 1 else ""
+
+
+## Every hero's command as `player`'s fight has it (Commands).
+func show_commands(player: FightPlayer, names: FightNames) -> void:
+	var sim: CombatSim = player.sim
+	var called: String = called_now(player)
+	for i: int in cards.size():
+		var id: String = cards.keys()[i]
+		var unit: UnitState = sim.unit_by_id(id)
+		if unit == null or unit.signature == null or not unit.alive:
+			show_command(id, Command.NONE)
+			continue
+		var state: Command = Command.READY if player.order_problem(id).is_empty() else Command.WAITING
+		if sim.command_spent:
+			state = Command.USED if sim.commanded == unit else Command.NONE
+		elif id == called or (called.is_empty() and unit.signature.ordered):
+			state = Command.WAITING
+		var key: String = OS.get_keycode_string(KEYS[i]) + "   " if i < KEYS.size() and state in [Command.READY, Command.WAITING] else ""
+		show_command(id, state, key + unit.signature.def.name, "%s uses it right now, free. Once a fight." % names.name_of(id))
 
 
 ## Shows `hero_id`'s command as it stands: `move` is their big move's name,

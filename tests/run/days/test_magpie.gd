@@ -37,7 +37,7 @@ func test_two_charms_at_rank_ii() -> void:
 	assert_eq(state.wares, Offers.magpie(_run, state), "the same state, the same stall")
 	var first: String = state.wares[0]
 	assert_eq(flow.buy(0), "")
-	assert_eq([state.shards, state.item_ranks[first]], [88, 2], "12 shards, and it comes at rank II")
+	assert_eq([state.shards, state.item_ranks[first]], [92, 2], "8 shards, and it comes at rank II")
 	state.wares[1] = first
 	assert_eq(flow.buy(1), "")
 	assert_eq(state.item_ranks[first], 3, "a copy of one you own: rank III")

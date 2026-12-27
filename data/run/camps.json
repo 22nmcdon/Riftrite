@@ -216,7 +216,7 @@
     {
       "id": "hastened",
       "name": "Hastened",
-      "text": "Tomorrow's enemies attack faster.",
+      "text": "Enemies attack faster.",
       "mod": {
         "passives": [
           {
@@ -236,7 +236,7 @@
     {
       "id": "hardened",
       "name": "Hardened",
-      "text": "Tomorrow's enemies are harder to hurt.",
+      "text": "Enemies are harder to hurt.",
       "mod": {
         "stats_bp": {
           "def": 12000
@@ -246,7 +246,7 @@
     {
       "id": "rift_charged",
       "name": "Rift-Charged",
-      "text": "Tomorrow's enemies start with their signature half charged.",
+      "text": "Enemies start with their signature half charged.",
       "mod": {
         "mana": {
           "start_bp": 5000
@@ -256,7 +256,7 @@
     {
       "id": "bloodthirst",
       "name": "Bloodthirst",
-      "text": "Tomorrow's enemies heal by part of the damage they deal.",
+      "text": "Enemies heal by part of the damage they deal.",
       "mod": {
         "passives": [
           {
@@ -276,7 +276,7 @@
     {
       "id": "thornskin",
       "name": "Thornskin",
-      "text": "Tomorrow's enemies send part of each hit back at whoever struck them.",
+      "text": "Enemies send part of each hit back at whoever struck them.",
       "mod": {
         "passives": [
           {
@@ -299,7 +299,7 @@
     {
       "id": "nightfall",
       "name": "Nightfall",
-      "text": "Tomorrow's enemies start hidden, so nothing can pick them for the first moments.",
+      "text": "Enemies start hidden, so nothing can pick them for the first moments.",
       "mod": {
         "passives": [
           {
@@ -323,7 +323,7 @@
     {
       "id": "blood_frenzy",
       "name": "Blood Frenzy",
-      "text": "Each of tomorrow's enemies that falls makes the rest stronger.",
+      "text": "Each enemy that falls makes the rest stronger.",
       "mod": {
         "passives": [
           {
@@ -347,7 +347,7 @@
     {
       "id": "blight",
       "name": "Blight",
-      "text": "Your heroes take less healing tomorrow.",
+      "text": "Your heroes take less healing.",
       "hero_mod": {
         "passives": [
           {
@@ -367,13 +367,13 @@
     {
       "id": "early_collapse",
       "name": "Early Collapse",
-      "text": "Tomorrow the rift starts closing in early.",
+      "text": "The rift starts closing in early.",
       "collapse_from_ms": 30000
     },
     {
       "id": "reinforcements",
       "name": "Reinforcements",
-      "text": "Tomorrow, two more of the enemies' kind join the fight from the edge.",
+      "text": "Two more of the enemies' kind join the fight from the edge.",
       "reinforcements": {
         "at_ms": 15000,
         "count": 2

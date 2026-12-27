@@ -27,6 +27,16 @@ var slots: int = 3
 var pick_shards: int = 3
 ## The chance (percent) that a pick has a wild card: one card for any hero.
 var wild_card_pct: int = 0
+## The chance (percent) that a hero's card in the pick comes from its path's
+## own cards (Offers._favored).
+var path_card_pct: int = 0
+## How many relics the run's start offers, one to take (0: none; the first
+## act's).
+var start_relics: int = 0
+## Each day's fights' enemies' HP and ATK, times this (basis points; empty:
+## as the encounters have them). One fight can come on several days, and the
+## heroes grow between them.
+var day_strength_bp: Array[int] = []
 ## Shards to treat one wound, and a shop's first reroll (each after it costs
 ## 1 more); the boss shop's first reroll.
 var wound_price: int = 4
@@ -82,6 +92,9 @@ var rift_learns: bool = false
 ## The encounter tiers a difficulty tier makes the rift learn for besides
 ## (TierDef; F-6).
 var learns_for: Array[String] = []
+## The days whose fights carry a rift modifier (a difficulty tier's;
+## Offers.tier_modifiers), one for each time it's listed. Never in an act's own file.
+var rift_days: Array[int] = []
 var item_prices: Dictionary[String, int] = {}
 var item_ranks: Dictionary[String, Array] = {}
 ## Endless after the act's boss (phase 8 part 1), or null if the act has none.
@@ -160,6 +173,8 @@ func on_tiers(tiers: Array[TierDef]) -> ActDef:
 		if int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
 			def.set(property["name"], get(property["name"]))
 	def.learns_for = learns_for.duplicate()
+	def.rift_days = rift_days.duplicate()
+	def.day_strength_bp = day_strength_bp.duplicate()
 	for tier: TierDef in tiers:
 		tier.change(def)
 	return def
@@ -184,6 +199,10 @@ static func read(reader: DataReader) -> ActDef:
 	def.slots = reader.req_int("slots", 0, 6)
 	def.pick_shards = reader.req_int("pick_shards", 0)
 	def.wild_card_pct = reader.req_int("wild_card_pct", 0, 100)
+	def.path_card_pct = reader.opt_int("path_card_pct", 0, 0, 100)
+	def.start_relics = reader.opt_int("start_relics", 0, 0, 3)
+	if reader.has("day_strength_bp"):
+		def.day_strength_bp = reader.req_int_array("day_strength_bp")
 	var prices: DataReader = reader.req_object("prices")
 	if prices != null:
 		def.wound_price = prices.req_int("wound", 0)

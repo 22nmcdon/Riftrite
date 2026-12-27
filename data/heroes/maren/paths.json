@@ -154,7 +154,7 @@
       "text": "Damage dealt from beyond 4 hexes (her reach without Steady)",
       "counts": "damage",
       "beyond_hexes": 4,
-      "threshold": 900
+      "threshold": 496
     },
     "apexes": [
       {
@@ -483,7 +483,7 @@
     "deed": {
       "text": "Time enemies spend rooted by her",
       "counts": "rooted_ms",
-      "threshold": 8000
+      "threshold": 4400
     },
     "apexes": [
       {
@@ -880,7 +880,7 @@
       "from_ability": [
         "longshot"
       ],
-      "threshold": 7
+      "threshold": 4
     },
     "apexes": [
       {

@@ -149,6 +149,7 @@ func start_run(vows: Dictionary[String, String], run_seed: int, testing: bool = 
 	if run_session == null:
 		toast(errors[0] if not errors.is_empty() else "The run couldn't start")
 		return
+	run_session.flow.offer_start_relics()
 	_open_session()
 	run_session.save()
 	show_day()

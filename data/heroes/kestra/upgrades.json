@@ -3,40 +3,40 @@
     "id": "hard_muscle",
     "name": "Hard Muscle",
     "hero": "kestra",
-    "text": "Her ATK rises by a tenth of what it is when you take this, for good (and Grit's with it). Can be taken again.",
+    "text": "Her ATK rises by a fifth of what it is when you take this, for good (and Grit's with it). Can be taken again.",
     "stacks": {
       "stat": "atk",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "quick_spear",
     "name": "Quick Spear",
     "hero": "kestra",
-    "text": "She attacks faster by a tenth of her attack speed when you take this, for good. Can be taken again.",
+    "text": "She attacks faster by a fifth of her attack speed when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "atsp",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "hide_armor",
     "name": "Hide Armor",
     "hero": "kestra",
-    "text": "Her max HP rises by a tenth of what it is when you take this, for good (and Grit's with it). Can be taken again.",
+    "text": "Her max HP rises by a fifth of what it is when you take this, for good (and Grit's with it). Can be taken again.",
     "stacks": {
       "stat": "hp",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "hunters_eye",
     "name": "Hunter's Eye",
     "hero": "kestra",
-    "text": "Her crit chance rises by a quarter of what it is when you take this, for good. Can be taken again.",
+    "text": "Her crit chance rises by two fifths of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "crit",
-      "pct": 25
+      "pct": 40
     }
   },
   {

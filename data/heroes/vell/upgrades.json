@@ -3,30 +3,30 @@
     "id": "bright_soul",
     "name": "Bright Soul",
     "hero": "vell",
-    "text": "Her MGK rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "Her MGK rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "mgk",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "pilgrims_cloak",
     "name": "Pilgrim's Cloak",
     "hero": "vell",
-    "text": "Her max HP rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "Her max HP rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "hp",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "quick_glow",
     "name": "Quick Glow",
     "hero": "vell",
-    "text": "She attacks faster by a tenth of her attack speed when you take this, for good. Can be taken again.",
+    "text": "She attacks faster by a fifth of her attack speed when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "atsp",
-      "pct": 10
+      "pct": 20
     }
   },
   {

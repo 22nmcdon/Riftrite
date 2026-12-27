@@ -6,6 +6,7 @@ Passives' triggers and chains, keywords, deeds, tactics, gambits, copies, habits
 
 | File | What it is |
 | --- | --- |
+| `test_commands.gd` | The player's command: free, at once, through a Stun, waiting for a target, replayed exactly, and answered by every path. |
 | `test_copies.gd` | Copying a signature: the first copyable hero signature becomes the copier's, cast on its own bar with the sides turned; what can't be copied; Greedy, Twinned, and the Queen's court. |
 | `test_deeds.gd` | Counting deeds, in tiny fights: each kind counts what it says, each filter keeps out what it should, and counting never changes the fight. |
 | `test_gambits.gd` | Gambits: where a gambit lets a hero start, arriving late, swapping places, and the fight-start and arrival passives, with the gambits as the data has them. |

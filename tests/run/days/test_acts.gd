@@ -141,11 +141,14 @@ func test_what_carries_into_the_next_act() -> void:
 	state.relics.append(_run.relic_ids[0])
 	_finish_act(flow)
 	assert_eq(state.act, 2)
-	assert_eq(state.losses, 1, "losses carry (Decision 11)")
+	assert_eq(state.losses, 0, "beating the boss gives one loss back")
 	assert_eq(state.hero("maren").weakened, 0, "The Old Well's cut lasts the act")
 	assert_eq(state.relics.has(_run.relic_ids[0]), true)
 	assert_eq(state.magpie_visits, 0)
-	# One more loss, in Act 2, ends the run.
+	# Two losses in Act 2 end the run.
+	assert_eq(flow.choose_fight(0), "")
+	flow.record(Bot.formation(), _result(FightResult.Outcome.DEFEAT))
+	assert_eq([state.losses, state.phase], [1, RunState.Phase.ROUTE])
 	assert_eq(flow.choose_fight(0), "")
 	flow.record(Bot.formation(), _result(FightResult.Outcome.DEFEAT))
 	assert_eq([state.phase, state.outcome], [RunState.Phase.ENDED, RunState.Outcome.LOST], "any two losses end the run")
@@ -233,14 +236,12 @@ func test_the_real_endless_follows_act_3() -> void:
 	assert_eq(real.floor_pool(flow.state, "boss"), ["the_heart_of_the_rift"] as Array[String], "the Heart every 10th floor")
 
 
-## Seed 63 is one the simple bot wins through all three stand-in acts (of
-## seeds 1-80: 63 and 71 since the tuning phase's T-6 raised days 4-6 and
-## Old Mother Ash; 12, 49, 53, and 71 after day 2 was resized, easy-start.md
-## ES-2; 13 after ES-1, 38 before); if Act 1's fights or tuning change, find
-## another.
+## Seed 8 is one the simple bot wins through all three stand-in acts (26 of
+## seeds 1-80 are, since the fun pass); if Act 1's fights or tuning change,
+## find another.
 func test_a_bot_plays_through_the_acts() -> void:
 	var errors: Array[String] = []
-	var flow: RunFlow = Bot.play(_run, 63, errors)
+	var flow: RunFlow = Bot.play(_run, 8, errors)
 	assert_eq(errors, [] as Array[String])
 	assert_eq([flow.state.act, flow.state.phase, flow.state.outcome], [3, RunState.Phase.ENDED, RunState.Outcome.WON], "won Act 3, and ended at the endless choice")
 	assert_true(flow.state.fought.any(func(fought: RunState.Fought) -> bool: return fought.act == 2))

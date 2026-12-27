@@ -35,6 +35,8 @@ const LEARN: int = 20
 ## The item a transmuted item turns into (phase 8 part 6, Grand
 ## Transmutation).
 const TRANSMUTE: int = 21
+## The rift modifiers a difficulty tier puts on an act's days (TierDef).
+const TIER_RIFT: int = 22
 
 const MIX: int = 0x2545F4914F6CDD1D
 

@@ -11,6 +11,10 @@ extends RefCounted
 ##   - Seeking to a tick (and restarting, which is seeking to 0) builds a
 ##     fresh sim and runs it there: the sim is deterministic, so that's the
 ##     same fight at that moment.
+##   - The player's command (Commands): order() adds it to the setup's orders,
+##     so a seek or a restart plays the same fight, command and all. A fight
+##     that counts (once) can't be ordered in where it's been watched already:
+##     seeing what comes and going back isn't timing.
 ##   - Smooth motion: a unit is drawn between where it stood before the last
 ##     step and where it stands now, by how far real time is into the next
 ##     tick (drawn_position).
@@ -22,6 +26,10 @@ var content: ContentDb
 var sim: CombatSim
 var speed: float = 1.0
 var paused: bool = false
+## A run's fight: a restart shows it again, it doesn't try it again.
+var once: bool = false
+## The farthest tick watched.
+var _seen: int = 0
 ## How far real time is into the next tick (0 to 1).
 var _carry: float = 0.0
 ## Log entries already handed out.
@@ -64,14 +72,35 @@ func skip_to_end() -> Array[LogEntry]:
 	return take_new()
 
 
-## The same fight from the start: a fresh sim, nothing handed out yet.
-func restart() -> void:
+## Why `hero_id` can't be commanded now ("": it can).
+func order_problem(hero_id: String) -> String:
+	if once and sim.tick < _seen:
+		return "you've seen this part"
+	return Commands.problem(sim, hero_id)
+
+
+## Commands `hero_id` from the next tick on. Returns why not ("": done).
+func order(hero_id: String) -> String:
+	var problem: String = order_problem(hero_id)
+	if problem.is_empty():
+		setup.orders.append(Commands.Order.make(sim.tick + 1, hero_id))
+	return problem
+
+
+## The same fight from the start: a fresh sim, nothing handed out yet. A fight
+## that doesn't count starts without its command, to try another, unless it's
+## being watched `again`.
+func restart(again: bool = false) -> void:
+	_note_seen()
+	if not once and not again:
+		setup.orders.clear()
 	seek(0)
 
 
 ## The same fight at `tick` (or its end, if it ends sooner): a fresh sim run
 ## there. Entries up to it count as handed out; read them from the sim's log.
 func seek(tick: int) -> void:
+	_note_seen()
 	sim = CombatSim.new(setup, content)
 	while sim.tick < tick and not sim.finished:
 		sim.step()
@@ -112,6 +141,10 @@ func drawn_time() -> float:
 ## Seconds of fight so far.
 func fight_seconds() -> float:
 	return float(sim.tick) / FixedMath.TICKS_PER_SECOND
+
+
+func _note_seen() -> void:
+	_seen = maxi(_seen, sim.tick)
 
 
 func _step() -> void:

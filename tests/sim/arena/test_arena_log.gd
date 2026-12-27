@@ -210,6 +210,7 @@ const NAMES: Dictionary = {
 	LogEntry.Kind.AREA_WARNING: ["unit", "ability"], LogEntry.Kind.AREA_LANDED: ["unit", "ability"],
 	LogEntry.Kind.SUMMON: ["unit", "ability", "target"],
 	LogEntry.Kind.TACTIC: ["unit", "ability", "note"],
+	LogEntry.Kind.ORDER: ["unit", "ability", "target"],
 	LogEntry.Kind.ZONE: ["unit", "ability"], LogEntry.Kind.SNARE: ["unit", "ability", "note"],
 	LogEntry.Kind.WALL: ["unit", "ability"], LogEntry.Kind.GUARD: ["unit", "ability", "target"], LogEntry.Kind.SHARED: ["unit", "ability", "target"], LogEntry.Kind.WALL_HIT: ["unit", "ability"], LogEntry.Kind.MAX_HP_UP: ["unit", "ability", "target"],
 	LogEntry.Kind.WATER: ["unit", "ability"],

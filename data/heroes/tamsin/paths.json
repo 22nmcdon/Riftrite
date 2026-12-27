@@ -150,7 +150,7 @@
       "statuses": [
         "hidden"
       ],
-      "threshold": 3
+      "threshold": 2
     },
     "apexes": [
       {
@@ -593,7 +593,7 @@
       "from_ability": [
         "scent"
       ],
-      "threshold": 35000
+      "threshold": 19200
     },
     "apexes": [
       {
@@ -1068,7 +1068,7 @@
       "from_ability": [
         "choke"
       ],
-      "threshold": 1000
+      "threshold": 600
     },
     "apexes": [
       {

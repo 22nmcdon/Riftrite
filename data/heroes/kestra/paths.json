@@ -236,7 +236,7 @@
         "bite"
       ],
       "by_stacks": true,
-      "threshold": 88
+      "threshold": 49
     },
     "apexes": [
       {
@@ -903,7 +903,7 @@
         "spear_jab"
       ],
       "by_stacks": true,
-      "threshold": 40
+      "threshold": 22
     },
     "apexes": [
       {
@@ -1545,7 +1545,7 @@
       "from_part": [
         "pack_call"
       ],
-      "threshold": 16
+      "threshold": 9
     },
     "apexes": [
       {

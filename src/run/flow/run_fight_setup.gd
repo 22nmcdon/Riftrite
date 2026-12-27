@@ -50,6 +50,9 @@ static func fight_setup(flow: RunFlow, formation: Dictionary[String, Vector2i], 
 		for other: RunState.Hero in flow.state.heroes:
 			if other != hero and formation.has(other.id) and formation[other.id] == formation[hero.id]:
 				shared_mods[other.id] = gambit
+	# The hero placed farthest forward holds the line (Vanguard).
+	var vanguard: String = Vanguard.holder(content, formation)
+	var vanguard_mod: KitMod = Vanguard.mod(content, content.encounters[encounter_id].act)
 	for hero: RunState.Hero in flow.state.heroes:
 		if not formation.has(hero.id):
 			continue
@@ -65,6 +68,8 @@ static func fight_setup(flow: RunFlow, formation: Dictionary[String, Vector2i], 
 		mods.append_array(flow.run.relic_mods(flow.state, flow.run.hero_kit(hero)))
 		if shared_mods.has(hero.id):
 			mods.append(shared_mods[hero.id])
+		if hero.id == vanguard and vanguard_mod != null:
+			mods.append(vanguard_mod)
 		if not hunting and flow.state.fortify:
 			mods.append(flow.run.camps.fortify_mod)
 		if not hunting:
@@ -116,7 +121,7 @@ static func fight_setup(flow: RunFlow, formation: Dictionary[String, Vector2i], 
 			var chosen: int = flow.state.hero(hero.id).gambit_at if flow.state.hero(hero.id) != null else 0
 			if chosen > 0 and hero.def.swap_choice:
 				hero.swap_at = chosen * FixedMath.TICKS_PER_SECOND
-		if not hunting and (not flow.state.rift_depth.is_empty() or not flow.state.endless_mods.is_empty()):
+		if not hunting and not _rift_modifiers(flow).is_empty():
 			_rift_rules(flow, setup, encounter_id)
 		if not hunting:
 			flow._endless_rules(setup)
@@ -208,6 +213,9 @@ static func _modify_enemies(flow: RunFlow, setup: FightSetup, hunting: bool, err
 		for modifier: CampsDef.Modifier in _rift_modifiers(flow):
 			if modifier.mod != null:
 				mods.append(modifier.mod)
+		var strength: KitMod = _day_mod(flow)
+		if strength != null:
+			mods.append(strength)
 		var growth: KitMod = flow._floor_growth_mod()
 		if growth != null:
 			mods.append(growth)
@@ -224,6 +232,17 @@ static func _modify_enemies(flow: RunFlow, setup: FightSetup, hunting: bool, err
 		errors.append("an enemy upgrade leaves a kit unsound: %s" % problem)
 
 
+## The act's strength for today's enemies (ActDef.day_strength_bp), or null.
+static func _day_mod(flow: RunFlow) -> KitMod:
+	var strengths: Array[int] = flow.act.day_strength_bp
+	if flow.state.day < 1 or flow.state.day > strengths.size() or strengths[flow.state.day - 1] == FixedMath.BP_ONE:
+		return null
+	var mod: KitMod = KitMod.make()
+	mod.stats_bp[UnitStats.Stat.HP] = strengths[flow.state.day - 1]
+	mod.stats_bp[UnitStats.Stat.ATK] = strengths[flow.state.day - 1]
+	return mod
+
+
 ## The Old Well's cut (phase 5c step 8c): max HP times the weaken result's
 ## bp, once for each drink this act.
 static func _weaken_mod(flow: RunFlow) -> KitMod:
@@ -232,10 +251,11 @@ static func _weaken_mod(flow: RunFlow) -> KitMod:
 	return mod
 
 
-## The rift modifiers on the next day fight (phase 5c step 8b).
+## The rift modifiers on the next day fight (phase 5c step 8b): endless's,
+## the Rift Tear's, and the difficulty's (TierDef.rift_days).
 static func _rift_modifiers(flow: RunFlow) -> Array[CampsDef.Modifier]:
 	var found: Array[CampsDef.Modifier] = []
-	for id: String in flow.state.endless_mods + flow.state.rift_mods:
+	for id: String in flow.state.endless_mods + flow.state.rift_mods + Offers.tier_modifiers(flow.run, flow.state, flow.state.day):
 		if flow.run.camps.modifiers.has(id) and not found.has(flow.run.camps.modifiers[id]):
 			found.append(flow.run.camps.modifiers[id])
 	return found

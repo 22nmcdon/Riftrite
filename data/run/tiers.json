@@ -5,28 +5,39 @@
   },
   {
     "name": "Twisted",
-    "text": "Specialized enemies come from the first act's third day on, and more of them.",
+    "text": "Enemies are a little stronger, and specialized ones come from the first act's third day on. Days 4 and 6 of every act carry a rift modifier.",
+    "strength_bp": 10300,
     "specialized_from_day": 3,
-    "specialized_share_pct": 50
+    "specialized_share_pct": 50,
+    "rift_days": [4, 6]
   },
   {
     "name": "Hardened",
-    "text": "Every elite carries two upgrades, from the first act on.",
-    "elite_upgrades_add": 2
+    "text": "Stronger again. Every elite carries two upgrades, and elite days carry a rift modifier.",
+    "strength_bp": 10300,
+    "elite_upgrades_add": 2,
+    "rift_days": [3, 5]
   },
   {
     "name": "Long Oaths",
-    "text": "Deeds take a tenth longer to fill, so heroes transform later.",
-    "deed_bp": 11000
+    "text": "Stronger again. Deeds take a quarter longer to fill, day 2 carries a rift modifier, and beating a boss gives no loss back.",
+    "strength_bp": 10300,
+    "deed_bp": 12500,
+    "losses_stay": true,
+    "rift_days": [2]
   },
   {
     "name": "It Learns",
-    "text": "In every act, the enemies beside each elite and boss answer what your team leans on.",
-    "learns": ["elite", "boss"]
+    "text": "Stronger again. In every act, the enemies beside each elite and boss answer what your team leans on, and the boss's day carries two rift modifiers.",
+    "strength_bp": 10300,
+    "learns": ["elite", "boss"],
+    "rift_days": [7, 7]
   },
   {
     "name": "Veiled",
-    "text": "What's specialized, upgraded, or learned stays hidden until the fight starts.",
-    "veiled": true
+    "text": "Stronger again. What's specialized, upgraded, or learned stays hidden until the fight starts. Every day carries a rift modifier, and days 3 to 6 carry two.",
+    "strength_bp": 10300,
+    "veiled": true,
+    "rift_days": [1, 3, 4, 5, 6]
   }
 ]

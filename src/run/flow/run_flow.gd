@@ -96,6 +96,14 @@ static func start(run_content: RunContent, run_seed: int, vows: Dictionary[Strin
 	return flow
 
 
+## Offers what the run may build around (Offers.start_relics), before its
+## first fight: one relic to take, or none. The game and the bots call it as
+## a run starts; once a fight is chosen it's gone.
+func offer_start_relics() -> void:
+	if state.act == 1 and state.day == 1 and state.phase == RunState.Phase.ROUTE and act.start_relics > 0:
+		state.relic_choice = Offers.start_relics(run, state, act.start_relics)
+
+
 ## A flow over a state already made (a loaded save).
 static func resume(run_content: RunContent, run_state: RunState) -> RunFlow:
 	var flow := RunFlow.new()
@@ -364,11 +372,14 @@ func can_go_deeper() -> bool:
 ## Starts the next act at its day 1 route: its fights drawn, and what lasts
 ## an act (each day's node and Scout, the Magpie's visits, The Old Well's
 ## cut) begun afresh. Everything else carries on, the run's losses too
-## (Decision 11).
+## (Decision 11), but for one: beating an act's boss gives a loss back
+## (until a difficulty says otherwise).
 func _next_act() -> void:
 	var next: ActDef = run.next_act(state)
 	state.act = next.act
 	state.day = 1
+	if run.boss_forgives(state):
+		state.losses = maxi(state.losses - 1, 0)
 	state.transmuted_act = 0
 	state.attempt = 0
 	state.options = ActDraw.draw(run, state.seed_value, next)
@@ -608,6 +619,8 @@ func choose_fight(index: int) -> String:
 	var options: Array[String] = state.today()
 	if index < 0 or index >= options.size():
 		return "there's no fight %d today" % index
+	# The start's relic choice doesn't wait past the first fight.
+	state.relic_choice.clear()
 	state.chosen = options[index]
 	state.phase = RunState.Phase.LOADOUT
 	return ""
@@ -642,12 +655,14 @@ func fight_seed() -> int:
 	return RunRandom.stream(state.seed_value, [what, state.act, state.day, state.attempt]).range_int(1 << 30) + 1
 
 
-## Fights the waiting fight from `formation` and records it. Returns the
+## Fights the waiting fight from `formation`, with the player's `orders`
+## (Commands), and records it. Returns the
 ## result, or null with the reasons in `errors`.
-func fight(formation: Dictionary[String, Vector2i], errors: Array[String], snares: Dictionary[String, Array] = {}) -> FightResult:
+func fight(formation: Dictionary[String, Vector2i], errors: Array[String], snares: Dictionary[String, Array] = {}, orders: Array[Commands.Order] = []) -> FightResult:
 	var setup: FightSetup = fight_setup(formation, errors, snares)
 	if setup == null:
 		return null
+	setup.orders.assign(orders)
 	var result: FightResult = CombatSim.run(setup, run.content)
 	last_setup = setup
 	last_result = result

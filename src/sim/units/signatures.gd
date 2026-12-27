@@ -26,6 +26,7 @@ extends RefCounted
 ##   - ally_fires (once): an ally's fire of the named ability (read from the
 ##     log with the events, ally_fired) queues a fire at that fire's target,
 ##     wherever it stands (the FIRE entry notes "with <ally>").
+## The player's command (Commands) fires it besides, free, once a fight.
 ## A sigil adds (phase 5, AbilityDef):
 ##   - extra triggers (also): hp_below (once) and ally_falls queue fires like
 ##     their own kinds, free of mana, whatever the main trigger; the FIRE
@@ -56,6 +57,8 @@ static func act(sim: CombatSim, unit: UnitState) -> bool:
 		var again: UnitState = pick_target(sim, unit)
 		if again != null:
 			_fire(sim, unit, again, "again: it killed", true)
+	if signature.ordered and not signature.casting():
+		Commands.fire(sim, unit)
 	var stunned: bool = not unit.statuses.is_empty() and Statuses.has_kind(unit, StatusDef.Kind.STUN)
 	if signature.casting():
 		if stunned:
@@ -222,6 +225,11 @@ static func _queue_once(signature: AbilityState) -> void:
 	if not signature.fired:
 		signature.fired = true
 		signature.pending += 1
+
+
+## A fire from outside its triggers (Commands): _fire's rules.
+static func fire_at(sim: CombatSim, unit: UnitState, target: UnitState, note: String) -> bool:
+	return _fire(sim, unit, target, note)
 
 
 ## Fires the signature at `target`. False if it couldn't (a leap with no room

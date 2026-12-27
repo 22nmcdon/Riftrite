@@ -103,7 +103,7 @@
       "from_ability": [
         "reflection"
       ],
-      "threshold": 5
+      "threshold": 3
     },
     "apexes": [
       {
@@ -447,7 +447,7 @@
       "from_ability": [
         "shroud"
       ],
-      "threshold": 8
+      "threshold": 5
     },
     "apexes": [
       {
@@ -824,7 +824,7 @@
       "from_part": [
         "strings"
       ],
-      "threshold": 80
+      "threshold": 44
     },
     "apexes": [
       {

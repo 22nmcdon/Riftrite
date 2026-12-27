@@ -8,4 +8,5 @@ How paths and teams are judged: path types with floor and ceiling targets (`buil
 | --- | --- |
 | `build-map.md` | The build map |
 | `build-tuning.md` | Build tuning |
+| `fun-pass.md` | The fun pass: what a run felt like, what changed, and what it did |
 | `test-teams.md` | Test teams |

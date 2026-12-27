@@ -166,7 +166,7 @@
         "kindle"
       ],
       "off_target": true,
-      "threshold": 20
+      "threshold": 11
     },
     "apexes": [
       {
@@ -524,7 +524,7 @@
     "deed": {
       "text": "Shield she gives",
       "counts": "shield",
-      "threshold": 120
+      "threshold": 66
     },
     "apexes": [
       {
@@ -804,7 +804,7 @@
       "from_ability": [
         "mend"
       ],
-      "threshold": 95
+      "threshold": 53
     },
     "apexes": [
       {

@@ -62,7 +62,8 @@ func test_the_session_keeps_each_heros_path_and_stage() -> void:
 	var fight: FightSetup = session.setup("the_pack", PracticeSession.DEFAULT_FORMATION)
 	assert_eq([fight.heroes[0].path, fight.heroes[0].stage, fight.heroes[1].path, fight.heroes[1].stage, fight.heroes[2].path],
 		[_content.paths["ironbrand"], PathDef.Stage.TRANSFORMED, _content.paths["deadeye"], PathDef.Stage.VOWED, null])
-	assert_eq(fight.heroes[0].def, _content.paths["ironbrand"].transformed_kit)
+	assert_eq(fight.heroes[1].def, _content.paths["deadeye"].vowed_kit)
+	assert_eq(fight.heroes[0].def.stats.get_stat(UnitStats.Stat.HP), _content.paths["ironbrand"].transformed_kit.stats.get_stat(UnitStats.Stat.HP) + _content.tuning.vanguard_for_act(1).x, "he stands in front, so he's the vanguard")
 	session.set_path("brannoc", "", PathDef.Stage.BASE)
 	assert_eq(session.vows, {"maren": "deadeye"} as Dictionary[String, String])
 	assert_eq(session.transformed, [] as Array[String])
@@ -132,6 +133,7 @@ func test_the_panel_opens_on_the_path_tab_and_chooses_paths() -> void:
 		assert_string_contains(text, "no fight yet")
 	await _press_card(screen, "Deadeye", "Vow")
 	assert_eq(screen.session.vows, {"maren": "deadeye"} as Dictionary[String, String])
+	assert_true(screen.view.token("brannoc").path_label.ends_with("Vanguard"), "whoever's farthest forward is named the vanguard")
 	assert_eq([screen.view.token("maren").path_label, screen.view.token("maren").art_key], ["Deadeye (vow)", "heroes/maren/base"], "a vowed hero keeps her base figure")
 	text = U.text_of(panel)
 	assert_string_contains(text, HeroPanel.VOWED_TEXT)

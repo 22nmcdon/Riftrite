@@ -21,6 +21,9 @@ var seed_value: int = 1
 var act: int = 1
 ## The kits summon effects may use (looked up by id; each id once).
 var summon_kits: Array[UnitDef] = []
+## The player's commands (Commands), in the order they were given: an input
+## to the fight, like a placement. FightPlayer adds them as it plays.
+var orders: Array[Commands.Order] = []
 ## The heroes' relics' effects at the fight's start (phase 5c step 5b), each
 ## with its relic as source and a scale (Reliquary's 20000), in the order
 ## the relics were taken; and how many enemy areas Salt Circle breaks.

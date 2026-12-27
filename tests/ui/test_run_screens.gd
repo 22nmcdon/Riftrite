@@ -50,6 +50,10 @@ func _started() -> Main:
 	(main.screen as RunStartScreen).run_seed = 7
 	assert_true(U.press(main.screen, "Into the rift"))
 	assert_true(main.screen is RunDayScreen)
+	# The run's first choice: one of three relics that suit the team, or none.
+	assert_eq(_flow(main).state.relic_choice.size(), 3)
+	assert_eq(U.text_of(main.screen).count("Choose a relic to carry in"), 1)
+	assert_true(U.press(main.screen, "Take neither"))
 	return main
 
 
@@ -244,6 +248,8 @@ func test_the_shop_and_the_loadout() -> void:
 func test_the_pedlar_transmutes_for_a_transmuter() -> void:
 	var main: Main = _main()
 	main.start_run({"brannoc": "hearthwall", "maren": "deadeye", "ottilie": "transmuter"} as Dictionary[String, String], 7)
+	main.run_session.flow.decline_relic()
+	main.show_day()
 	await wait_frames(1)
 	var flow: RunFlow = _flow(main)
 	flow.state.stash.append("echo")
@@ -437,6 +443,8 @@ func test_what_grew_shows_after_a_fight_and_now_in_the_panel() -> void:
 func test_a_rock_moves_whoever_stands_there() -> void:
 	var main: Main = _main()
 	main.start_run({"brannoc": "hearthwall", "maren": "trapper", "vell": "wardweaver"} as Dictionary[String, String], 7)
+	main.run_session.flow.decline_relic()
+	main.show_day()
 	var flow: RunFlow = _flow(main)
 	flow.state.dig_in = true
 	flow.state.hero("maren").transformed = true
@@ -457,6 +465,8 @@ func test_a_rock_moves_whoever_stands_there() -> void:
 func test_what_a_path_grew() -> void:
 	var main: Main = _main()
 	main.start_run({"hob": "fence", "maren": "deadeye", "vell": "wardweaver"} as Dictionary[String, String], 7)
+	main.run_session.flow.decline_relic()
+	main.show_day()
 	var hob: RunState.Hero = _flow(main).state.hero("hob")
 	hob.transformed = true
 	hob.growth["path:fence"] = 20
@@ -464,6 +474,22 @@ func test_what_a_path_grew() -> void:
 	(main.screen as RunDayScreen).refresh()
 	assert_string_contains(U.text_of(main.screen), "%s (Hob): Now: +" % main.run_content().content.paths["fence"].name)
 	await wait_frames(1)
+
+
+## A harder difficulty's rift modifiers on each of the day's fight cards
+## (docs/plans/tuning/fun-pass.md, section 2).
+func test_a_harder_days_modifiers_are_on_its_cards() -> void:
+	var main: Main = _started()
+	var flow: RunFlow = _flow(main)
+	var day: RunDayScreen = main.screen
+	flow.state.tier = 5
+	flow.state.day = 4
+	flow._start_day()
+	day.refresh()
+	var today: Array[String] = Offers.tier_modifiers(flow.run, flow.state, 4)
+	assert_eq(today.size(), 2)
+	for id: String in today:
+		assert_string_contains(U.text_of(day), "Rift modifier: %s." % flow.run.camps.modifiers[id].name)
 
 
 ## A Rift Tear's depths and the Shrine's offerings on screen (phase 5c
@@ -542,6 +568,7 @@ func test_the_testing_option_and_on_to_act_2() -> void:
 	assert_false(box.button_pressed, "off by default")
 	box.button_pressed = true
 	assert_true(U.press(main.screen, "Into the rift"))
+	assert_true(U.press(main.screen, "Take neither"))
 	var flow: RunFlow = _flow(main)
 	assert_true(flow.state.testing, "the start screen's testing option")
 	flow.state.day = flow.act.days.size()
@@ -569,6 +596,7 @@ func test_the_fight_card_names_specializations() -> void:
 	assert_true(U.press(main.screen, "New run"))
 	(main.screen as RunStartScreen).run_seed = 7
 	assert_true(U.press(main.screen, "Into the rift"))
+	assert_true(U.press(main.screen, "Take neither"))
 	var flow: RunFlow = _flow(main)
 	flow.state.act = 2
 	flow.state.day = 4
@@ -593,6 +621,7 @@ func test_the_boss_day_names_the_acts_boss() -> void:
 	assert_true(U.press(main.screen, "New run"))
 	(main.screen as RunStartScreen).run_seed = 7
 	assert_true(U.press(main.screen, "Into the rift"))
+	assert_true(U.press(main.screen, "Take neither"))
 	var flow: RunFlow = _flow(main)
 	flow.state.day = 7
 	flow.state.options[6] = ["the_heart_of_the_rift"]
@@ -609,6 +638,7 @@ func test_the_fight_card_names_what_the_rift_learned() -> void:
 	assert_true(U.press(main.screen, "New run"))
 	(main.screen as RunStartScreen).run_seed = 7
 	assert_true(U.press(main.screen, "Into the rift"))
+	assert_true(U.press(main.screen, "Take neither"))
 	var flow: RunFlow = _flow(main)
 	flow.state.options[0] = ["old_mother_ash"]
 	flow.state.today_specs = [["", "drifting_moth", ""]] as Array[Array]
@@ -629,6 +659,7 @@ func test_the_fight_card_and_enemy_panel_name_upgrades() -> void:
 	assert_true(U.press(main.screen, "New run"))
 	(main.screen as RunStartScreen).run_seed = 7
 	assert_true(U.press(main.screen, "Into the rift"))
+	assert_true(U.press(main.screen, "Take neither"))
 	var flow: RunFlow = _flow(main)
 	flow.state.options[0] = ["witch_coven"]
 	flow.state.today_upgrades = [["frenzied", "warded"]] as Array[Array]

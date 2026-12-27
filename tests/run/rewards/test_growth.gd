@@ -206,7 +206,7 @@ func test_a_taken_upgrade_reaches_the_fight() -> void:
 	var errors: Array[String] = []
 	var setup: FightSetup = flow.fight_setup(Bot.formation(), errors)
 	var kit: UnitDef = _run.content.paths["hearthwall"].vowed_kit
-	assert_eq(setup.heroes[0].def.stats.get_stat(UnitStats.Stat.HP), kit.stats.get_stat(UnitStats.Stat.HP) + 63, "a stacking card's locked amount")
+	assert_eq(setup.heroes[0].def.stats.get_stat(UnitStats.Stat.HP), kit.stats.get_stat(UnitStats.Stat.HP) + 63 + _run.content.tuning.vanguard_for_act(1).x, "a stacking card's locked amount, and the vanguard's")
 	assert_true(setup.heroes[0].def.passives.any(func(part: PartDef) -> bool: return part.id == "opening_stand"), "and a card's passive")
 
 

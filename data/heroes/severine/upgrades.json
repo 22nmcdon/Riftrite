@@ -3,40 +3,40 @@
     "id": "sharp_claws",
     "name": "Sharp Claws",
     "hero": "severine",
-    "text": "Her ATK rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "Her ATK rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "atk",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "quick_talons",
     "name": "Quick Talons",
     "hero": "severine",
-    "text": "She attacks faster by a tenth of her attack speed when you take this, for good. Can be taken again.",
+    "text": "She attacks faster by a fifth of her attack speed when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "atsp",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "thick_blood",
     "name": "Thick Blood",
     "hero": "severine",
-    "text": "Her max HP rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "Her max HP rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "hp",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "hardened_skin",
     "name": "Hardened Skin",
     "hero": "severine",
-    "text": "Her DEF rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "Her DEF rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "def",
-      "pct": 10
+      "pct": 20
     }
   },
   {

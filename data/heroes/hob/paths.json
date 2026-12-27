@@ -169,7 +169,7 @@
       "from_part": [
         "nest_egg"
       ],
-      "threshold": 14
+      "threshold": 8
     },
     "apexes": [
       {
@@ -554,7 +554,7 @@
     "deed": {
       "text": "Shards saved on rerolls",
       "counts": "rerolls_saved",
-      "threshold": 4
+      "threshold": 3
     },
     "apexes": [
       {

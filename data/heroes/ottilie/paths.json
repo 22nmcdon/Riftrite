@@ -173,7 +173,7 @@
         "reaction",
         "reaction_both"
       ],
-      "threshold": 13
+      "threshold": 8
     },
     "apexes": [
       {
@@ -646,7 +646,7 @@
       "from_ability": [
         "gilded_death"
       ],
-      "threshold": 6
+      "threshold": 4
     },
     "apexes": [
       {
@@ -942,7 +942,7 @@
       "from_ability": [
         "tonic"
       ],
-      "threshold": 68
+      "threshold": 38
     },
     "apexes": [
       {

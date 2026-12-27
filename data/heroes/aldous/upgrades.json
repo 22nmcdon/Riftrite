@@ -3,40 +3,40 @@
     "id": "bright_voice",
     "name": "Bright Voice",
     "hero": "aldous",
-    "text": "His MGK rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "His MGK rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "mgk",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "quick_rhythm",
     "name": "Quick Rhythm",
     "hero": "aldous",
-    "text": "He attacks faster by a tenth of his attack speed when you take this, for good. Can be taken again.",
+    "text": "He attacks faster by a fifth of his attack speed when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "atsp",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "travelers_coat",
     "name": "Traveler's Coat",
     "hero": "aldous",
-    "text": "His max HP rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "His max HP rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "hp",
-      "pct": 10
+      "pct": 20
     }
   },
   {
     "id": "padded_vestments",
     "name": "Padded Vestments",
     "hero": "aldous",
-    "text": "His DEF rises by a tenth of what it is when you take this, for good. Can be taken again.",
+    "text": "His DEF rises by a fifth of what it is when you take this, for good. Can be taken again.",
     "stacks": {
       "stat": "def",
-      "pct": 10
+      "pct": 20
     }
   },
   {

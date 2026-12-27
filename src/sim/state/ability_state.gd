@@ -38,6 +38,9 @@ var pending: int = 0
 ## Why the waiting fires were queued, if an extra trigger did (the FIRE
 ## entry's note).
 var pending_note: String = ""
+## The player ordered it (Commands): it fires in the unit's next update that
+## finds a target.
+var ordered: bool = false
 ## Extra triggers (AbilityDef.also): which hp_below ones have fired, and
 ## whether one hasn't yet (so the unit's update looks each tick).
 var also_fired: Array[bool] = []

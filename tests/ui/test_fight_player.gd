@@ -42,6 +42,63 @@ func test_every_speed_replays_the_fight_exactly() -> void:
 		assert_eq("\n".join(lines), recorded, "speed %s" % speed)
 
 
+## The player's command (Commands): part of the fight from then on.
+func test_a_command_stays_in_the_replay() -> void:
+	var player: FightPlayer = _player()
+	player.once = true
+	player.advance(3.0)
+	assert_eq(player.order("maren"), "")
+	player.skip_to_end()
+	assert_true(player.sim.command_spent)
+	assert_ne(player.order("vell"), "", "once a fight")
+	var log_text: String = player.sim.combat_log.to_text()
+	player.restart()
+	player.skip_to_end()
+	assert_eq(player.sim.combat_log.to_text(), log_text, "a run's fight replays with its command")
+
+
+func test_a_runs_fight_isnt_commanded_where_its_been_seen() -> void:
+	var player: FightPlayer = _player()
+	player.once = true
+	player.advance(4.0)
+	player.restart()
+	assert_eq(player.order("maren"), "you've seen this part")
+	player.advance(4.0)
+	assert_eq(player.order("maren"), "", "from where it stood, yes")
+	player = _player()
+	player.advance(4.0)
+	player.order("maren")
+	player.advance(1.0)
+	player.restart(true)
+	assert_eq(player.setup.orders.size(), 1, "watching again keeps it")
+	player.restart()
+	assert_eq([player.setup.orders.size(), player.order("vell")], [0, ""], "Practice tries another")
+
+
+## The buttons and keys on the screen.
+func test_the_command_on_the_screen() -> void:
+	var screen: ArenaScreen = ArenaScreen.make(PracticeSession.make(_content), "the_pack")
+	add_child_autofree(screen)
+	screen.build()
+	screen.start_fight(screen.current_setup())
+	screen._process(3.0)
+	var id: String = screen.hero_bar.hero_for(KEY_W)
+	var button: Button = screen.hero_bar.cards[id].command
+	assert_true(button.visible and not button.disabled, "to give, on each hero's card")
+	assert_string_contains(screen.hint_label.text, "Once a fight")
+	screen.toggle_pause()
+	button.pressed.emit()
+	assert_string_contains(screen.hint_label.text, "Press Play")
+	assert_true(button.disabled)
+	screen.toggle_pause()
+	for i: int in 200:
+		if not screen.player.sim.command_spent:
+			screen._process(0.1)
+	assert_string_contains(screen.hint_label.text, "answered your command")
+	assert_string_contains(button.text, "used")
+	assert_false(screen.hero_bar.cards[screen.hero_bar.hero_for(KEY_Q)].command.visible, "only the one who answered keeps it")
+
+
 func test_speed_sets_how_many_ticks_pass() -> void:
 	var player: FightPlayer = _player()
 	assert_eq(FightPlayer.SPEEDS, [0.5, 1.0, 2.0] as Array[float], "up to 2x (Decision 2)")
@@ -181,7 +238,7 @@ func test_fight_starts_playing_at_once_on_the_same_board() -> void:
 	assert_not_null(screen.player)
 	assert_false(screen.player.paused, "a fight doesn't start paused (Decision 2)")
 	assert_eq(screen.view.mode, ArenaView.Mode.FIGHT)
-	assert_eq(screen.hint_label.text, ArenaScreen.FIGHT_HINT)
+	assert_string_contains(screen.hint_label.text, ArenaScreen.FIGHT_HINT)
 	assert_false(screen.fight_button.is_visible_in_tree())
 	assert_null(screen.view.token("maren")._get_drag_data(Vector2.ZERO), "no dragging during the fight")
 	screen._process(1.0)
