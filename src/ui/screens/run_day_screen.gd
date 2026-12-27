@@ -826,7 +826,7 @@ func _fill_node() -> void:
 				_fill_event()
 	var walking_away: bool = (state.node.begins_with("event:") or state.node == "oath") and not state.event_done
 	var leave: String = ("Walk away · on to day %d" if walking_away else "On to day %d") % (state.day + 1)
-	if _busy() or walking_away or (state.node == "camp" and state.camp_used.is_empty()):
+	if _busy() or walking_away or state.node == "magpie" or (state.node == "camp" and state.camp_used.is_empty()):
 		_way_out(leave, _do.bind(session.flow.leave_node))
 	else:
 		_way_on(leave, _do.bind(session.flow.leave_node))
@@ -1071,7 +1071,6 @@ func _fill_shop() -> void:
 				more.add_child(UiStyle.button("Transmute %s into another %s" % [session.run.items[id].name, ItemDef.KIND_NAMES[session.run.items[id].kind]],
 					_do.bind(session.flow.transmute_into.bind(id))))
 	if magpie:
-		more.add_child(UiStyle.label("One look", 17, UiStyle.TEXT_DIM))
 		# He buys relics, and swaps one a visit (phase 5c step 6e).
 		var dealing: HFlowContainer = _flow()
 		section.add_child(dealing)
@@ -1405,7 +1404,7 @@ func _fill_loadout() -> void:
 			line.add_theme_constant_override("separation", 10)
 			card.add_child(line)
 			var icon: Control = ItemIcon.for_item(session.run.items[id], 44.0) if not id.is_empty() else ItemIcon.make("charm", "", 44.0)
-			icon.modulate.a = 0.4 if id.is_empty() else 1.0
+			icon.modulate.a = 0.7 if id.is_empty() else 1.0
 			line.add_child(icon)
 			var slot: Button = UiStyle.quiet(UiStyle.button(text, _do.bind(session.flow.unequip.bind(hero.id, i))))
 			slot.alignment = HORIZONTAL_ALIGNMENT_LEFT

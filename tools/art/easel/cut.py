@@ -202,7 +202,7 @@ def thing(source, path, flip=False):
     picture it replaces."""
     picture = load(source)
     picture, alpha = lift(picture[:, ::-1].copy() if flip else picture)
-    picture, alpha = knife.paint(grade(picture), alpha, sizes=(44, 24, 13))
+    picture, alpha = knife.paint(grade(picture), alpha, sizes=(40, 22, 12, 8), fine=_head(alpha))
     ys, xs = np.nonzero(alpha > 0.08)
     crop = np.dstack([picture * alpha[..., None], alpha])[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
     was = OLD / "ui" / (path + ".webp")
