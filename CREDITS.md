@@ -26,7 +26,7 @@ All are under the SIL Open Font License 1.1; each license is beside its font in 
 
 ## Paintings
 
-The figures, portraits, and scenes in `art/packs/painted/` are made for the game by an image model from our own prompts, then cut out and gone over with our own brush (`docs/plans/art/painted-look.md`, section 5). No other picture went into them.
+The figures, portraits, and scenes in `art/packs/painted/` are made for the game by an image model from our own prompts, then cut out and gone over with our own brush (`docs/plans/art/painted-look.md`, section 6). No other picture went into them.
 
 | Model | Used for | Author | Source | License |
 | --- | --- | --- | --- | --- |

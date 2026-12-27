@@ -586,7 +586,8 @@ func _stand(row: Container, hero: RunState.Hero, tall: float, below: bool = fals
 	place.add_theme_constant_override("separation", 6)
 	row.add_child(place)
 	var figure: StandingFigure = StandingFigure.make(FigureArt.key_for(hero.id, true, session.form_of(hero.id)), tall)
-	figure.custom_minimum_size = Vector2(tall * 0.56, tall * 1.08)
+	# An apex stands head and shoulders over the rest.
+	figure.custom_minimum_size = Vector2(tall * 0.56, tall * (1.38 if below else 1.08))
 	figure.feet_at = Vector2(0.5, 0.96)
 	place.add_child(figure)
 	var words := VBoxContainer.new()

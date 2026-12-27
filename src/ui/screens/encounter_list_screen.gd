@@ -122,6 +122,10 @@ func _team_row() -> void:
 		button.toggle_mode = true
 		if not HeroTeam.ready(content, hero_id):
 			button.tooltip_text = "%s's paths aren't built yet: they fight at base." % hero_id.capitalize()
+		# They lie on the painting, dim or not.
+		button.add_theme_color_override("font_disabled_color", Color(UiStyle.BONE_300, 0.75))
+		button.add_theme_color_override("font_outline_color", Color(UiStyle.UMBER_950, 0.92))
+		button.add_theme_constant_override("outline_size", 6)
 		team_buttons[hero_id] = button
 		row.add_child(button)
 	_team_note = UiStyle.label("", 16, UiStyle.TEXT_DIM)

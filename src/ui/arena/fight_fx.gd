@@ -605,8 +605,13 @@ func _draw_placed(canvas: CanvasItem, sim: CombatSim) -> void:
 			var from: Vector2 = a.lerp(b, float(i) / slabs)
 			var to: Vector2 = a.lerp(b, float(i + 1) / slabs)
 			var up := Vector2(0.0, -tall * (0.86 + 0.14 * float((i * 7) % 3)))
-			canvas.draw_colored_polygon(PackedVector2Array([from, to, to + up, from + up]), color.darkened(0.62 if i % 2 == 0 else 0.7))
-			UiStyle.drag_along(canvas, from + up, to + up, tall * 0.34, color.darkened(0.12))
+			var stone: Color = color.lerp(UiStyle.UMBER_950, 0.62 if i % 2 == 0 else 0.7)
+			canvas.draw_colored_polygon(PackedVector2Array([from, to, to + up, from + up]), stone)
+			for split: int in 3:
+				# The knife's marks down its face.
+				var foot: Vector2 = from.lerp(to, 0.2 + 0.3 * split)
+				UiStyle.drag_along(canvas, foot + up * 0.92, foot + up * (0.12 + 0.2 * float((i + split) % 3)), tall * 0.16, stone.lightened(0.10) if (i + split) % 2 == 0 else stone.darkened(0.28))
+			UiStyle.drag_along(canvas, from + up, to + up, tall * 0.30, color.lerp(UiStyle.UMBER_950, 0.30 + 0.10 * float(i % 2)))
 
 
 ## A ring lying on the ground.
