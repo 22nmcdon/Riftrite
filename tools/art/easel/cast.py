@@ -200,19 +200,19 @@ ENEMIES = {
     "gloam_witch": ("FIGURE", 1, "a bent crone in layered black rags with a tall crooked branch crown, long hands holding a violet flame, no eyes."),
     "gloam_totem": ("MONSTER", 1, "a tall standing totem of lashed black branches, animal skulls and rags, a violet flame burning in its middle."),
     "old_mother_ash": ("MONSTER", 1, "an enormous giantess of burnt wood, cracked charcoal all over with fire under it, a crown of dead burning trees for a head, long claws of burnt branches, a spreading gown of smoke and ash, small cinder imps clinging to its hem."),
-    "mire_eel": ("CREATURE", 2, "a long thick black eel monster rising in a curve from the water, pale belly, needle teeth, cold green light along its side."),
-    "reedline_slinger": ("FIGURE", 2, "a thin stooped marsh raider in woven reeds and a fish-skin mask, whirling a sling."),
-    "tidecaller": ("FIGURE", 2, "a drowned priest in heavy waterlogged green robes hung with shells, a coral staff, cold green light in his hood."),
-    "choir_tidecaller": ("FIGURE", 2, "a drowned choir singer in pale waterlogged vestments, mouth open in song, a crown of shells, cold green light in the throat."),
-    "drowned_warden": ("FIGURE", 2, "a bloated drowned knight in barnacled bronze plate, a round shield covered in mussels, weed hanging from the helm."),
-    "drowned_bellringer": ("FIGURE", 2, "a drowned monk bent under a great green bronze bell chained to his back, weed for a beard."),
-    "drowned_thrall": ("FIGURE", 2, "a drowned man in rotten rags wading forward, arms out, pale swollen skin, weed and net on him."),
-    "glass_shambler": ("MONSTER", 2, "a lumbering hulk made of broken sheets of dark green glass, sharp shoulders, no head but a jagged peak, light caught in its edges."),
-    "brood_shambler": ("MONSTER", 2, "a lumbering hulk of milky green glass, its glass belly full of small shard creatures."),
-    "glass_shard": ("CREATURE", 2, "a small spider-like creature made of a few long green glass splinters."),
-    "jagged_shard": ("CREATURE", 2, "a small creature made of black jagged glass blades, all edges."),
-    "clouded_shard": ("CREATURE", 2, "a small creature of thick clouded white glass lumps, fog inside it."),
-    "matron_shard": ("CREATURE", 2, "a small creature of pale bright glass splinters round a green light."),
+    "mire_eel": ("CREATURE", 2, "a huge thick black eel monster rearing up in an S, a gaping mouth full of long needle teeth, ragged fins like torn sails down its back, cold green light along its side."),
+    "reedline_slinger": ("MONSTER", 2, "a thin stooped marsh raider all bundled out of dry reeds and rushes, a big bleached fish skull for a mask, whirling a leather sling with a stone in it."),
+    "tidecaller": ("MONSTER", 2, "a drowned priest's heavy waterlogged green robe standing by itself, water pouring out of its sleeves, only cold green light where a face would be under the hood, a tall staff of branching bone-white coral, strings of shells and weed hung on it."),
+    "choir_tidecaller": ("MONSTER", 2, "a drowned singer's pale bone-white vestment standing by itself, water and weed streaming off it, a huge crown of spiral shells, its head thrown back and cold green light pouring up out of its open throat, arms spread."),
+    "drowned_warden": ("MONSTER", 2, "a hulking suit of green bronze plate armor grown over with barnacles and mussels, black water and cold green light behind the visor and nobody inside, a great round shield crusted with shells, long weed hanging from it."),
+    "drowned_bellringer": ("MONSTER", 2, "a hooded monk of dripping river weed and rotten cloth, bent double under an enormous green bronze church bell with its mouth downward, chained on its back, no face under the hood."),
+    "drowned_thrall": ("MONSTER", 2, "a drowned corpse wading forward, swollen grey-green flesh gone to barnacles and river weed, a torn fishing net dragged over it, long dangling arms, two hollow black sockets and no other features."),
+    "glass_shambler": ("MONSTER", 2, "a lumbering giant made only of huge jagged shards of dark green bottle glass standing on end, no head, shoulders like broken window panes, two heavy arms of long splinters, cold light shining through the edges."),
+    "brood_shambler": ("MONSTER", 2, "a lumbering giant made only of thick cracked sheets of milky pale green glass, no head, its belly a hollow glass bowl with small glowing glass spiders inside."),
+    "glass_shard": ("CRAWLER", 2, "a small spider made only of six long dark green glass splinters joined at one glowing point."),
+    "jagged_shard": ("CRAWLER", 2, "a small crawling thing made only of black jagged glass blades, all edges, like a broken star walking."),
+    "clouded_shard": ("CRAWLER", 2, "a small crab made only of a cluster of thick frosted white glass crystals on six short pointed glass legs, no head, pale fog glowing inside it."),
+    "matron_shard": ("CRAWLER", 2, "a small crawling thing made only of pale bright glass splinters in a ring round a cold green light."),
     "glass_matron": ("MONSTER", 2, "a tall queen made all of cathedral window glass, green and bone panes in a black lead frame, a wide bell of broken shards for a skirt, a cracked glass mask."),
     "mournwater": ("MONSTER", 2, "an enormous weeping wave of black water rising out of a lake, wrapped in drowned robes, a pale mask with long tear streaks, many drowned hands held in its folds, cold green light within."),
     "cliffmite": ("CREATURE", 3, "a flat many-legged stone tick with a shell like broken slate, magenta light under the plates."),
@@ -221,9 +221,9 @@ ENEMIES = {
     "great_cragram": ("CREATURE", 3, "a giant ancient stone ram with colossal curled horns split by magenta light, small dead trees on its back."),
     "gulf_angler": ("CREATURE", 3, "a floating deep-sea angler monster in the air, a vast toothed mouth, ragged fins, a white-hot lure hanging before it."),
     "spire_chanter": ("MONSTER", 3, "a very tall thin violet-grey robe with a cluster of tall crystal spires where a head would be, crystal hands folded, magenta light humming inside."),
-    "mirrorwight": ("FIGURE", 3, "a pale dead courtier whose face is an empty silver mirror, torn violet finery, a thin rapier."),
+    "mirrorwight": ("MONSTER", 3, "a thin dead courtier in torn violet silk finery and a ruined lace collar, an empty oval silver mirror in place of its head, long white gloves, a thin rapier."),
     "unbinder": ("MONSTER", 3, "a tall hooded robe of burnt wine, empty but for two magenta points, wrapped in broken chains and wax seals coming undone, long iron hooks for hands."),
-    "mirror_queen": ("FIGURE", 3, "a tall terrible queen in a vast gown made of broken mirrors, a crown of silver blades, her face split in two reflections."),
+    "mirror_queen": ("MONSTER", 3, "a tall terrible queen of mirrors, a vast spreading gown made of long broken mirror shards that catch magenta light, a crown of tall silver blades, a blank silver mask split down the middle."),
     "heart_of_the_rift": ("MONSTER", 3, "a colossal beating heart of black stone and burning white light held in a cage of broken floating rock, magenta veins, long roots of light hanging under it."),
 }
 
@@ -250,7 +250,10 @@ def figures():
     for hero, forms in FORMS.items():
         body, _ = WHO[hero]
         for form, look in forms.items():
-            out["heroes/%s/%s" % (hero, form)] = ("FIGURE", "%s, %s" % (body, look), 0)
+            words = "%s, %s" % (body, look)
+            if list(forms).index(form) > 3:  # an apex: what they became comes first, or it's lost
+                words = "a towering transformed champion, larger than life, %s Once %s." % (look, body)
+            out["heroes/%s/%s" % (hero, form)] = ("FIGURE", words, 0)
     for key, look in BEASTS.items():
         out[key] = ("CREATURE", look, 0)
     for id_, (kind, act, look) in ENEMIES.items():

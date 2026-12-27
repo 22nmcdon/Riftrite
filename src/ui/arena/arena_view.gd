@@ -779,12 +779,23 @@ func _draw_void() -> void:
 			var a: Vector2 = hole[i]
 			var b: Vector2 = hole[(i + 1) % 6]
 			for slab: PackedVector2Array in Geometry2D.intersect_polygons(PackedVector2Array([a, b, b + deep, a + deep]), hole):
-				draw_colored_polygon(slab, rock.darkened(0.12 if a.x > b.x else 0.30))
+				# Lit at the lip and lost in the dark below.
+				var shades := PackedColorArray()
+				for point: Vector2 in slab:
+					var down: float = clampf((point.y - lerpf(a.y, b.y, inverse_lerp(a.x, b.x, point.x) if not is_equal_approx(a.x, b.x) else 0.5)) / deep.y, 0.0, 1.0)
+					shades.append(rock.darkened(0.42 if a.x > b.x else 0.55).lerp(VOID_EDGE, down))
+				draw_polygon(slab, shades)
+			for crack: int in 4:
+				# Where the rock has split: a few drags straight down.
+				var t: float = 0.14 + 0.24 * crack + 0.07 * sin(hex.x * 5.3 + hex.y * 2.9 + crack * 1.9 + i)
+				var from: Vector2 = a.lerp(b, t)
+				var fall: float = 0.45 + 0.40 * absf(sin(hex.x * 2.3 + hex.y * 4.1 + crack * 2.7))
+				UiStyle.drag_along(self, from + deep * 0.10, from + deep * fall, line * (1.6 + 1.4 * absf(cos(crack * 2.1 + hex.x))), Color(rock.darkened(0.30), 0.38) if crack % 2 == 0 else Color(rock.darkened(0.75), 0.8))
 	for hex: Vector2i in void_hexes:
 		var hole: PackedVector2Array = hex_corners(grid.center(hex.x, hex.y))
 		for i: int in 6:
 			if not void_hexes.has(_neighbor(hex, i)):
-				UiStyle.drag_along(self, hole[i], hole[(i + 1) % 6], line * (1.8 + 0.9 * absf(sin(hex.x * 3.1 + hex.y * 1.7 + i))), VOID_EDGE)
+				UiStyle.drag_along(self, hole[i], hole[(i + 1) % 6], line * (0.8 + 0.7 * absf(sin(hex.x * 3.1 + hex.y * 1.7 + i))), rock.darkened(0.10) if _is_far_side(hole, i) else VOID_EDGE)
 
 
 ## A hex a hair bigger, so neighbors leave no seam.

@@ -18,7 +18,7 @@ import recipe
 import settings
 
 PACK = pathlib.Path(__file__).resolve().parents[3] / "art" / "packs" / "painted"
-SIZES = {"FIGURE": (512, 720), "MONSTER": (512, 720), "CREATURE": (720, 560), "PORTRAIT": (448, 448), "SCENE": (1344, 768), "ICON": (512, 512), "PROP": (576, 576)}
+SIZES = {"FIGURE": (640, 896), "MONSTER": (640, 896), "CREATURE": (896, 704), "CRAWLER": (896, 704), "PORTRAIT": (448, 448), "SCENE": (1344, 768), "ICON": (512, 512), "PROP": (576, 576)}
 WIDE = {"enemies/heart_of_the_rift", "enemies/mournwater"}
 # A picture that came out wrong gets another try with its own number.
 SEEDS = {"portraits/heroes/hob/base": 4, "ui/arena/backdrop": 5, "ui/backgrounds/title": 11}

@@ -9,7 +9,7 @@ HAND = ("Loose expressive oil painting, {form} half dissolved into abstraction: 
 # then the palette knife (knife.py) takes the last of the detail off them.
 KNIFED = ("A {thing} painted the way one paints rocks: broad flat palette-knife slabs, dragged dry bristle marks, hard angular planes, "
           "about thirty strokes in all. {what} No buckles, no seams, no thin lines, nothing smooth. ")
-PLAIN = ("on a plain empty flat pale grey ground, the same pale grey all the way round, nothing behind, no shape, no shadow. "
+PLAIN = ("on a plain empty flat pale grey ground, the same pale grey all the way round, nothing behind, no shape, no cast shadow. "
          "Even flat light with one warm ember edge down the right side. Muted umber, bone and ash with one strong accent color. Unsigned semi-abstract oil sketch.")
 
 FIGURE = (KNIFED.format(thing="figure", what="Full body view of {what} The face is two flat planes, one of lit skin and one in shadow, with no eyes, nose or mouth.")
@@ -17,6 +17,7 @@ FIGURE = (KNIFED.format(thing="figure", what="Full body view of {what} The face 
 # What stands upright but was never a person: the word "figure" makes people of them.
 MONSTER = (KNIFED.format(thing="monster", what="Full view of {what} It is a monster and not a person: no human body, no human skin, no human face.")
            + "The whole of it visible from {ends}, centered, facing right, " + PLAIN)
+CRAWLER = MONSTER
 CREATURE = (KNIFED.format(thing="creature", what="Full body side view of {what} Its head is one wedge of paint with an ember slash for an eye.")
             + "Whole creature visible from {ends}, centered, facing right, " + PLAIN)
 PORTRAIT = (KNIFED.format(thing="head", what="Head and shoulders of {what} The face is a few broad flat planes, half of it lost in shadow, the eye only a dark slash.")
@@ -51,5 +52,5 @@ EARTH = {
 
 
 def prompt(kind, what, ends=None):
-    ends = ends or {"FIGURE": "head to boots", "CREATURE": "nose to tail", "MONSTER": "top to bottom"}.get(kind, "")
+    ends = ends or {"FIGURE": "head to boots", "CREATURE": "nose to tail", "MONSTER": "top to bottom", "CRAWLER": "end to end"}.get(kind, "")
     return globals()[kind].format(what=what, ends=ends)
